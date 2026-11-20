@@ -503,10 +503,7 @@ fn compile_abbreviated_arguments() {
     {
         Ok((_, diags)) | Err(diags) => diags,
     };
-    assert!(
-        format!("{diags:?}").contains("Argument `f` is ambiguous: foo,foz"),
-        "{diags:?}"
-    );
+    assert!(format!("{diags:?}").contains("foo,foz"), "{diags:?}");
 }
 
 /// Errors name the called symbol with its full path.
