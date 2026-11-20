@@ -10,7 +10,7 @@ A list is an ordered sequence of values in square brackets.
 - A unit behind a list applies to all elements, e.g. `[1, 2, 3]mm`
 - Range expressions `[start..end]`, which include the end, see [Range Lists](../../types/lists/range.md)
 - Element access `list[index]`, and what happens out of bounds
-- Lists as arguments, see [List Expansion](../../eval/argument_match/multiplicity.md)
+- Lists as arguments, see [List Expansion](../../eval/argument_match/list_expansion.md)
 
 ## Lists
 

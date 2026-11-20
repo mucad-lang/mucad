@@ -1,5 +1,4 @@
 // Extracted from: assignments/const.md
-// [![test](.test/const_assignment_mod.svg)](.test/const_assignment_mod.log)
 
 const TEXT = "Hello";
 
