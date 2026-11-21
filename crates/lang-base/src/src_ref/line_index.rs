@@ -10,18 +10,18 @@ use crate::{LineCol, Source};
 pub struct LineIndex {
     /// Offset (bytes) the beginning of each line, zero-based
     line_offsets: Vec<u32>,
+    /// The number of the first line, e.g. of a code block in a markdown file.
+    first_line: u32,
 }
 
 impl LineIndex {
-    /// Create a new line index from a &str.
+    /// Create a new line index from a &str, whose first line has the number `line_offset`.
     pub fn new(s: &str, line_offset: u32) -> Self {
         Self {
             line_offsets: std::iter::once(0)
-                .chain(
-                    s.match_indices('\n')
-                        .map(|(i, _)| (i + 1) as u32 + line_offset),
-                )
+                .chain(s.match_indices('\n').map(|(i, _)| (i + 1) as u32))
                 .collect(),
+            first_line: line_offset,
         }
     }
 
@@ -37,7 +37,7 @@ impl LineIndex {
         let col = line_str.chars().count();
 
         LineCol {
-            line: line as u32,
+            line: self.first_line + line as u32,
             col: (col + 1) as u32,
         }
     }
