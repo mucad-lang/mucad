@@ -331,11 +331,10 @@ fn emit_when_parsing() {
     );
 }
 
-/// The examples of the language reference are tests of the language, which `cargo test` runs.
-#[test]
-fn language_reference() {
+/// Run the µcad code snippets in an mdbook as tests.
+fn run_mdbook_test(path: impl AsRef<std::path::Path>) {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let mdbook = mu::md::MdBook::load(root.join("docs/reference")).expect("The reference");
+    let mdbook = mu::md::MdBook::load(root.join(path)).expect("The reference");
     let suite = TestSuite::from_mdbook(&mdbook).expect("Valid tests");
     // The standard library of the repository, which is not installed elsewhere.
     let config = mu::DriverConfig {
@@ -344,4 +343,16 @@ fn language_reference() {
     };
     let results = suite.run(true, &config);
     assert!(results.is_success(), "{results}");
+}
+
+/// The examples of the language reference are tests of the language, which `cargo test` runs.
+#[test]
+fn language_reference() {
+    run_mdbook_test("docs/reference");
+}
+
+/// Return the tutorials as tests.
+#[test]
+fn tutorials() {
+    run_mdbook_test("docs/tutorials");
 }
