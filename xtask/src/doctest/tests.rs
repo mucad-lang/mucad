@@ -188,7 +188,7 @@ fn run_suite() {
         test_case("mu,b?mode=compile&result=fail", "Unknown();"),
         test_case("mu,c?mode=todo", ""),
     ])
-    .run(true, &no_std());
+    .run(true, &mut compiler());
     assert!(results.is_success());
     assert_eq!(results.summary(), "1 ok, 1 fail_ok, 1 todo");
 
@@ -196,7 +196,7 @@ fn run_suite() {
         test_case("mu,a?mode=compile", CIRCLE),
         test_case("mu,b?mode=compile", "Unknown();"),
     ])
-    .run(true, &no_std());
+    .run(true, &mut compiler());
     assert!(!results.is_success());
     assert_eq!(results.summary(), "1 ok, 1 fail");
 }
@@ -220,7 +220,7 @@ fn results_to_md() {
             test_case("mu,b?mode=compile", "Unknown();"),
         ],
     }
-    .run(true, &no_std());
+    .run(true, &mut compiler());
     let md = results.to_md().to_string();
 
     assert!(md.starts_with("# Book"), "{md}");
@@ -254,7 +254,7 @@ fn write_result_files() {
         name: None,
         test_cases: vec![test_case],
     }
-    .run(false, &no_std());
+    .run(false, &mut compiler());
 
     // Only the log is written, no image.
     assert!(!dir.path().join(".test/circle.svg").exists());
@@ -284,7 +284,7 @@ fn run_in_dir(header: &str, code: &str) -> tempfile::TempDir {
         name: None,
         test_cases: vec![test_case],
     }
-    .run(false, &no_std());
+    .run(false, &mut compiler());
     dir
 }
 
@@ -331,28 +331,14 @@ fn emit_when_parsing() {
     );
 }
 
-/// Run the µcad code snippets in an mdbook as tests.
-fn run_mdbook_test(path: impl AsRef<std::path::Path>) {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let mdbook = mu::md::MdBook::load(root.join(path)).expect("The reference");
-    let suite = TestSuite::from_mdbook(&mdbook).expect("Valid tests");
-    // The standard library of the repository, which is not installed elsewhere.
-    let config = mu::DriverConfig {
-        search_paths: vec![root.join("crates/std/lib")],
-        ..Default::default()
-    };
-    let results = suite.run(true, &config);
-    assert!(results.is_success(), "{results}");
-}
-
 /// The examples of the language reference are tests of the language, which `cargo test` runs.
 #[test]
 fn language_reference() {
-    run_mdbook_test("docs/reference");
+    run_mdbook_test("docs/reference", true, None);
 }
 
 /// Return the tutorials as tests.
 #[test]
 fn tutorials() {
-    run_mdbook_test("docs/tutorials");
+    run_mdbook_test("docs/tutorials", true, None);
 }

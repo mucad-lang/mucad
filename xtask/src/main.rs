@@ -16,7 +16,6 @@ use mucad_driver::prelude as mu;
 use mu::traits::GenerateDoc;
 use mu::{MUCAD_EXTENSION, MUCAD_EXTENSIONS};
 
-use crate::doctest::TestSuite;
 use crate::update_copyright::CopyrightUpdater;
 
 #[derive(Parser)]
@@ -130,21 +129,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             no_output,
             wildcard,
         } => {
-            let mdbook = mu::md::MdBook::load(&mdbook_path)?;
-
-            let mut test_suite = TestSuite::from_mdbook(&mdbook)?;
-            if let Some(wildcard) = wildcard
-                && let Ok(regex) = regex::Regex::new(&wildcard)
-            {
-                test_suite.filter_test_cases(regex);
-            }
-
-            let results = test_suite.run(no_output, &mu::DriverConfig::default());
-            println!("{results}");
-
-            if !results.is_success() {
-                return Err(format!("Doctests failed: {}", results.summary()).into());
-            }
+            doctest::run_mdbook_test(&mdbook_path, no_output, wildcard);
             Ok(())
         }
     }

@@ -39,27 +39,22 @@ impl TestSuite {
 
     /// Run all tests with a compiler for `config` and print the status of each test,
     /// like `cargo test`.
-    pub fn run(&self, no_output: bool, config: &mu::DriverConfig) -> TestResultList {
-        let mut compiler = mu::Compiler::from_config(config);
+    pub fn run(&self, no_output: bool, compiler: &mut mu::Compiler) -> TestResultList {
         eprintln!("running {} tests", self.test_cases.len());
 
         let results = self
             .test_cases
             .iter()
             .map(|test_case| {
-                let result = match test_case.run(&mut compiler) {
+                let result = match test_case.run(compiler) {
                     Ok(result) => result,
                     // A panic fails the test, but not the test suite.
-                    Err(panic) => {
-                        // The compiler may be broken after a panic, e.g. by a poisoned lock.
-                        compiler = mu::Compiler::from_config(config);
-                        TestResult {
-                            name: test_case.name.clone(),
-                            status: TestStatus::Fail,
-                            source: test_case.source.clone(),
-                            log_output: panic.to_string(),
-                        }
-                    }
+                    Err(panic) => TestResult {
+                        name: test_case.name.clone(),
+                        status: TestStatus::Fail,
+                        source: test_case.source.clone(),
+                        log_output: panic.to_string(),
+                    },
                 };
                 eprintln!("test {} ... {}", result.name, result.status);
 

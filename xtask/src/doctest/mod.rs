@@ -15,6 +15,27 @@ pub use test_suite::TestSuite;
 #[cfg(test)]
 mod tests;
 
+/// Run the µcad code snippets in an mdbook as tests.
+pub fn run_mdbook_test(
+    path: impl AsRef<std::path::Path>,
+    no_output: bool,
+    wildcard: Option<String>,
+) {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let mdbook = mu::md::MdBook::load(root.join(path)).expect("The reference");
+    let mut test_suite = TestSuite::from_mdbook(&mdbook).expect("Valid tests");
+    if let Some(wildcard) = wildcard
+        && let Ok(regex) = regex::Regex::new(&wildcard)
+    {
+        test_suite.filter_test_cases(regex);
+    }
+
+    // The standard library of the repository, which is not installed elsewhere.
+    let mut compiler = mu::Compiler::new();
+    let results = test_suite.run(no_output, &mut compiler);
+    assert!(results.is_success(), "{results}");
+}
+
 /// An artifact, which a test writes into `.test/{test_name}.{ext}` next to the markdown file.
 ///
 /// - `mu,test?emit=model,ir,ast`
