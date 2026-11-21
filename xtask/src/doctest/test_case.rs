@@ -140,9 +140,9 @@ impl TestCase {
                 let (model, log) = self.compile(compiler)?;
 
                 // Code without geometry (e.g. only values or an empty sketch) is only compiled.
-                if !model.has_primitives() {
+                let Some(model) = model.filter(|model| model.has_primitives()) else {
                     return Ok(format!("{log}\nNo model to export."));
-                }
+                };
 
                 match self.export(&model, resolution, path.as_deref()) {
                     Ok(path) => Ok(format!("{log}\nExported '{}'.", path.display())),
@@ -241,16 +241,17 @@ impl TestCase {
                     Err(mu::report("Only the AST is emitted when parsing"))
                 }
             });
-        match diags.has_errors() {
-            true => Err(log),
-            false => Ok(log),
-        }
+        self.check_diagnostics(&diags, log)
     }
 
     /// Compile the source and return the model, the diagnostics and the emitted artifacts.
     ///
-    /// Like in the CLI, a model with errors is a failure.
-    fn compile(&self, compiler: &mut mu::Compiler) -> Result<(mu::ModelTree, String), String> {
+    /// Like in the CLI, a model with errors is a failure, unless the errors are expected, see
+    /// [`TestCase::check_diagnostics`].
+    fn compile(
+        &self,
+        compiler: &mut mu::Compiler,
+    ) -> Result<(Option<mu::ModelTree>, String), String> {
         let (model, diags) = match compiler.compile(self.source.clone()) {
             Ok((model, diags)) => (Some(model), diags),
             Err(diags) => (None, diags),
@@ -263,10 +264,85 @@ impl TestCase {
                 (Emit::Model, Some(model)) => model.emit(path),
                 (Emit::Model, None) => Err(mu::report("No model to emit")),
             });
+        let log = self.check_diagnostics(&diags, log)?;
         match model {
-            Some(model) if !diags.has_errors() => Ok((model, log)),
-            _ => Err(log),
+            Some(model) => Ok((Some(model), log)),
+            None if self.expected_diagnostics().is_empty() => Err(log),
+            None => Ok((None, log)),
         }
+    }
+
+    /// The diagnostics, which the code expects in comments on their lines, e.g.
+    /// `x: Length = 5; // error: Type mismatch: Length != Integer`.
+    ///
+    /// A comment `// error`, `// warning` or `// advice` expects a diagnostic of the severity on
+    /// its line, the text behind `:` is its code or its message.
+    fn expected_diagnostics(&self) -> mu::parse::ast::visitor::ExpectedDiagnostics {
+        use mu::parse::ast::visitor::{ExpectedDiagnostics, collect_expected_diagnostics};
+
+        let context = mu::parse::ParseContext::from(&self.source);
+        match mu::parse::parse(&self.source) {
+            Ok((ast, _)) => collect_expected_diagnostics(&context, &ast),
+            Err(_) => ExpectedDiagnostics::new(Vec::new()),
+        }
+    }
+
+    /// Check the diagnostics of the source: without expected diagnostics, the test fails with
+    /// errors, otherwise the diagnostics of the source must be the expected ones.
+    fn check_diagnostics(&self, diags: &mu::Diagnostics, log: String) -> Result<String, String> {
+        /// A diagnostic of a line from zero in a test log, e.g. `line 3: error: Type mismatch`.
+        fn describe(line: u32, severity: mu::base::Severity, text: &str) -> String {
+            let severity = format!("{severity:?}").to_lowercase();
+            format!("line {}: {severity}: {text}", line + 1)
+        }
+
+        let expected = self.expected_diagnostics();
+        let mut missing: Vec<_> = expected.iter().collect();
+        if missing.is_empty() {
+            return if diags.has_errors() {
+                Err(log)
+            } else {
+                Ok(log)
+            };
+        }
+
+        // The diagnostics of the source, not of the libraries, which it uses, which match no
+        // expected diagnostic, while the matched ones are not missing.
+        let mut unexpected = Vec::new();
+        for diag in diags
+            .iter()
+            .filter(|diag| diag.src_ref.source_hash() == self.source.hash_id())
+        {
+            let severity = diag.severity().unwrap_or_default();
+            let line = diag.src_ref.line();
+            let code = diag.report.code().map(|code| code.to_string());
+            let message = diag.report.to_string();
+            let matches = |expected: &&mu::parse::ast::visitor::ExpectedDiagnostic| {
+                expected.severity == severity
+                    && Some(expected.line) == line
+                    && expected
+                        .code
+                        .as_ref()
+                        .is_none_or(|text| code.as_ref() == Some(text) || *text == message)
+            };
+            match missing.iter().position(matches) {
+                Some(index) => _ = missing.remove(index),
+                None => unexpected.push(describe(line.unwrap_or_default(), severity, &message)),
+            }
+        }
+
+        if unexpected.is_empty() && missing.is_empty() {
+            return Ok(log);
+        }
+        let missing = missing.iter().map(|expected| {
+            let text = expected.code.as_deref().unwrap_or_default();
+            describe(expected.line, expected.severity, text)
+        });
+        Err(format!(
+            "{log}\nUnexpected diagnostics:\n{}\nMissing diagnostics:\n{}",
+            unexpected.join("\n"),
+            missing.collect::<Vec<_>>().join("\n")
+        ))
     }
 
     /// Write the artifacts of [`TestCase::emit`] with `emit` into the test directory,

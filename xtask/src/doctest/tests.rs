@@ -330,3 +330,18 @@ fn emit_when_parsing() {
         "{log}"
     );
 }
+
+/// The examples of the language reference are tests of the language, which `cargo test` runs.
+#[test]
+fn language_reference() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let mdbook = mu::md::MdBook::load(root.join("docs/reference")).expect("The reference");
+    let suite = TestSuite::from_mdbook(&mdbook).expect("Valid tests");
+    // The standard library of the repository, which is not installed elsewhere.
+    let config = mu::DriverConfig {
+        search_paths: vec![root.join("crates/std/lib")],
+        ..Default::default()
+    };
+    let results = suite.run(true, &config);
+    assert!(results.is_success(), "{results}");
+}
