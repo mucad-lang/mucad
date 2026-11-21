@@ -23,8 +23,7 @@ sketch Knobs() {
     Circle(
         diameter = 4.8mm,
         center = (x = [0..3] * SPACING, y = [0..1] * SPACING),
-    )
-        .center();
+    ).center();
 }
 
 width = 31.8mm;
@@ -35,10 +34,9 @@ Cap(width, height);
 Knobs();
 ```
 
-![Picture](.test/overview-out.svg)
-
-Across the Lego universe, the spacing of `8mm` is used everywhere.
+Across our Brick universe, a constant spacing of `8mm` is supposed to be used everywhere.
 To address this we can store it in a *constant* named `SPACING` using the `const` keyword.
+
 This makes `SPACING` available in all sketches within that file (or *module*).
 The name of a constant must be in capital letters.
 It can be used from within the current module/file and from all sketches and parts within that module.

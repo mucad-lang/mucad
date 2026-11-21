@@ -10,7 +10,7 @@ outer = std::geo2d::Rect(width = 31.8mm, height = 15.8mm);
 
 By adding `outer =` to the call `std::geo2d::Rect(..)`, we have created an [*assignment*](../structure/assignments.md).
 Now, the output rectangle will be stored in the value `outer`.
-However, when we export the file again via `mucad export lego_brick.µcad`,
+However, when we export the file again via `mucad export brick.mu`,
 you will notice that nothing is exported.
 
 Why? Because in µcad, assignments are not part of the output geometry.

@@ -42,11 +42,11 @@ std::geo2d::Rect(width = width, height = height);
 Now, we can execute the export command from the command line tool:
 
 ```sh
-mucad export lego_brick.µcad
+mucad export brick.mu
 ```
 
 The `export` command will produce a [*Scalable Vector Graphic* (SVG)](https://en.wikipedia.org/wiki/SVG) file named `lego_brick.svg`
-next to the `lego_brick.µcad` file.
+next to the `brick.mu` file.
 By default, all 2D geometries are exported to *SVG*.
 
 Congratulations, you have exported your first 2D geometry with µcad!
