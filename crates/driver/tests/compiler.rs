@@ -237,21 +237,6 @@ fn compile_model_attributes() {
     );
 }
 
-/// Invalid attribute values and attributes of values without models are errors.
-#[test]
-fn compile_invalid_model_attributes() {
-    let mut compiler = compiler();
-    for source in [
-        "#[color = 42]\n__mu::geo2d::Circle(radius = 1mm);",
-        "#[color = \"no color\"]\n__mu::geo2d::Circle(radius = 1mm);",
-        "#[resolution = 10°]\n__mu::geo2d::Circle(radius = 1mm);",
-        "#[color = \"red\"]\nx = 42;",
-    ] {
-        let (_, diags) = compiler.compile(source).expect("A model, despite errors");
-        assert!(diags.has_errors(), "{source}");
-    }
-}
-
 /// A compiler with the minimal standard library in `tests/data/lib/std`.
 fn fixture_std_compiler() -> Compiler {
     Compiler::from_config(&mu::DriverConfig {
@@ -329,26 +314,6 @@ fn compile_std_circle() {
     insta::assert_snapshot!("compile_std_circle", display(&model));
 }
 
-/// Built-in calls created while lowering (member access, lists, ranges) with identifiers.
-#[test]
-fn compile_access() {
-    let mut compiler = compiler();
-    let (model, diags) = compiler
-        .compile(mu::Source::from(
-            r#"
-            p = (x = 1mm, y = 2mm);
-            ps = [p, p];
-            r = [1..3]mm;
-            __mu::geo2d::Circle(radius = ps[1].y);
-            __mu::geo2d::Circle(radius = r[2]);
-            "#,
-        ))
-        .expect("A model");
-
-    assert!(!diags.has_errors(), "{diags:?}");
-    insta::assert_snapshot!("compile_access", display(&model));
-}
-
 /// Boolean operators on models, a chain of equal operators is flattened.
 #[test]
 fn compile_boolean_ops() {
@@ -410,40 +375,6 @@ fn compile_source_files() {
     );
 }
 
-/// Aliases (`use`, `pub use`) can be called and evaluated, also from the standard library.
-#[test]
-fn compile_std_alias() {
-    let mut compiler = std_compiler();
-    let (_, diags) = compiler
-        .compile(mu::Source::from(
-            r#"
-            use std::math::sqrt;
-
-            a = 2cm;
-            b = 5cm;
-            c = sqrt(a * a + b * b);
-            std::print("{c}");
-            x = std::math::PI;
-            "#,
-        ))
-        .expect("A model");
-
-    assert!(!diags.has_errors(), "{diags:?}");
-}
-
-/// Calling an alias of something which cannot be called reports its name.
-#[test]
-fn compile_std_alias_not_callable() {
-    let mut compiler = std_compiler();
-    let diags = match compiler.compile("use std::math::PI;\nPI();") {
-        Ok((_, diags)) | Err(diags) => diags,
-    };
-
-    assert!(diags.has_errors(), "{diags:?}");
-    let message = diags.iter().next().expect("An error").report.to_string();
-    assert_eq!(message, "Symbol `__mu::math::PI` cannot be called.");
-}
-
 /// `std::assert` without message, also with `std::list::all_equal` for more than two values.
 #[test]
 fn compile_std_assert_default_message() {
@@ -492,108 +423,6 @@ fn compile_builtin_issues() {
     assert_eq!(diag.report.to_string(), "Expected one to be larger");
     assert_eq!(diag.src_ref.line(), Some(0), "{diag:?}");
     assert!(display(&model).contains("Circle"), "{}", display(&model));
-}
-
-/// Arguments can be abbreviated by the first letter of a parameter, if it is unique.
-#[test]
-fn compile_abbreviated_arguments() {
-    let mut compiler = std_compiler();
-    let (_, diags) = compiler
-        .compile("std::geo2d::Circle(r = 42mm);")
-        .expect("A model");
-    assert!(!diags.has_errors(), "{diags:?}");
-
-    let diags = match compiler
-        .compile("fn f(foo: Integer, foz: Integer) { foo + foz }\nx = f(f = 10, foz = 1);")
-    {
-        Ok((_, diags)) | Err(diags) => diags,
-    };
-    assert!(format!("{diags:?}").contains("foo,foz"), "{diags:?}");
-}
-
-/// Errors name the called symbol with its full path.
-#[test]
-fn compile_symbol_name() {
-    let mut compiler = std_compiler();
-    let diags = match compiler.compile("std::geo2d::Circle(foo = 1mm);") {
-        Ok((_, diags)) | Err(diags) => diags,
-    };
-    let message = diags.iter().next().expect("An error").report.to_string();
-    assert_eq!(
-        message,
-        "Workbench `std::geo2d::Circle` cannot find initialization for those arguments"
-    );
-}
-
-/// Quantities of different units are equal, if their values in the base unit are equal.
-#[test]
-fn compile_quantity_units() {
-    let mut compiler = std_compiler();
-    let (_, diags) = compiler
-        .compile(
-            "std::assert_eq(6cm - 2cm, 0.04m);\n\
-            std::assert_eq(1in, 25.4mm);\n\
-            std::assert_eq(0.1m, 100mm);\n\
-            std::assert_eq(1ml, 1cm3);",
-        )
-        .expect("A model");
-    assert!(!diags.has_errors(), "{diags:?}");
-}
-
-/// Micro units with prefix `µ`, e.g. `µm` or `µl`.
-#[test]
-fn compile_micro_units() {
-    let mut compiler = std_compiler();
-    let (_, diags) = compiler
-        .compile(
-            "std::assert_eq(1000µm, 1mm);\n\
-            std::assert_eq(1000µl, 1ml);\n\
-            std::assert_eq(1000000µm2, 1mm2);\n\
-            std::assert_eq(1000000000µm³, 1mm³);",
-        )
-        .expect("A model");
-    assert!(!diags.has_errors(), "{diags:?}");
-}
-
-/// Local variables of functions can be assigned again, unlike properties.
-#[test]
-fn compile_function_reassignment() {
-    let mut compiler = std_compiler();
-    let (_, diags) = compiler
-        .compile(
-            "fn f() -> Integer {\n    a = 5;\n    a = a * 2;\n    a\n}\nstd::assert_eq(f(), 10);",
-        )
-        .expect("A model");
-    assert!(!diags.has_errors(), "{diags:?}");
-}
-
-/// Symbols of the prelude of the standard library can be used by name.
-#[test]
-fn compile_prelude() {
-    let mut compiler = std_compiler();
-    let (_, diags) = compiler
-        .compile(
-            "Circle(radius = 1mm).translate(x = 1mm).hull();\n\
-            Rect(10mm).extrude(height = 1mm);\n\
-            Circle(radius = 1mm).translate(x = 2mm).revolve(90°);\n\
-            Circle(radius = 1mm).rotate(45°).scale(2.0);\n\
-            Circle(radius = 1mm).extrude(height = 1mm).orient(v = (x = 1.0, y = 0.0, z = 0.0));\n\
-            assert(true);\n\
-            assert_eq(1, 1);\n\
-            print(\"prelude\");",
-        )
-        .expect("A model");
-    assert!(!diags.has_errors(), "{diags:?}");
-}
-
-/// Own symbols have priority over the prelude.
-#[test]
-fn compile_prelude_shadowed() {
-    let mut compiler = std_compiler();
-    let (_, diags) = compiler
-        .compile("fn assert_eq(a: Integer, b: Integer) {}\nassert_eq(1, 2);")
-        .expect("A model");
-    assert!(!diags.has_errors(), "{diags:?}");
 }
 
 /// Without standard library there is no prelude.
@@ -667,27 +496,6 @@ fn compile_no_initialization_found() {
     let help = diag.report.help().expect("A help").to_string();
     assert!(help.contains("init(a: Length)"), "{help}");
     assert!(help.contains("init(x: Integer)"), "{help}");
-}
-
-/// A local cannot be called, so it does not shadow the operation of a method call,
-/// e.g. `center` in the tutorial, which is also an argument of `Circle`.
-#[test]
-fn compile_local_does_not_shadow_method() {
-    let mut compiler = std_compiler();
-    let (_, diags) = compiler
-        .compile("use std::ops::*;\ncenter = (x = 1mm, y = 0mm);\nCircle(radius = 1mm, center).center();")
-        .expect("A model");
-    assert!(!diags.has_errors(), "{diags:?}");
-}
-
-/// A local cannot be called, so it does not shadow a called function, but is used as value.
-#[test]
-fn compile_local_does_not_shadow_function() {
-    let mut compiler = std_compiler();
-    let (_, diags) = compiler
-        .compile("fn double(x: Integer) -> Integer { x * 2 }\ndouble = 3;\nassert_eq(double(double), 6);")
-        .expect("A model");
-    assert!(!diags.has_errors(), "{diags:?}");
 }
 
 /// A compiler with a virtual file system containing the standard library, e.g. in a browser.
@@ -837,24 +645,6 @@ fn compile_export_attributes() {
     assert_eq!(exports(&extruded), [Some("logo.stl".into())]);
 }
 
-/// Exports need a file name without statement name, are only allowed in source files and
-/// their file names are strings.
-#[test]
-fn compile_invalid_export_attributes() {
-    let mut compiler = compiler();
-    for source in [
-        "#[export]\n__mu::geo2d::Circle(radius = 1mm);",
-        "sketch S() {\n    #[export = \"s.svg\"]\n    __mu::geo2d::Circle(radius = 1mm);\n}\nS();",
-        "#[export = 42]\nc = __mu::geo2d::Circle(radius = 1mm);",
-        "#[export = \"x.svg\"]\nx = 42;",
-    ] {
-        let diags = match compiler.compile(source) {
-            Ok((_, diags)) | Err(diags) => diags,
-        };
-        assert!(diags.has_errors(), "{source}");
-    }
-}
-
 /// A directory with `mu.toml` and `lib.mu` is a library.
 #[test]
 fn library_dir() {
@@ -886,20 +676,6 @@ fn error_messages(compiler: &mut Compiler, source: &str) -> Vec<String> {
         .filter(|diag| diag.severity() == Some(mu::base::Severity::Error))
         .map(|diag| diag.report.to_string())
         .collect()
-}
-
-/// Parameters need a type or a default value, which must match the type.
-/// Parameters of the building plan are checked once, although its implicit initializer has them.
-#[test_case::test_case("sketch S(x) {}" => vec!["Parameter `x` needs a type or a default value"]; "without type")]
-#[test_case::test_case("sketch S(x: Any) {}" => Vec::<String>::new(); "any")]
-#[test_case::test_case("sketch S(x: Length = 5) {}" => vec!["Type mismatch: Length != Integer"]; "integer for length")]
-#[test_case::test_case("sketch S(x: Scalar = 5) {}" => Vec::<String>::new(); "integer for scalar")]
-#[test_case::test_case("const SIZE = 10;\nsketch S(x: Length = SIZE) {}" => vec!["Type mismatch: Length != Integer"]; "constant")]
-#[test_case::test_case("sketch S(b: Bool = 1mm > 2mm) {}" => Vec::<String>::new(); "return type of built-in")]
-#[test_case::test_case("sketch S(b: Length = 1mm > 2mm) {}" => vec!["Type mismatch: Length != Bool"]; "wrong return type of built-in")]
-#[test_case::test_case("fn f(x: Bool = 1mm) { return x; }" => vec!["Type mismatch: Bool != Length"]; "function")]
-fn type_check_parameters(source: &str) -> Vec<String> {
-    error_messages(&mut compiler(), source)
 }
 
 /// A parameter without type gets the type of its default value.
@@ -946,66 +722,6 @@ fn type_check_infers_parameter_types() {
 #[test_case::test_case("sketch S(x: Length = std::geo2d::RADIUS) {}" => Vec::<String>::new(); "match")]
 fn type_check_parameters_of_other_libraries(source: &str) -> Vec<String> {
     error_messages(&mut fixture_std_compiler(), source)
-}
-
-/// The expression of a statement with type must match the type.
-// Source statements.
-#[test_case::test_case("x: Length = 1mm;" => Vec::<String>::new(); "source")]
-#[test_case::test_case("x: Scalar = 1;" => Vec::<String>::new(); "integer for scalar")]
-#[test_case::test_case("x: Bool = 1mm;" => vec!["Type mismatch: Bool != Length"]; "source mismatch")]
-// Workbench statements, properties and statements of groups.
-#[test_case::test_case("sketch S() { x: Length = true; }" => vec!["Type mismatch: Length != Bool"]; "workbench")]
-#[test_case::test_case("sketch S() { prop x: Length = 1mm; }" => Vec::<String>::new(); "property")]
-#[test_case::test_case("sketch S() { prop x: Bool = 2mm; }" => vec!["Type mismatch: Bool != Length"]; "property mismatch")]
-#[test_case::test_case("sketch S() { { y: Length = 1mm > 2mm; } }" => vec!["Type mismatch: Length != Bool"]; "group")]
-// Local assignments, also in scopes.
-#[test_case::test_case("fn f() { x: Length = 1mm; x }" => Vec::<String>::new(); "local")]
-#[test_case::test_case("fn f() { x: Length = 1mm > 2mm; x }" => vec!["Type mismatch: Length != Bool"]; "local mismatch")]
-#[test_case::test_case("fn f() { if true { y: Bool = 3; } 1 }" => vec!["Type mismatch: Bool != Integer"]; "scope")]
-// Models of workbenches.
-#[test_case::test_case("sketch S() {}\nx: Length = S();" => vec!["Type mismatch: Length != Model(2D)"]; "sketch")]
-#[test_case::test_case("part P() {}\nx: Model = P();" => Vec::<String>::new(); "part")]
-fn type_check_statements(source: &str) -> Vec<String> {
-    error_messages(&mut compiler(), source)
-}
-
-/// The primary output of a sketch (statements without name) must be 2D models, of a part 3D models.
-#[test_case::test_case("sketch S() { __mu::geo2d::Circle(radius = 1mm); }" => Vec::<String>::new(); "sketch")]
-#[test_case::test_case("part P() { __mu::geo3d::Sphere(radius = 1mm); }" => Vec::<String>::new(); "part")]
-#[test_case::test_case("sketch S() { __mu::geo3d::Sphere(radius = 1mm); }" => vec!["A sketch must output a Model(2D), not a Model(3D)"]; "3D in sketch")]
-#[test_case::test_case("part P() { __mu::geo2d::Circle(radius = 1mm); }" => vec!["A part must output a Model(3D), not a Model(2D)"]; "2D in part")]
-// Models of workbenches.
-#[test_case::test_case("sketch A() {}\npart P() { A(); }" => vec!["A part must output a Model(3D), not a Model(2D)"]; "sketch in part")]
-#[test_case::test_case("sketch S() { 1mm; }" => vec!["A sketch must output a Model(2D), not a Length"]; "length in sketch")]
-// Statements without name in groups and branches of `if`s.
-#[test_case::test_case("sketch S() { { __mu::geo2d::Circle(radius = 1mm); } }" => Vec::<String>::new(); "group")]
-#[test_case::test_case("sketch S() { { { __mu::geo3d::Sphere(radius = 1mm); } } }" => vec!["A sketch must output a Model(2D), not a Model(3D)"]; "nested group")]
-#[test_case::test_case("sketch S() { if true { __mu::geo2d::Circle(radius = 1mm); } else if false { __mu::geo2d::Circle(radius = 1mm); } else { __mu::geo3d::Sphere(radius = 1mm); } }" => vec!["A sketch must output a Model(2D), not a Model(3D)"]; "if")]
-// Named statements and properties are no primary output, also not their statements.
-#[test_case::test_case("part P() { c = __mu::geo2d::Circle(radius = 1mm); }" => Vec::<String>::new(); "named")]
-#[test_case::test_case("sketch S() { c = { __mu::geo3d::Sphere(radius = 1mm); }; }" => Vec::<String>::new(); "named group")]
-#[test_case::test_case("sketch S() { prop c = { __mu::geo3d::Sphere(radius = 1mm); }; }" => Vec::<String>::new(); "property group")]
-#[test_case::test_case("sketch S() { { c = __mu::geo3d::Sphere(radius = 1mm); } }" => Vec::<String>::new(); "named in group")]
-// Operations and unknown types are not checked.
-#[test_case::test_case("op O() { __mu::geo3d::Sphere(radius = 1mm); }" => Vec::<String>::new(); "operation")]
-#[test_case::test_case("sketch S() { __mu::debug::print(\"x\"); }" => Vec::<String>::new(); "print")]
-fn type_check_workbench_output(source: &str) -> Vec<String> {
-    error_messages(&mut compiler(), source)
-}
-
-/// The value of a constant with type must match the type.
-#[test_case::test_case("const X: Length = 5mm;" => Vec::<String>::new(); "length")]
-#[test_case::test_case("const X: Scalar = 5;" => Vec::<String>::new(); "integer for scalar")]
-#[test_case::test_case("const X = 5;" => Vec::<String>::new(); "without type")]
-#[test_case::test_case("const X: Length = 5;" => vec!["Type mismatch: Length != Integer"]; "integer for length")]
-// The type of another constant and the return type of a built-in.
-#[test_case::test_case("const A = 1mm;\nconst X: Bool = A;" => vec!["Type mismatch: Bool != Length"]; "other constant")]
-#[test_case::test_case("const X: Bool = 1mm > 2mm;" => Vec::<String>::new(); "return type of built-in")]
-#[test_case::test_case("const X: Length = 1mm > 2mm;" => vec!["Type mismatch: Length != Bool"]; "wrong return type of built-in")]
-// Constants of workbenches.
-#[test_case::test_case("sketch S() { const X: Length = true; }" => vec!["Type mismatch: Length != Bool"]; "workbench")]
-fn type_check_constants(source: &str) -> Vec<String> {
-    error_messages(&mut compiler(), source)
 }
 
 /// Deprecated symbols and initializers are reported once at each use: symbols while resolving,

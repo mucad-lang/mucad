@@ -20,3 +20,21 @@ use std::ops::*;
 
 Disc(r = 5mm).translate(x = 1mm);
 ```
+
+## Aliases of functions and constants
+
+```mu,alias_function?mode=compile
+use std::math::sqrt;
+
+a = 2cm;
+b = 5cm;
+c = sqrt(a * a + b * b);
+x = std::math::PI;
+```
+
+An alias of a value cannot be called.
+
+```mu,alias_not_callable?mode=compile
+use std::math::PI;
+PI(); // error: Symbol `__mu::math::PI` cannot be called.
+```

@@ -20,3 +20,12 @@ lengths = [1, 2, 3]mm;
 range = [1..4];       // [1, 2, 3, 4]
 first = numbers[0];
 ```
+
+## Element access
+
+```mu,list_access?mode=compile
+points = [(x = 1mm, y = 2mm), (x = 3mm, y = 4mm)];
+std::assert_eq(points[1].y, 4mm);
+lengths = [1..3]mm;
+std::assert_eq(lengths[2], 3mm);
+```
