@@ -5,7 +5,7 @@ Let's make a brick out of our `Base`, the `Knobs` and the `Cap` sketches and int
 We extrude `Base`, `Knobs` and `Cap` and translate them in Z direction if necessary.
 Afterwards, we combine the three components using the `|` operator.
 
-```mu,first_version(hires)
+```mu
 use std::ops::*;
 use std::geo2d::*;
 

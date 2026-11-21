@@ -2,7 +2,7 @@
 
 To construct a rectangle in µcad, we use a sketch with the name `std::geo2d::Rect`.
 
-Open the `lego_brick.µcad` file you have created before, delete all contents and
+Open the `brick.mu` file you have created before, delete all contents and
 replace it with the following single statement:
 
 ```mu,rect

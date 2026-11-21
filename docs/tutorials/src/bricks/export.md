@@ -4,24 +4,24 @@ Until now when we export the whole the geometry as an STL this results
 in a single output file:
 
 ```sh
-mucad export lego_brick
+mucad export brick
 ```
 
 But we also can use the `#[export]` attribute to export each brick to a different file:
 
 ```mu
-mod lego_brick;
+mod brick;
 
-use lego_brick::*;
+use brick::Brick;
 
 #[export = "double_2x2.stl"]
-double_2x2 = LegoBrick(rows = 2, columns = 2, base_height = 9.6mm * 2);
+double_2x2 = Brick(rows = 2, columns = 2, base_height = 9.6mm * 2);
 
 #[export = "single_4x2.stl"]
-single_4x2 = LegoBrick(rows = 4, columns = 2);
+single_4x2 = Brick(rows = 4, columns = 2);
 
 #[export = "third_3x2.stl"]
-third_3x2 = LegoBrick(rows = 5, columns = 1, base_height = 3.2mm);
+third_3x2 = Brick(rows = 3, columns = 2, base_height = 3.2mm);
 ```
 
 When we export the file now, three files with the specified names will be created

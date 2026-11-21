@@ -1,8 +1,13 @@
+# Preparation
+
+For the tutorials, you may need to install µcad itself,
+as well as some other useful tools.
+
 # Install µcad
 
 µcad can be installed with user privileges.
 
-## Install rust
+## Install Rust
 
 First, you may need to install rust as described here
 [rustup.rs](https://rustup.rs/):

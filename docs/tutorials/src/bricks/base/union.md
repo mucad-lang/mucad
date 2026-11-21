@@ -4,7 +4,7 @@ We can combine the frame and the struts into a single geometry by using the
 [`union`](../libs/std/ops/union.md)
 operation or the `|` operator.
 
-The code in the `lego_brick.µcad` with the whole 2D geometry of the brick's base will look like this:
+The code in the `brick.mu` with the whole 2D geometry of the brick's base will look like this:
 
 ```mu,operations
 use std::geo2d::*;
