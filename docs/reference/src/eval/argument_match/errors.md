@@ -18,3 +18,14 @@ use std::geo2d::*;
 
 Circle(5mm, foo = 1);
 ```
+
+## Ambiguous and unknown arguments
+
+```mu,ambiguous_argument?mode=compile
+fn f(foo: Integer, foz: Integer) { foo + foz }
+x = f(f = 10, foz = 1); // error: Argument match error: Argument `f` is ambiguous: foo,foz
+```
+
+```mu,no_initialization?mode=compile
+std::geo2d::Circle(foo = 1mm); // error: Workbench `std::geo2d::Circle` cannot find initialization for those arguments
+```
