@@ -12,12 +12,10 @@ thickness = 1.2mm;
 width = 31.8mm;
 height = 15.8mm;
 {
-    std::geo2d::Rect(width, height);
-    std::geo2d::Rect(width = width - 2 * thickness, height = height - 2 * thickness);
+    Rect(width, height);
+    Rect(width = width - 2 * thickness, height = height - 2 * thickness);
 }
 ```
-
-![Picture](.test/group-out.svg)
 
 As you can see, there is no `;` after the braces.
 
@@ -26,7 +24,7 @@ However, now we can combine both rectangles by using an *operation*.
 
 ## Manipulate geometry with *Operations*
 
-In µcad, the operation to *subtract a geometry* from one another is called [`subtract`](../../../../../../doc/libs/std/ops/subtract.md).
+In µcad, the operation to *subtract a geometry* from one another is called [`subtract`].
 In our case, we want to subtract the *outer part* by the *inner part* in our frame group:
 
 ```mu,subtract
@@ -34,9 +32,9 @@ thickness = 1.2mm;
 width = 31.8mm;
 height = 15.8mm;
 {
-    std::geo2d::Rect(width, height);
-    std::geo2d::Rect(width = width - 2 * thickness, height = height - 2 * thickness);
-}.std::ops::subtract(); // Apply the operation.
+    Rect(width, height);
+    Rect(width = width - 2 * thickness, height = height - 2 * thickness);
+}.subtract(); // Apply the operation.
 ```
 
 Now the semicolon is back, because we added the operation.

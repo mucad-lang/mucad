@@ -1,13 +1,19 @@
 # Ranges
 
-The term `[-1, 0, 1]` can be replaced with a range expression `[-1..1]`, which yields the array we need:
+In the previous example, we still have to write `8mm` twice, but we can change this be multiplying the array with that value:
+
+```mu,array_mul
+strut = Circle(d = 6.51mm) - Circle(d = 4.8mm);
+
+strut.translate(x = [-1, 0, 1] * 8mm);
+```
+
+The term `[-1, 0, 1]` can be replaced with a range expression `[-1..1]`, which yields the list we need:
 
 ```mu,ranges
-use std::geo2d::*;
-use std::ops::*;
+strut = Circle(d = 6.51mm) - Circle(d = 4.8mm);
 
-(Circle(diameter = 6.51mm) - Circle(diameter = 4.8mm))
-    .translate(x = [-1..1] * 8mm);
+strut.translate(x = [-1..1] * 8mm);
 ```
 
 A range expression has the syntax `[m..n]` where `m` and `n` have to be of type `Integer`.

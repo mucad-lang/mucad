@@ -1,7 +1,7 @@
 # The final part
 
 First we add some default values for `rows` and `columns` in the building plan and use
-them in the last statement where we call `LegoBrick()`.
+them in the last statement where we call `Brick()`.
 
 ```mu,final
 use std::geo2d::*;
@@ -26,11 +26,10 @@ sketch Base(columns: Integer, rows: Integer, width: Length, height: Length) {
 use Rect as Cap;
 
 sketch Knobs(columns: Integer, rows: Integer) {
-    Circle(diameter = 4.8mm)
-        .grid(columns, rows);
+    Circle(diameter = 4.8mm).grid(columns, rows);
 }
 
-part LegoBrick(rows = 2, columns = 4, base_height = 9.6mm) {
+part Brick(rows = 2, columns = 4, base_height = 9.6mm) {
     width = columns * SPACING - 0.2mm;
     height = rows * SPACING - 0.2mm;
     cap_thickness = 1.0mm;
@@ -50,7 +49,5 @@ part LegoBrick(rows = 2, columns = 4, base_height = 9.6mm) {
 }
 
 // render a brick with default values
-LegoBrick();
+Brick();
 ```
-
-Let's make a library out of it, and use it from another file in the next section.

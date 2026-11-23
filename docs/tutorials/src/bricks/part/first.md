@@ -1,4 +1,4 @@
-# Create a first version of the LegoBrick
+# Create a first version of the Brick
 
 Let's make a brick out of our `Base`, the `Knobs` and the `Cap` sketches and integrate everything into a *part*.
 
@@ -23,11 +23,11 @@ sketch Base(width: Length, height: Length) {
 use Rect as Cap;
 
 sketch Knobs() {
-    center = (x = [0..1] * SPACING, y = [0..3] * SPACING);
-    Circle(diameter = 4.8mm, center).center();
+    pos = (x = [0..1] * SPACING, y = [0..3] * SPACING);
+    Circle(d = 4.8mm, pos).center();
 }
 
-part LegoBrick(base_height = 9.6mm) {
+part Brick(base_height = 9.6mm) {
     width = 15.8mm;
     height = 31.8mm;
     top_thickness = 1.0mm;
@@ -47,7 +47,7 @@ part LegoBrick(base_height = 9.6mm) {
     base | cap | knobs;
 }
 
-LegoBrick();
+Brick();
 ```
 
 When we export the code snippet above, an STL file will be exported instead of an SVG file.

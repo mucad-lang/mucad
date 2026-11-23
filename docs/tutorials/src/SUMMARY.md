@@ -11,7 +11,6 @@
         - [Create a rectangle](./bricks/base/frame/rect.md)
         - [Create another rectangle](./bricks/base/frame/another_rect.md)
         - [Subtract](./bricks/base/frame/subtract.md)
-        - [Use Statement](./bricks/base/frame/use.md)
         - [Naming models](./bricks/base/frame/naming.md)
         - [Finish the frame](./bricks/base/frame/finish.md)
       - [Create the struts](./bricks/base/struts/README.md)

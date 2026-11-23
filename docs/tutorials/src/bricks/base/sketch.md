@@ -2,13 +2,13 @@
 
 Now, we want to turn the construction of the brick base into a *reusable, parametric component*.
 In µcad, a reusable, parametric component that produces or transforms a geometry is called
-[*workbench*](../structure/workbench.md).
+[*workbench*](mu://ref/workbench).
 
 There are *three* kinds of workbenches:
 
-* [**sketches**](../structure/sketch.md): produce 2D geometry, e.g. `Rect`.
-* [**parts**](../structure/part.md): produce 3D geometry, e.g. `Sphere`.
-* [**op**](../structure/op.md): Turn some input geometry into output geometry, e.g. `translate`, `union` or `subtract`.
+* [**sketches**](mu://ref/sketch): produce 2D geometry, e.g. `Rect`.
+* [**parts**](mu://ref/part): produce 3D geometry, e.g. `Sphere`.
+* [**op**](mu://ref/op): Turn some input geometry into output geometry, e.g. `translate`, `union` or `subtract`.
 
 ## Definition of our first sketch
 
@@ -44,10 +44,10 @@ This makes the code clearer and changes easier.
 
 ### An analogy to natural language
 
-In the previous sections, we have been introduced to main concepts of µcad.
+In the previous sections, you have been introduced to main concepts of µcad.
 If we draw an analogy to natural language, we can summarize:
 
-* The workbenches `Base`, `Frame` and `Circle` act like a noun, the subject of the sentence -
+* The workbenches `Base`, `Frame` and `Circle` act like a noun, the subject of the sentence –
   it's the geometry being described or manipulated.
 * The operation `translate` function like verbs, indicating operations being applied to the geometry.
 * The parameters `x = 20mm` and `45°` serve as adverbs, specifying how the operations are carried out.

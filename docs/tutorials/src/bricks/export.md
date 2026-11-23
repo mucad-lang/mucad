@@ -3,10 +3,6 @@
 Until now when we export the whole the geometry as an STL this results
 in a single output file:
 
-```sh
-mucad export brick
-```
-
 But we also can use the `#[export]` attribute to export each brick to a different file:
 
 ```mu
