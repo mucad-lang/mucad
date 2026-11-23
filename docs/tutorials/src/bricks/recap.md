@@ -1,24 +1,19 @@
 # Recap
 
-In this tutorial you should have learned about the following things:
+Congratulations, you now have successfully finished this tutorial!
 
-- Installing µcad
-- Creating a new µcad file
-- Using basic 2D primitives in `std::geo2d`: `Rect`, `Circle`, `Frame`
-- Define and use named values and models
-- Combining geometries with `std::ops::subtract` and `std::ops::union`
-- Geometrical operators: `|`, `-`
+In this tutorial, you should have learned about the following things:
+
+- Using basic 2D primitives in the standard library, such as `Rect`, `Circle`, `Frame`.
+- Define and use named values and models.
+- Combining geometries with `subtract` and `union` and their respective operators: `|`, `-`
 - Using the `use` statement
-- Move geometries with `std::ops::translate`
-- [Arrays](../../../../doc/types/arrays.md)
-- Argument list expansion
+- Move geometries with `translate`
+- [List](mu://ref/list) and list expansions
 - Ranges
 - Constants
-- Extruding sketches with `std::ops::extrude`
+- Extruding sketches with `extrude`
 - Creating custom sketches, parts and operations
-- Separating code into file modules
 - Controlling export with attributes
-
-Congratulations, you now have successfully finished this tutorial!
 
 If you could not get enough, try to master the additional exercises...

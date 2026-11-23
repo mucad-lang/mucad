@@ -43,13 +43,12 @@ sketch Base(columns: Integer, rows: Integer, width: Length, height: Length) {
     thickness = 1.2mm;
     frame = Frame(width, height, thickness);
     struts = Ring(outer_diameter = 6.51mm, inner_diameter = 4.8mm)
-        .grid(columns = columns - 1, rows = rows - 1);
+        .grid(columns - 1, rows - 1);
     frame | struts;
 }
 
 sketch Knobs(columns: Integer, rows: Integer) {
-    Circle(diameter = 4.8mm)
-        .grid(columns, rows);
+    Circle(d = 4.8mm).grid(columns, rows);
 }
 
 use Rect as Cap;
@@ -65,9 +64,9 @@ Knobs(rows, columns);
 ```
 
 Additionally, to the `grid` operation, we compute the overall width and
-height in the `LegoBrick` part, which are:
+height in the `Brick` part, which are:
 
 * `width = rows * 8mm - 0.2mm`
 * `height = columns * 8mm - 0.2mm`
 
-Now we are ready to write the final part of a `LegoBrick`.
+Now we are ready to write the final part of a `Brick`.

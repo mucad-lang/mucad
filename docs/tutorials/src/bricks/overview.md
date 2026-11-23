@@ -1,6 +1,6 @@
 # Putting it together
 
-Below is an intermediate result of the sketches of the three components which we now successfully have defined:
+Below is the code of sketches of the three components which we now successfully have defined:
 
 ```mu,overview
 use std::geo2d::*;
@@ -25,13 +25,6 @@ sketch Knobs() {
         center = (x = [0..3] * SPACING, y = [0..1] * SPACING),
     ).center();
 }
-
-width = 31.8mm;
-height = 15.8mm;
-
-Base(width, height);
-Cap(width, height);
-Knobs();
 ```
 
 Across our Brick universe, a constant spacing of `8mm` is supposed to be used everywhere.
