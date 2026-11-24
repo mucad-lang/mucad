@@ -28,7 +28,7 @@ pub struct TestCase {
 impl TestCase {
     /// Create a test case from a markdown code block in the markdown file at `path`.
     ///
-    /// Each named µcad code block is a test case, e.g. `mu,circle?mode=compile&result=fail`.
+    /// Each named µcad code block is a test case, e.g. `mu,circle&result=fail`.
     /// The test parameters are given by the header query, see [`TestMode`] and [`ExpectedTestResult`].
     /// Returns `None` for other code blocks and an error for invalid test parameters.
     pub fn from_code_block(

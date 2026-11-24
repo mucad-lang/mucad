@@ -14,7 +14,7 @@ A string is text in double quotes, which can contain expressions in curly braces
 
 ## Format strings
 
-```mu,format_string?mode=compile
+```mu,format_string
 radius = 5mm;
 std::print("radius = {radius}");
 std::print("pi = {3.14159:06.2}");

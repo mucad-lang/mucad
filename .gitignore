@@ -5,3 +5,4 @@
 /mucad-lsp.log
 node_modules
 /scripts/.env
+/docs/*/book/**

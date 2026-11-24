@@ -12,7 +12,7 @@ Building code creates the models of a workbench from its parameters.
 
 ## Building code
 
-```mu,building_code?mode=compile
+```mu,building_code
 use std::geo2d::*;
 
 sketch Ring(outer: Length, inner: Length) {

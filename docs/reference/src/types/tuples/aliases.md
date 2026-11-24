@@ -13,6 +13,6 @@ Tuple aliases are names for common tuple types, e.g. `Vec2` for `(x: Scalar, y: 
 
 ## Tuple aliases
 
-```mu,tuple_aliases?mode=compile
+```mu,tuple_aliases
 v: Vec2 = (x = 1.0, y = 2.0);
 ```

@@ -11,7 +11,7 @@ A workbench consists of initializers, initialization code, building code and pro
 
 ## Elements
 
-```mu,workbench_elements?mode=compile
+```mu,workbench_elements
 use std::geo2d::*;
 
 sketch Disc(radius: Length) {

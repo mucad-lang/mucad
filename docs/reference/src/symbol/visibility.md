@@ -12,7 +12,7 @@ Symbols are private by default, `pub` makes them visible outside of their module
 
 ## Visibility
 
-```mu,visibility?mode=compile
+```mu,visibility
 mod shapes {
     pub const SIZE = 10mm;
     const HIDDEN = 1mm;

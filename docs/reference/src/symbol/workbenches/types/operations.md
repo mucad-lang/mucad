@@ -12,9 +12,7 @@ An operation transforms the models, which it is called on, which are its `@input
 
 ## Operation
 
-```mu,operation?mode=compile
-use std::ops::*;
-
+```mu,operation
 op twice(distance: Length) {
     @input.translate(x = [0mm, distance]);
 }

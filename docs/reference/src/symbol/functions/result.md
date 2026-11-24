@@ -13,7 +13,7 @@ A function returns its result with `return` or as the tail expression of its bod
 
 ## Results
 
-```mu,function_results?mode=compile
+```mu,function_results
 fn sign(x: Scalar) -> Scalar {
     if x < 0 {
         return -1;

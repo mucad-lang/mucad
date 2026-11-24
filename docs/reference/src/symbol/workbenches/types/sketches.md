@@ -11,7 +11,7 @@ A sketch creates 2D geometry.
 
 ## Sketch
 
-```mu,sketch?mode=compile
+```mu,sketch
 sketch Ring(outer: Length, inner: Length) {
     std::geo2d::Circle(r = outer) - std::geo2d::Circle(r = inner);
 }

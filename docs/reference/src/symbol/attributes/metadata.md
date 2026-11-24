@@ -13,7 +13,7 @@ Metadata attributes describe a symbol or the models of a statement.
 
 ## Metadata attributes
 
-```mu,metadata_attributes?mode=compile
+```mu,metadata_attributes
 #[introduced("0.6.0")]
 #[experimental]
 pub sketch Disc(radius: Length) {
@@ -26,7 +26,7 @@ Disc(5mm);
 
 ## Invalid model attributes
 
-```mu,invalid_model_attributes?mode=compile
+```mu,invalid_model_attributes
 #[color = 42]          // error: Invalid value of attribute `color`: Cannot convert value 42 to Color
 a = std::geo2d::Circle(radius = 1mm);
 #[color = "no color"]  // error: Invalid value of attribute `color`: Cannot convert to color: Unknown color name: no color

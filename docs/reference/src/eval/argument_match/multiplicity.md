@@ -12,7 +12,7 @@ A list as argument for a parameter, which is no list, calls once for each elemen
 
 ## List expansion
 
-```mu,list_expansion?mode=compile
+```mu,list_expansion
 use std::geo2d::*;
 
 Circle(r = [1, 2, 3]mm);   // three circles
@@ -20,7 +20,7 @@ Circle(r = [1, 2, 3]mm);   // three circles
 
 ## Positional lists
 
-```mu,positional_list_expansion?mode=compile
+```mu,positional_list_expansion
 sketch Shape(x: Integer) {
     if x > 0 { Circle(radius = 5mm) } else { Rect(10mm) }
 }

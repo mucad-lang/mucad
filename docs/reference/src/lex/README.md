@@ -1,6 +1,19 @@
 # Lexical Structure
 
-The source code of µcad is UTF-8 text, which is split into tokens: identifiers, keywords, literals, operators and punctuation, separated by whitespace and comments.
+At the beginning of the processing of a µcad program into a geometry, the µcad source is processed as UTF-8 text into a list of *tokens*.
+
+These tokens can categorized into 8 groups:
+
+1) Whitespace
+2) Comments
+3) Keywords
+4) Identifiers
+5) Literals
+6) Format strings
+7) Sigils
+8) Operators
+
+
 
 <!-- TODO: Write this section. -->
 

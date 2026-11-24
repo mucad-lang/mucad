@@ -14,16 +14,15 @@
 
 ## Aliases
 
-```mu,aliases?mode=compile
-use std::geo2d::Circle as Disc;
-use std::ops::*;
+```mu,aliases
+use Circle as Disc;
 
 Disc(r = 5mm).translate(x = 1mm);
 ```
 
 ## Aliases of functions and constants
 
-```mu,alias_function?mode=compile
+```mu,alias_function
 use std::math::sqrt;
 
 a = 2cm;
@@ -34,7 +33,7 @@ x = std::math::PI;
 
 An alias of a value cannot be called.
 
-```mu,alias_not_callable?mode=compile
+```mu,alias_not_callable
 use std::math::PI;
 PI(); // error: Symbol `__mu::math::PI` cannot be called.
 ```

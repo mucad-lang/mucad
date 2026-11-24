@@ -14,7 +14,7 @@ Attributes attach information to a statement, e.g. a color to a model or a versi
 
 ## Attributes
 
-```mu,attributes?mode=compile
+```mu,attributes
 use std::geo2d::*;
 
 #[color = "red"]

@@ -16,7 +16,7 @@ Statements are the steps of a program, of a workbench or of a function, separate
 
 ## Statements
 
-```mu,statements?mode=compile
+```mu,statements
 use std::geo2d::*;
 
 const SIZE = 10mm;
@@ -28,7 +28,7 @@ Circle(r = half);
 
 The value of an assignment, a property or a constant with a type must have the type.
 
-```mu,typed_statements?mode=compile
+```mu,typed_statements
 const A: Length = 5mm;
 const B: Scalar = 5;
 const C: Bool = 1mm > 2mm;
@@ -48,7 +48,7 @@ part P() {}
 m: Model = P();
 ```
 
-```mu,typed_statement_errors?mode=compile
+```mu,typed_statement_errors
 const A: Length = 5;                       // error: Type mismatch: Length != Integer
 const B = 1mm;
 const C: Bool = B;                         // error: Type mismatch: Bool != Length

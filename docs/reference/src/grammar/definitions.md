@@ -15,7 +15,7 @@ Definitions create named symbols: functions, workbenches, modules and constants.
 
 ## Definitions
 
-```mu,definitions?mode=compile
+```mu,definitions
 /// The area of a circle.
 fn area(r: Length) -> Area {
     return r * r * std::math::PI;

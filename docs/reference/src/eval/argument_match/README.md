@@ -13,7 +13,7 @@ Arguments of a call are matched to the parameters in three steps.
 
 ## Matching
 
-```mu,argument_matching?mode=compile
+```mu,argument_matching
 use std::geo2d::*;
 
 Circle(radius = 5mm);   // by name

@@ -16,7 +16,7 @@
   - [Definitions](./grammar/definitions.md)
     - [Parameters](./grammar/parameters.md)
   - [Comments](./grammar/comments.md)
-- [Types](./types/README.md)
+- [Type system](./types/README.md)
   - [Lists](./types/lists/README.md)
     - [Range Lists](./types/lists/range.md)
     - [List Operators](./types/lists/operators.md)

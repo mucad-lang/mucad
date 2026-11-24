@@ -128,7 +128,7 @@ fn run_modes() {
     );
     assert_eq!(run("mu,a?mode=parse", CIRCLE).status, TestStatus::Ok);
 
-    let result = run("mu,a?mode=compile", CIRCLE);
+    let result = run("mu,a", CIRCLE);
     assert_eq!(result.status, TestStatus::Ok, "{}", result.log_output);
     assert!(!result.log_output.contains("-- Model --"));
 

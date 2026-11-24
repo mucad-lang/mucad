@@ -17,7 +17,7 @@ Operations combine values with unary and binary operators.
 
 ## Operations
 
-```mu,operations?mode=compile
+```mu,operations
 use std::geo2d::*;
 
 a = 1 + 2 * 3;                              // 7

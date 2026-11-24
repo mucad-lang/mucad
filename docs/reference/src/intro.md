@@ -1,19 +1,16 @@
 # Introduction
 
-µcad (pronounced *mucad*) is a declarative programming language for *Computer Aided Design*: simple shapes are composed into complex geometries, which are exported e.g. as STL or SVG.
+µcad (pronounced *mucad*) is a declarative programming language for *Computer Aided Design*: simple shapes are composed as building plans for complex geometries, which can be further processed for visualizing and manufacturing.
 
-<!-- TODO: Write this section. -->
+The µcad language specification consists of 3 core parts:
 
-**To cover:**
-
-- Purpose and audience of this reference (vs. the tutorial)
-- Design goals: declarative, quantities with units, parametric workbenches, reproducible output
-- How a program is processed: parse, resolve, evaluate, render, export (one sentence each)
-- Notation used in this book: grammar snippets, µcad code blocks, which are tested
+1) The µcad compiler.
+2) The µcad standard library.
+3) **This µcad language reference**.
 
 ## A first example
 
-```mu,first_example?mode=compile
+```mu,first_example
 use std::math::*;
 use std::geo3d::*;
 
@@ -25,3 +22,57 @@ part CsgCube(size: Length) {
 
 CsgCube(50mm);
 ```
+
+## Design goals
+
+µcad is a *declarative language* for a CAD-specific domain. This means that the human's intent in designing parametric parts is in foreground, not how the machine is eventually executing it.
+µcad is supposed to be read and written by humans, but agents are supposed to handle it, too. 
+
+µcad's design is supposed to be explicit, simple and ergonomic when used in the CAD-specific area.
+Hence, the µcad comes with a set of useful features for CAD domain, such as:
+
+* quantities with units of 128-bit fixed point precision: `50mm`
+* parametric workbenches to create 2D sketches and 3D parts.
+* List expansions to create copies.
+* Binary operators `|`, `-` for CSG operations.
+* A library system to make workbench definitions publicly reusable
+* A CAD-Kernel-agnostic architecture.
+
+µcad is not designed to replace a *general purpose language*. If a certain geometry cannot be expressed in a readable manner, it might be worth to integrate it a *builtin* feature in Rust as `BuiltinFn` instead of in µcad directly.
+Although, µcad contains a list of reserved keywords.
+
+## What the µcad reference is
+
+The term *reference* originates from the latin word *referre*, which means *to carry back* or *relate*.
+In that sense, this reference serves as a guide, carrying you back to the specific grammar rules and features of µcad. Moreover, this reference also describes the language features and how they relate to eachother.
+
+
+
+## What the µcad reference is *NOT*
+
+The language reference is not a book that teaches you how to program in µcad.
+In case you are interested in learning µcad step-by-step, 
+please refer to one of the [tutorials](https://docs.mucad.org/latest/tutorials). 
+
+In practice, the actual µcad compiler implementation acts eventually the source of truth for the language.
+As such, µcad reference is part of the µcad language specification, but is *NOT* a *compiler documentation*.
+The compiler documentation is spreaded among its specific rust crates.
+
+The µcad language reference is *NOT* the reference for the µcad standard library.
+The reference describes features and ergonomics of the language itself, the standard library contains a pre-defined set of symbols in the language.
+
+<!-- mucad://docs/tutorials  -> https://docs.mucad.org/$ver/tutorials -->
+
+## How to use this book
+
+The contains a definition and explanation of the µcad language and its features.
+The structure of this reference roughly follows the way a µcad source is processed by the µcad compiler:
+
+* [Lexical Structure](./lex/README.md): The tokens, keywords and operators used in the µcad language.
+* [Grammar and Syntax](./grammar/README.md): Syntax elements and grammar rules.
+* [Type system](./types/README.md): Type system, built-in types and type checking.
+* [Library system](./symbol/README.md): Libraries and symbols like workbenches to create for re-usable part definitions. 
+* [Evaluation](./eval/README.md): How parts are constructed from workbenches during evaluation. 
+
+Code sections come with the interactive µcad web viewer, so you can try and view each code snippet directly.
+Each code section is also part of the µcad test suite.

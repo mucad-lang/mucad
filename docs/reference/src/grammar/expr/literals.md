@@ -14,7 +14,7 @@ Literals are values written directly in the source code.
 
 ## Literals
 
-```mu,literals?mode=compile
+```mu,literals
 i = 42;      // Integer
 s = 1.5;     // Scalar
 p = 50%;     // Scalar

@@ -14,7 +14,7 @@ A tuple groups values, which are named or positional, in round brackets.
 
 ## Tuples
 
-```mu,tuples?mode=compile
+```mu,tuples
 point = (x = 1mm, y = 2mm);
 x = point.x;
 pair = (1mm, 2mm);
