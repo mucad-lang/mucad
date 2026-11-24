@@ -6,6 +6,10 @@ title = "µcad Language Reference"
 language = "en"
 src = "src"
 
+[preprocessor.mucad]
+# The µcad preprocessor in `xtask/doc/preprocessor`, which needs mdBook 0.5.
+command = "cargo run --quiet --locked --manifest-path=../../xtask/doc/preprocessor/Cargo.toml"
+
 [output.html]
 no-section-label = true
 
