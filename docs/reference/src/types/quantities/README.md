@@ -15,7 +15,7 @@ A quantity is a number with a physical type, e.g. a length or an angle, which is
 
 ## Quantities
 
-```mu,quantities?mode=compile
+```mu,quantities
 width = 1in;        // 25.4mm
 angle = 0.5turns;   // 180°
 ratio = 25%;        // 0.25
@@ -25,7 +25,7 @@ ratio = 25%;        // 0.25
 
 Quantities are equal, if their values in the base unit are equal.
 
-```mu,unit_conversion?mode=compile
+```mu,unit_conversion
 std::assert_eq(6cm - 2cm, 0.04m);
 std::assert_eq(1in, 25.4mm);
 std::assert_eq(0.1m, 100mm);

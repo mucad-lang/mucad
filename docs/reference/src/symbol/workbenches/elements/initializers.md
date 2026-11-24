@@ -12,7 +12,7 @@ Initializers are alternative parameter lists of a workbench, which set its param
 
 ## Initializer
 
-```mu,initializer?mode=compile
+```mu,initializer
 sketch Square(width: Length, height: Length) {
     init(size: Length) {
         width = size;

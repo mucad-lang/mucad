@@ -13,7 +13,7 @@ A call fails, if its arguments do not match the parameters.
 
 ## Unexpected argument
 
-```mu,unexpected_argument?mode=compile&result=fail
+```mu,unexpected_argument&result=fail
 use std::geo2d::*;
 
 Circle(5mm, foo = 1);
@@ -21,11 +21,11 @@ Circle(5mm, foo = 1);
 
 ## Ambiguous and unknown arguments
 
-```mu,ambiguous_argument?mode=compile
+```mu,ambiguous_argument
 fn f(foo: Integer, foz: Integer) { foo + foz }
 x = f(f = 10, foz = 1); // error: Argument match error: Argument `f` is ambiguous: foo,foz
 ```
 
-```mu,no_initialization?mode=compile
+```mu,no_initialization
 std::geo2d::Circle(foo = 1mm); // error: Workbench `std::geo2d::Circle` cannot find initialization for those arguments
 ```

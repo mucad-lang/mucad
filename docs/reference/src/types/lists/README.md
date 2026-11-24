@@ -12,7 +12,7 @@ A list type `[T]` holds values of the same type `T`.
 
 ## List types
 
-```mu,list_types?mode=compile
+```mu,list_types
 fn total(lengths: [Length]) -> Length {
     return lengths[0] + lengths[1];
 }

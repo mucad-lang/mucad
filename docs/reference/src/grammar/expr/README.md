@@ -15,7 +15,7 @@ An expression is evaluated to a value, e.g. a number, a list, a tuple or a model
 
 ## Expressions
 
-```mu,expressions?mode=compile
+```mu,expressions
 use std::geo2d::*;
 
 size = 10mm;

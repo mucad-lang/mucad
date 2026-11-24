@@ -14,7 +14,7 @@ A list is an ordered sequence of values in square brackets.
 
 ## Lists
 
-```mu,lists?mode=compile
+```mu,lists
 numbers = [1, 2, 3];
 lengths = [1, 2, 3]mm;
 range = [1..4];       // [1, 2, 3, 4]
@@ -23,7 +23,7 @@ first = numbers[0];
 
 ## Element access
 
-```mu,list_access?mode=compile
+```mu,list_access
 points = [(x = 1mm, y = 2mm), (x = 3mm, y = 4mm)];
 std::assert_eq(points[1].y, 4mm);
 lengths = [1..3]mm;

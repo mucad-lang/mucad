@@ -13,7 +13,7 @@ Names show the kind of a symbol.
 
 ## Names
 
-```mu,naming?mode=compile
+```mu,naming
 const WALL = 2mm;
 
 fn inner_size(size: Length) -> Length {

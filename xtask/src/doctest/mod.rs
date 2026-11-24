@@ -66,7 +66,7 @@ pub enum TestMode {
     Parse,
     /// A test that compiles the model
     /// .
-    /// - `mu,test?mode=compile`
+    /// - `mu,test`
     Compile,
     /// A test that compiles and renders into a file (default)
     ///

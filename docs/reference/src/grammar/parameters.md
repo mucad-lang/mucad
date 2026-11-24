@@ -14,7 +14,7 @@ Parameters are the inputs of functions, workbenches and initializers.
 
 ## Parameters
 
-```mu,parameters?mode=compile
+```mu,parameters
 sketch Polygon(radius: Length, n = 6, center = (x = 0mm, y = 0mm)) {
     std::geo2d::Ngon(n, radius).std::ops::translate(x = center.x, y = center.y);
 }
@@ -28,13 +28,13 @@ Polygon(5mm, n = 8);
 A parameter needs a type or a default value, and the default value must have the type. An
 integer is a scalar, too.
 
-```mu,parameter_types?mode=compile
+```mu,parameter_types
 sketch A(x: Any) {}
 sketch B(x: Scalar = 5) {}
 sketch C(b: Bool = 1mm > 2mm) {}
 ```
 
-```mu,parameter_type_errors?mode=compile
+```mu,parameter_type_errors
 sketch A(x) {}                      // error: Parameter `x` needs a type or a default value
 sketch B(x: Length = 5) {}          // error: Type mismatch: Length != Integer
 const SIZE = 10;

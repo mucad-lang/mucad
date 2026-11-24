@@ -11,7 +11,7 @@ Module functions are defined in a module or a file, and are called by their path
 
 ## Module function
 
-```mu,module_function?mode=compile
+```mu,module_function
 mod math {
     pub fn double(x: Length) -> Length {
         return x * 2;

@@ -13,7 +13,7 @@ A function computes a value from its arguments.
 
 ## Function
 
-```mu,function?mode=compile
+```mu,function
 fn area(r: Length) -> Area {
     return r * r * std::math::PI;
 }
@@ -25,7 +25,7 @@ a = area(2mm);
 
 The local variables of a function can be assigned again, unlike properties.
 
-```mu,local_reassignment?mode=compile
+```mu,local_reassignment
 fn f() -> Integer {
     a = 5;
     a = a * 2;

@@ -11,7 +11,7 @@ Workbench functions are defined in a workbench and are only visible in it.
 
 ## Workbench function
 
-```mu,workbench_function?mode=compile
+```mu,workbench_function
 use std::geo2d::*;
 
 sketch Ring(outer: Length, inner: Length) {

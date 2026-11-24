@@ -16,7 +16,7 @@ Symbols are the named items of a program, e.g. functions, workbenches, modules a
 The symbols of the prelude of the standard library can be used by name. Own symbols have
 priority over the prelude.
 
-```mu,prelude?mode=compile
+```mu,prelude
 Circle(radius = 1mm).translate(x = 1mm).hull();
 Rect(10mm).extrude(height = 1mm);
 Circle(radius = 1mm).translate(x = 2mm).revolve(90°);
@@ -27,7 +27,7 @@ assert_eq(1, 1);
 print("prelude");
 ```
 
-```mu,prelude_shadowed?mode=compile
+```mu,prelude_shadowed
 fn assert_eq(a: Integer, b: Integer) {}
 assert_eq(1, 2);
 ```
@@ -37,7 +37,7 @@ assert_eq(1, 2);
 A local variable cannot be called, so it does not hide a function or an operation of the same
 name.
 
-```mu,locals_and_calls?mode=compile
+```mu,locals_and_calls
 use std::ops::*;
 
 center = (x = 1mm, y = 0mm);

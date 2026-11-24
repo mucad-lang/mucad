@@ -11,7 +11,7 @@ A positional argument, which is a name, matches the parameter of the same name.
 
 ## Inline identifier
 
-```mu,inline_identifier?mode=compile
+```mu,inline_identifier
 use std::geo2d::*;
 
 radius = 5mm;

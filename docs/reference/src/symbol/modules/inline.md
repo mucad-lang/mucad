@@ -11,7 +11,7 @@ An inline module is defined with its symbols in the same file.
 
 ## Inline module
 
-```mu,inline_module?mode=compile
+```mu,inline_module
 mod shapes {
     pub sketch Square(size: Length) {
         std::geo2d::Rect(size);

@@ -12,7 +12,7 @@ Command attributes do something with the models of a statement, e.g. export them
 
 ## Export
 
-```mu,export_attribute?mode=compile
+```mu,export_attribute
 #[export = "disc.svg"]
 std::geo2d::Circle(r = 5mm);
 ```
@@ -22,24 +22,24 @@ std::geo2d::Circle(r = 5mm);
 An export of a statement without name needs a file name, exports are only allowed in source
 files, outside of workbenches, and their file names are strings.
 
-```mu,export_without_file?mode=compile
+```mu,export_without_file
 #[export] // error: An export of a statement without name requires a file name
 std::geo2d::Circle(radius = 1mm);
 ```
 
-```mu,export_in_workbench?mode=compile
+```mu,export_in_workbench
 sketch S() {
     #[export = "s.svg"] // error: Export attributes are only allowed in source workbenches
     std::geo2d::Circle(radius = 1mm);
 }
 ```
 
-```mu,export_file_name?mode=compile
+```mu,export_file_name
 #[export = 42] // error: Invalid value of attribute `export`: Cannot convert value 42 to String
 c = std::geo2d::Circle(radius = 1mm);
 ```
 
-```mu,export_of_value?mode=compile
+```mu,export_of_value
 #[export = "x.svg"] // error: Attributes can only be attached to models, not to `42`
 x = 42;
 ```

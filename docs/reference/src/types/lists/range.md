@@ -13,6 +13,6 @@ A range `[start..end]` is a list of the integers from `start` to `end`.
 
 ## Ranges
 
-```mu,ranges?mode=compile
+```mu,ranges
 std::print("{[1..4]}");   // [1, 2, 3, 4]
 ```

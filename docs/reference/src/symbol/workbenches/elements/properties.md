@@ -12,7 +12,7 @@ Properties are values of a workbench, which can be read from its models.
 
 ## Properties
 
-```mu,properties?mode=compile
+```mu,properties
 sketch Disc(radius: Length) {
     prop diameter = radius * 2;
     std::geo2d::Circle(radius);

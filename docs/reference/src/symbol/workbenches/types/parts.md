@@ -11,7 +11,7 @@ A part creates 3D geometry.
 
 ## Part
 
-```mu,part?mode=compile
+```mu,part
 part Puck(radius: Length, height: Length) {
     std::geo2d::Circle(radius).std::ops::extrude(height);
 }

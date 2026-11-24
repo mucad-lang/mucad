@@ -13,7 +13,7 @@ Comments are ignored by the compiler, doc comments document symbols.
 
 ## Comments
 
-```mu,comments?mode=compile
+```mu,comments
 //! This file shows comments.
 
 /// A constant with a doc comment.
