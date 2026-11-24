@@ -3,20 +3,24 @@
 
 import { defineConfig, type Plugin } from "vite";
 
-/** The source of the standalone bundle of `<mucad-viewer>`. */
-const VIEWER = "/src/elements/mucad-viewer.ts";
+/** The sources of the standalone bundles of `<mucad-viewer>` and `<mucad-codesnippet>`. */
+const BUNDLES: Record<string, string> = {
+  "mucad-viewer": "/src/elements/mucad-viewer.ts",
+  "mucad-codesnippet": "/src/elements/mucad-codesnippet.ts",
+};
 
 /**
- * The demo page `public/demo.html` loads the bundle `mucad-viewer.js` like a page of the
- * documentation, the development server serves its source instead.
+ * The demo page `public/demo.html` loads the bundles, e.g. `mucad-viewer.js`, like a page of
+ * the documentation, the development server serves their sources instead.
  */
-function serveViewerSource(): Plugin {
+function serveBundleSources(): Plugin {
   return {
-    name: "mucad-viewer-source",
+    name: "mucad-bundle-sources",
     configureServer(server) {
       // The request is a Node.js request, whose types are not installed.
       server.middlewares.use((request: { url?: string }, _response, next) => {
-        if (request.url === "/mucad-viewer.js") request.url = VIEWER;
+        const name = request.url?.match(/^\/([\w-]+)\.js$/)?.[1];
+        if (name && name in BUNDLES) request.url = BUNDLES[name];
         next();
       });
     },
@@ -24,14 +28,37 @@ function serveViewerSource(): Plugin {
 }
 
 /**
- * The standalone bundle of `<mucad-viewer>`, e.g. for the documentation: `dist/mucad-viewer.js`
- * with three.js and the compiler, whose WebAssembly binary in `dist/assets` is loaded relative
- * to the bundle.
+ * Load the CSS of each bundle, e.g. of the Monaco editor, by the bundle itself, which Vite
+ * leaves to the page otherwise, so a page only needs the script of a bundle.
+ */
+function loadBundleCss(): Plugin {
+  return {
+    name: "mucad-bundle-css",
+    apply: "build",
+    // The CSS of the chunks is known, when the bundle is generated.
+    generateBundle(_options, bundle) {
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== "chunk" || !chunk.isEntry) continue;
+        const links = [...(chunk.viteMetadata?.importedCss ?? [])].map(
+          (file) =>
+            `document.head.append(Object.assign(document.createElement("link"), ` +
+            `{ rel: "stylesheet", href: new URL(${JSON.stringify(`./${file}`)}, import.meta.url).href }));\n`,
+        );
+        chunk.code = links.join("") + chunk.code;
+      }
+    },
+  };
+}
+
+/**
+ * The standalone bundles of `<mucad-viewer>` and `<mucad-codesnippet>`, e.g. for the
+ * documentation: `dist/mucad-viewer.js` and `dist/mucad-codesnippet.js` with three.js and the
+ * compiler, whose WebAssembly binary in `dist/assets` is loaded relative to the bundles.
  */
 export default defineConfig({
   // Relative paths, so the bundle can be served from any directory.
   base: "./",
-  plugins: [serveViewerSource()],
+  plugins: [serveBundleSources(), loadBundleCss()],
   server: {
     open: "/demo.html",
     // The npm workspace and the WebAssembly package, which is outside of it.
@@ -39,11 +66,14 @@ export default defineConfig({
   },
   preview: { open: "/demo.html" },
   build: {
-    // The bundle is one module with three.js, which alone is about 500 kB.
-    chunkSizeWarningLimit: 700,
+    // The bundles are modules with three.js, which alone is about 500 kB, and the code snippet
+    // with the Monaco editor, which is about 2 MB.
+    chunkSizeWarningLimit: 3000,
     rolldownOptions: {
-      input: { "mucad-viewer": VIEWER.slice(1) },
-      // The bundle exports the element class, e.g. to set the compiler of a viewer.
+      input: Object.fromEntries(
+        Object.entries(BUNDLES).map(([name, source]) => [name, source.slice(1)]),
+      ),
+      // The bundles export the element classes, e.g. to set the compiler of a viewer.
       preserveEntrySignatures: "exports-only",
       output: { entryFileNames: "[name].js" },
     },
