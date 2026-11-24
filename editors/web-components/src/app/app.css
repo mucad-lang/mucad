@@ -34,18 +34,6 @@
   color: var(--complementary);
 }
 
-.mucad-app #share-error {
-  max-width: 16rem;
-  margin: 0;
-  color: var(--complementary);
-}
-
-.mucad-app #qr-canvas {
-  width: 16rem;
-  height: 16rem;
-  image-rendering: pixelated;
-}
-
 .mucad-app .codeberg-icon,
 .mucad-app .rustservices-icon {
   display: inline-block;

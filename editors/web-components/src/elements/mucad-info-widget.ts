@@ -1,7 +1,7 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MucadElement, WIDGET_BUTTON, buttonStyle, color, defineElement } from "./element";
+import { MucadElement, defineElement } from "./element";
 
 /** The styles in the shadow root, with the colors of the µcad theme. */
 const STYLE = `
@@ -14,16 +14,20 @@ const STYLE = `
   font-size: 0.8rem;
 }
 
-${buttonStyle("button", WIDGET_BUTTON)}
+button {
+  min-width: 2.2rem;
+  justify-content: center;
+}
+
 .panel {
   max-width: min(32rem, 100%);
   max-height: 16rem;
   overflow: auto;
   padding: 0.5rem;
-  border: 1px solid ${color("signal")};
+  border: 1px solid var(--signal);
   border-radius: 4px;
-  background: ${color("primary")};
-  color: ${color("bright")};
+  background: var(--primary);
+  color: var(--bright);
   /* The scroll bars of the dark background. */
   color-scheme: dark;
 }
@@ -38,12 +42,12 @@ ${buttonStyle("button", WIDGET_BUTTON)}
   align-items: center;
   gap: 1rem;
   margin-bottom: 0.5rem;
-  color: ${color("signal")};
+  color: var(--signal);
   font-weight: bold;
 }
 
 .header button {
-  height: 1.6rem;
+  --button-height: 1.6rem;
   font-weight: normal;
 }
 
@@ -58,12 +62,12 @@ th, td {
 }
 
 th {
-  color: ${color("signal")};
+  color: var(--signal);
 }
 
 kbd {
   padding: 0 0.25rem;
-  border: 1px solid ${color("signal")};
+  border: 1px solid var(--signal);
   border-radius: 3px;
   font: 0.75rem monospace;
   white-space: nowrap;

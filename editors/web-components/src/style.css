@@ -3,6 +3,8 @@
 
 /* The controls of the components, the colors of the µcad theme are in `generated/theme.css`. */
 
+@import "./buttons.css";
+
 * {
   box-sizing: border-box;
 }
@@ -10,47 +12,6 @@
 mucad-editor,
 mucad-navbar {
   display: block;
-}
-
-select,
-button,
-.btn-link {
-  /* An identical height of all controls, with horizontal padding only. */
-  height: 2.2rem;
-  padding: 0 0.6rem;
-  border: none;
-  border-radius: 4px;
-  background: var(--primary);
-  color: var(--signal);
-  font: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  text-decoration: none;
-}
-
-/* Links look like buttons without a border. */
-select,
-button {
-  border: 1px solid var(--signal);
-}
-
-select {
-  border-color: var(--darker);
-  color: var(--bright);
-}
-
-.btn-bright {
-  background: var(--signal);
-  color: var(--primary);
-  border-color: var(--signal);
-}
-
-button:disabled {
-  border-color: var(--darker);
-  color: var(--darker);
-  cursor: default;
 }
 
 .toggle {
@@ -102,6 +63,27 @@ button:disabled {
   width: 100%;
   margin-left: 0;
   justify-content: center;
+}
+
+mucad-share-menu .share-error {
+  max-width: 16rem;
+  margin: 0;
+  color: var(--complementary);
+}
+
+/* The QR code above its button. */
+mucad-qr-code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+mucad-qr-code canvas {
+  width: 16rem;
+  height: 16rem;
+  image-rendering: pixelated;
 }
 
 /* Phones: no shortcuts, which need a keyboard. */

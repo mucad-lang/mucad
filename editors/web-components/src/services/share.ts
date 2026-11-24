@@ -30,27 +30,3 @@ export async function decodeLink(compiler: Compiler, link: string): Promise<Shar
   const { name } = preamble;
   return { code, name: typeof name === "string" ? name : undefined };
 }
-
-/** The number of modules of the quiet zone around a QR code. */
-const QR_QUIET_ZONE = 4;
-
-/**
- * Draw the modules of a QR code (row by row, 1 for dark) on `canvas`, dark on white with a quiet
- * zone, with at least 512 pixels for a sharp image.
- */
-export function drawQrCode(canvas: HTMLCanvasElement, modules: Uint8Array) {
-  const width = Math.sqrt(modules.length);
-  const size = width + 2 * QR_QUIET_ZONE;
-  const scale = Math.max(2, Math.ceil(512 / size));
-  canvas.width = canvas.height = size * scale;
-  const context = canvas.getContext("2d")!;
-  context.fillStyle = "#ffffff";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "#000000";
-  modules.forEach((dark, index) => {
-    if (!dark) return;
-    const x = (index % width) + QR_QUIET_ZONE;
-    const y = Math.floor(index / width) + QR_QUIET_ZONE;
-    context.fillRect(x * scale, y * scale, scale, scale);
-  });
-}

@@ -6,7 +6,32 @@
  * loading and dropdowns.
  */
 
+import BUTTONS_CSS from "../buttons.css?inline";
 import { theme } from "../generated/theme";
+
+/** The style sheets of the shadow roots by their CSS, which their elements share. */
+const styleSheets = new Map<string, CSSStyleSheet>();
+
+/** The style sheet of `css`, which the shadow roots of the elements share. */
+function styleSheet(css: string): CSSStyleSheet {
+  let sheet = styleSheets.get(css);
+  if (!sheet) {
+    sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    styleSheets.set(css, sheet);
+  }
+  return sheet;
+}
+
+/**
+ * The colors of the µcad theme as custom properties of each element, e.g. `--signal`, also on
+ * pages without the theme, e.g. in the documentation.
+ */
+const THEME_CSS = `:host {
+${Object.entries(theme)
+  .map(([name, color]) => `  --${name}: ${color};`)
+  .join("\n")}
+}`;
 
 /** The detail of the event `type`, which is declared in `HTMLElementEventMap`. */
 type EventDetail<K extends keyof HTMLElementEventMap> =
@@ -44,12 +69,13 @@ export abstract class MucadElement extends HTMLElement {
     this.dispatchEvent(new CustomEvent(type, { detail }));
   }
 
-  /** The shadow root with the style sheet `style`. */
+  /**
+   * The shadow root with the colors of the µcad theme, e.g. `var(--signal)`, the buttons of
+   * `buttons.css` and the style sheet `style`.
+   */
   protected createShadow(style: string): ShadowRoot {
     const shadow = this.attachShadow({ mode: "open" });
-    const sheet = document.createElement("style");
-    sheet.textContent = style;
-    shadow.append(sheet);
+    shadow.adoptedStyleSheets = [THEME_CSS, BUTTONS_CSS, style].map(styleSheet);
     return shadow;
   }
 }
@@ -57,49 +83,6 @@ export abstract class MucadElement extends HTMLElement {
 /** Define the custom element `name`, unless it is defined, e.g. by another bundle of a page. */
 export function defineElement(name: string, constructor: CustomElementConstructor) {
   if (!customElements.get(name)) customElements.define(name, constructor);
-}
-
-/**
- * A color of the µcad theme in CSS: its custom property, with the color of the theme as
- * fallback on pages without the theme, e.g. in the documentation.
- */
-export function color(name: keyof typeof theme): string {
-  return `var(--${name}, ${theme[name]})`;
-}
-
-/** The size and the font of a button, see {@link buttonStyle}. */
-export interface ButtonSize {
-  height: string;
-  padding: string;
-  font: string;
-}
-
-/** The size of the buttons of the widgets of a view, e.g. `Reset camera`. */
-export const WIDGET_BUTTON: ButtonSize = { height: "2.2rem", padding: "0 0.6rem", font: "inherit" };
-
-/**
- * The style of the buttons and links of `selector` in the signal color on the primary color,
- * e.g. `Reset camera`, all of the same height.
- */
-export function buttonStyle(selector: string, { height, padding, font }: ButtonSize): string {
-  return `
-${selector} {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: ${height};
-  min-width: ${height};
-  padding: ${padding};
-  border: 1px solid ${color("signal")};
-  border-radius: 4px;
-  background: ${color("primary")};
-  color: ${color("signal")};
-  font: ${font};
-  text-decoration: none;
-  cursor: pointer;
-}
-`;
 }
 
 /**
