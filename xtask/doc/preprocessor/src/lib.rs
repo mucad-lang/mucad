@@ -3,18 +3,44 @@
 
 //! mdBook preprocessor for the µcad books.
 
+mod hooks;
+
+pub use hooks::*;
+
 use mdbook_preprocessor::{Preprocessor, PreprocessorContext, book::Book, errors::Result};
 
-/// The µcad preprocessor, registered as `[preprocessor.mucad]` in `book.toml`.
-pub struct Mucad;
+/// The µcad preprocessor, registered as `[preprocessor.mucad]` in `book.toml`, which runs its
+/// hooks on each chapter.
+pub struct Mucad {
+    hooks: Vec<Box<dyn Hook>>,
+}
+
+impl Default for Mucad {
+    /// The preprocessor with all hooks.
+    fn default() -> Self {
+        Self {
+            hooks: vec![Box::new(CodeSnippets)],
+        }
+    }
+}
 
 impl Preprocessor for Mucad {
     fn name(&self) -> &str {
         "mucad"
     }
 
-    fn run(&self, _ctx: &PreprocessorContext, book: Book) -> Result<Book> {
-        Ok(book)
+    fn run(&self, _ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
+        let mut result = Ok(());
+        book.for_each_chapter_mut(|chapter| {
+            if result.is_err() {
+                return;
+            }
+            result = self.hooks.iter().try_for_each(|hook| {
+                chapter.content = hook.run(&chapter.content)?;
+                Ok(())
+            });
+        });
+        result.map(|_| book)
     }
 
     fn supports_renderer(&self, renderer: &str) -> Result<bool> {

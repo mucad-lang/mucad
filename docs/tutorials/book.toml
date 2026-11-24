@@ -10,6 +10,8 @@ title = "µcad tutorials"
 [preprocessor.mucad]
 # The µcad preprocessor in `xtask/doc/preprocessor`, which needs mdBook 0.5.
 command = "cargo run --quiet --locked --manifest-path=../../xtask/doc/preprocessor/Cargo.toml"
+# After the expansion of `{{#include}}`.
+after = ["links"]
 
 [output.html]
 default-theme = "navy"

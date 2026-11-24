@@ -28,7 +28,7 @@ fn main() {
 
 /// Exit with 0, if the renderer is supported, or with 1 otherwise.
 fn supports(renderer: &str) -> Result<()> {
-    if !Mucad.supports_renderer(renderer)? {
+    if !Mucad::default().supports_renderer(renderer)? {
         std::process::exit(1);
     }
     Ok(())
@@ -37,7 +37,7 @@ fn supports(renderer: &str) -> Result<()> {
 /// Process the book from stdin and write it to stdout.
 fn preprocess() -> Result<()> {
     let (ctx, book) = mdbook_preprocessor::parse_input(std::io::stdin())?;
-    let book = Mucad.run(&ctx, book)?;
+    let book = Mucad::default().run(&ctx, book)?;
     serde_json::to_writer(std::io::stdout(), &book)?;
     Ok(())
 }
