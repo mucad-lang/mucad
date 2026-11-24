@@ -4,27 +4,21 @@
 use std::geo2d::*;
 use std::ops::*;
 
-pub const SPACING = 8mm;
-pub const THICKNESS = 1.2mm;
+pub const SPACING     = 8mm;
+pub const THICKNESS   = 1.2mm;
 pub const BASE_HEIGHT = 9.6mm;
-pub const TOLERANCE = 0.2mm;
+pub const TOLERANCE   = 0.2mm;
 
 pub part Brick() {
-    width = 2 * SPACING - TOLERANCE;
+    width  = 2 * SPACING - TOLERANCE;
     height = 4 * SPACING - TOLERANCE;
 
     base = {
         Frame(width, height, THICKNESS);
         Ring(outer_diameter = 6.51mm, inner_diameter = 4.8mm)
             .multiply(3)
-            .distribute_grid(
-                width = 0cm,
-                height = height - height / 4,
-                rows = 3,
-                columns = 1,
-            );
-    }
-    .extrude(BASE_HEIGHT - THICKNESS);
+            .distribute_grid(width = 0cm, height = height - height / 4, rows = 3, columns = 1);
+    }.extrude(BASE_HEIGHT - THICKNESS);
 
     cap = Rect(width, height).extrude(THICKNESS);
 
@@ -33,7 +27,11 @@ pub part Brick() {
         .distribute_grid(width, height, 4, 2)
         .extrude(1.7mm);
 
-    { base; cap; knobs; }.align(Z).union();
+    {
+        base;
+        cap;
+        knobs;
+    }.align(Z).union();
 }
 
 #[resolution = 200%]
