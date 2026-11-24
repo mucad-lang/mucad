@@ -1,7 +1,7 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { WIDGET_BUTTON, buttonStyle, color, defineElement, shadowWithStyle } from "./element";
+import { MucadElement, WIDGET_BUTTON, buttonStyle, color, defineElement } from "./element";
 
 /** The styles in the shadow root, with the colors of the µcad theme. */
 const STYLE = `
@@ -77,7 +77,7 @@ kbd {
  * The help comes from {@link MucadInfoWidget.help}, e.g. `help` of `CameraControls`, as a
  * Markdown table of `helpMarkdown` of `ActionRegistry`.
  */
-export class MucadInfoWidget extends HTMLElement {
+export class MucadInfoWidget extends MucadElement {
   /** The help as a Markdown table, with `basic` only of the basic actions. */
   help?: (basic: boolean) => Promise<string>;
 
@@ -88,10 +88,8 @@ export class MucadInfoWidget extends HTMLElement {
   /** Whether the help has all actions, not only the basic ones. */
   private all = false;
 
-  connectedCallback() {
-    // The element is created once, also when it is moved with its overlay.
-    if (this.shadowRoot) return;
-    const shadow = shadowWithStyle(this, STYLE);
+  protected create() {
+    const shadow = this.createShadow(STYLE);
 
     this.panel = document.createElement("div");
     this.panel.className = "panel";

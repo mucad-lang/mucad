@@ -3,7 +3,8 @@
 
 import type { BuildResult, CompilerSession, ExportFormat } from "../compiler/types";
 import { errorMessage } from "../compiler/types";
-import { defineElement } from "./element";
+import { download } from "../platform";
+import { MucadElement, defineElement } from "./element";
 
 /** The caption, the description and the MIME type of the files of each export format. */
 const FORMATS: Record<ExportFormat, { caption: string; title: string; type: string }> = {
@@ -33,15 +34,6 @@ export function exportFormat(result: BuildResult): ExportFormat | undefined {
   }
 }
 
-/** Save a file with a download, e.g. of a page. */
-async function download(name: string, data: Blob) {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(data);
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(link.href);
-}
-
 /**
  * `<mucad-export-button>`: a button, which exports the model of the last build of a compiler
  * session in its format, see `exportFormat`, e.g. `Export STL`. It is disabled without model.
@@ -57,7 +49,7 @@ async function download(name: string, data: Blob) {
  * button.update(await session.build(code));
  * ```
  */
-export class MucadExportButton extends HTMLElement {
+export class MucadExportButton extends MucadElement {
   /** The session, whose model is exported. */
   session?: CompilerSession;
   /** The name of the exported file without extension, e.g. of the document. */
@@ -69,9 +61,7 @@ export class MucadExportButton extends HTMLElement {
   private caption?: HTMLSpanElement;
   private format?: ExportFormat;
 
-  connectedCallback() {
-    // The element is created once, also when it is moved.
-    if (this.button) return;
+  protected create() {
     this.button = document.createElement("button");
     this.caption = document.createElement("span");
     this.button.append(this.caption, ...this.childNodes);
@@ -100,8 +90,7 @@ export class MucadExportButton extends HTMLElement {
       const blob = new Blob([data as BlobPart], { type: FORMATS[format].type });
       await this.save(`${this.name}.${format}`, blob);
     } catch (error) {
-      const message = `Cannot export the model: ${errorMessage(error)}`;
-      this.dispatchEvent(new CustomEvent("export-error", { detail: { message } }));
+      this.emit("export-error", { message: `Cannot export the model: ${errorMessage(error)}` });
     }
   }
 
@@ -119,5 +108,8 @@ defineElement("mucad-export-button", MucadExportButton);
 declare global {
   interface HTMLElementTagNameMap {
     "mucad-export-button": MucadExportButton;
+  }
+  interface HTMLElementEventMap {
+    "export-error": CustomEvent<{ message: string }>;
   }
 }

@@ -3,7 +3,13 @@
 
 import * as THREE from "three";
 import { grid } from "./generated/grid";
-import { member, setUniforms, uniformsGroup } from "./uniforms";
+import {
+  GeneratedShaderMaterial,
+  clipFromWorld,
+  member,
+  setUniforms,
+  uniformsGroup,
+} from "./shader";
 
 /**
  * The grid of the µcad viewers in the plane Z = 0, from the WGSL shader which
@@ -25,15 +31,12 @@ export class Grid {
     geometry.setAttribute("position", this.positions);
     geometry.setAttribute(grid.attributes.position, this.positions);
     geometry.setIndex([0, 1, 2, 0, 2, 3]);
-    const material = new THREE.RawShaderMaterial({
-      glslVersion: THREE.GLSL3,
-      vertexShader: grid.vertexShader,
-      fragmentShader: grid.fragmentShader,
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
-    material.uniformsGroups = [this.cameraUniforms, this.configUniforms];
+    const material = new GeneratedShaderMaterial(
+      grid,
+      [],
+      [this.cameraUniforms, this.configUniforms],
+      { transparent: true, depthWrite: false, side: THREE.DoubleSide },
+    );
     this.mesh = new THREE.Mesh(geometry, material);
     // The bounds of the plane change with the radius, it is always drawn.
     this.mesh.frustumCulled = false;
@@ -56,12 +59,11 @@ export class Grid {
     }
 
     // Like in Bevy, the plane is a little below Z = 0, so that 2D models on it stay visible.
-    const clipFromWorld = new THREE.Matrix4().multiplyMatrices(
-      camera.projectionMatrix,
-      camera.matrixWorldInverse,
-    );
     const zOffset = -0.05 / member(block, config, "zoom_level");
-    setUniforms(this.cameraUniforms, grid.uniformBlocks.camera, [...clipFromWorld.elements, zOffset]);
+    setUniforms(this.cameraUniforms, grid.uniformBlocks.camera, [
+      ...clipFromWorld(camera).elements,
+      zOffset,
+    ]);
   }
 
   /** Free the GPU resources. */

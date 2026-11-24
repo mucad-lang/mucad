@@ -12,7 +12,7 @@ import {
   replaceCode,
   setDiagnostics,
 } from "../editor";
-import { defineElement } from "./element";
+import { MucadElement, defineElement } from "./element";
 
 /**
  * `<mucad-editor>`: a Monaco editor of µcad code with syntax highlighting, markers of
@@ -25,18 +25,14 @@ import { defineElement } from "./element";
  *
  * The editor is in the light DOM, because Monaco adds its styles and widgets to the document.
  */
-export class MucadEditor extends HTMLElement {
+export class MucadEditor extends MucadElement {
   private codeEditor?: CodeEditor;
   private compiler?: Compiler;
 
-  connectedCallback() {
-    // The element is created once, also when it is moved, e.g. into a panel of a dock.
-    if (this.codeEditor) return;
-    const editor = createEditor(this, (code) =>
-      this.dispatchEvent(new CustomEvent("code-change", { detail: { code } })),
-    );
-    addCompileShortcut(editor, () => this.dispatchEvent(new Event("compile")));
-    addSaveShortcut(editor, () => this.dispatchEvent(new Event("save")));
+  protected create() {
+    const editor = createEditor(this, (code) => this.emit("code-change", { code }));
+    addCompileShortcut(editor, () => this.emit("compile"));
+    addSaveShortcut(editor, () => this.emit("save"));
     this.codeEditor = editor;
   }
 
@@ -77,7 +73,7 @@ export class MucadEditor extends HTMLElement {
       this.editor,
       (code, lineNo, column) => compiler.literalAt(code, lineNo, column),
       (literal, cursor, factor) => compiler.stepLiteral(literal, cursor, factor),
-      () => this.dispatchEvent(new Event("literal-step")),
+      () => this.emit("literal-step"),
     );
   }
 
@@ -97,5 +93,11 @@ defineElement("mucad-editor", MucadEditor);
 declare global {
   interface HTMLElementTagNameMap {
     "mucad-editor": MucadEditor;
+  }
+  interface HTMLElementEventMap {
+    "code-change": CustomEvent<{ code: string }>;
+    save: CustomEvent<undefined>;
+    compile: CustomEvent<undefined>;
+    "literal-step": CustomEvent<undefined>;
   }
 }

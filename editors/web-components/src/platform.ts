@@ -32,6 +32,15 @@ export interface Platform {
   confirmClose(hasUnsavedChanges: () => boolean): void;
 }
 
+/** Save `data` as file `name` with a download of the browser, e.g. an exported model. */
+export async function download(name: string, data: Blob) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(data);
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
 /** The prefix of the keys of the local storage. */
 const PREFIX = "mucad.";
 
@@ -58,13 +67,7 @@ export const webPlatform: Platform = {
     if (documents.length) navigator.storage?.persist?.();
   },
 
-  async saveFile(name, data) {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(data);
-    link.download = name;
-    link.click();
-    URL.revokeObjectURL(link.href);
-  },
+  saveFile: download,
 
   copyText(text) {
     return navigator.clipboard.writeText(text);

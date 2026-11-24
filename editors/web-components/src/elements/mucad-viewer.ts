@@ -6,7 +6,7 @@ import { errorMessage } from "../compiler/types";
 import { wasmCompiler } from "../compiler/wasm";
 import { decodeLink } from "../services/share";
 import { Viewer } from "../viewer";
-import { color, defineElement, shadowWithStyle, whenVisible } from "./element";
+import { MucadElement, color, defineElement, whenVisible } from "./element";
 import "./mucad-info-widget";
 import "./mucad-viewer-overlay";
 
@@ -65,7 +65,7 @@ const STYLE = `
  * <mucad-viewer link="wrUBQUQABENpcmNsZShyID0gMTBtbSk7CgM"></mucad-viewer>
  * ```
  */
-export class MucadViewer extends HTMLElement {
+export class MucadViewer extends MucadElement {
   static observedAttributes = ["src", "link"];
 
   /** The compiler of a standalone viewer, by default the one in WebAssembly. */
@@ -79,23 +79,23 @@ export class MucadViewer extends HTMLElement {
   /** Whether the code of a standalone viewer has been shown, e.g. after it became visible. */
   private loaded = false;
 
-  connectedCallback() {
-    // The element is created once, also when it is moved, e.g. into a panel of a dock.
-    if (!this.viewer) {
-      const shadow = shadowWithStyle(this, STYLE);
-      const view = document.createElement("div");
-      view.className = "view";
-      this.message = document.createElement("pre");
-      this.message.className = "message";
-      const overlay = document.createElement("mucad-viewer-overlay");
-      overlay.addEventListener("reset-camera", () => this.resetCamera());
-      shadow.append(view, this.message, overlay);
-      const viewer = (this.viewer = new Viewer(view));
-      const info = document.createElement("mucad-info-widget");
-      info.slot = "bottom-right";
-      info.help = (basic) => viewer.controls.help(basic);
-      overlay.append(info);
-    }
+  protected create() {
+    const shadow = this.createShadow(STYLE);
+    const view = document.createElement("div");
+    view.className = "view";
+    this.message = document.createElement("pre");
+    this.message.className = "message";
+    const overlay = document.createElement("mucad-viewer-overlay");
+    overlay.addEventListener("reset-camera", () => this.resetCamera());
+    shadow.append(view, this.message, overlay);
+    const viewer = (this.viewer = new Viewer(view));
+    const info = document.createElement("mucad-info-widget");
+    info.slot = "bottom-right";
+    info.help = (basic) => viewer.controls.help(basic);
+    overlay.append(info);
+  }
+
+  protected connected() {
     if (this.standalone && !this.loaded) {
       this.cancelLoad?.();
       this.cancelLoad = whenVisible(this, () => void this.load());
@@ -128,6 +128,18 @@ export class MucadViewer extends HTMLElement {
   /** Move the camera to see the whole model. */
   resetCamera() {
     this.viewer?.resetCamera();
+  }
+
+  /**
+   * Free the view with its WebGL context, e.g. before the viewer is removed, which cannot show
+   * models afterwards. A viewer is not freed, when it is removed, because it may be moved, e.g.
+   * into another panel of a dock.
+   */
+  dispose() {
+    this.cancelLoad?.();
+    this.session?.dispose();
+    this.viewer?.dispose();
+    this.viewer = undefined;
   }
 
   /** Compile the code of a standalone viewer and show its model or its errors. */

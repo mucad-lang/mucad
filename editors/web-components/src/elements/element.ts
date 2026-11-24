@@ -1,9 +1,63 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/** The helpers of the custom elements: their definition, shadow roots, styles and loading. */
+/**
+ * The base and the helpers of the custom elements: their definition, creation, events, styles,
+ * loading and dropdowns.
+ */
 
 import { theme } from "../generated/theme";
+
+/** The detail of the event `type`, which is declared in `HTMLElementEventMap`. */
+type EventDetail<K extends keyof HTMLElementEventMap> =
+  HTMLElementEventMap[K] extends CustomEvent<infer T> ? T : never;
+
+/**
+ * The base of the µcad elements, which are created once, when they are connected the first
+ * time, also when they are moved later, e.g. into a panel of a dock.
+ *
+ * Their events are declared in `HTMLElementEventMap` as `CustomEvent`, so that their listeners
+ * get their typed `detail`, e.g. `event.detail.code` of `code-change`.
+ */
+export abstract class MucadElement extends HTMLElement {
+  private created = false;
+
+  connectedCallback() {
+    if (!this.created) {
+      this.created = true;
+      this.create();
+    }
+    this.connected();
+  }
+
+  /** Create the content of the element, once. */
+  protected abstract create(): void;
+
+  /** Called, whenever the element is connected, after it has been created. */
+  protected connected() {}
+
+  /** Dispatch the event `type` with its `detail`. */
+  protected emit<K extends keyof HTMLElementEventMap>(
+    type: K,
+    ...[detail]: EventDetail<K> extends undefined ? [] : [EventDetail<K>]
+  ) {
+    this.dispatchEvent(new CustomEvent(type, { detail }));
+  }
+
+  /** The shadow root with the style sheet `style`. */
+  protected createShadow(style: string): ShadowRoot {
+    const shadow = this.attachShadow({ mode: "open" });
+    const sheet = document.createElement("style");
+    sheet.textContent = style;
+    shadow.append(sheet);
+    return shadow;
+  }
+}
+
+/** Define the custom element `name`, unless it is defined, e.g. by another bundle of a page. */
+export function defineElement(name: string, constructor: CustomElementConstructor) {
+  if (!customElements.get(name)) customElements.define(name, constructor);
+}
 
 /**
  * A color of the µcad theme in CSS: its custom property, with the color of the theme as
@@ -48,20 +102,6 @@ ${selector} {
 `;
 }
 
-/** The shadow root of `element` with the style sheet `style`. */
-export function shadowWithStyle(element: HTMLElement, style: string): ShadowRoot {
-  const shadow = element.attachShadow({ mode: "open" });
-  const sheet = document.createElement("style");
-  sheet.textContent = style;
-  shadow.append(sheet);
-  return shadow;
-}
-
-/** Define the custom element `name`, unless it is defined, e.g. by another bundle of a page. */
-export function defineElement(name: string, constructor: CustomElementConstructor) {
-  if (!customElements.get(name)) customElements.define(name, constructor);
-}
-
 /**
  * Call `callback` once, when `element` becomes visible, e.g. when it is scrolled to, to load
  * its content only then. The returned function cancels it, e.g. when the element is removed.
@@ -82,4 +122,29 @@ export function whenVisible(element: Element, callback: () => void): () => void 
  */
 export function nextFrame(): Promise<void> {
   return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+}
+
+/**
+ * A dropdown: `button` opens and closes `panel`, a click outside of both closes it.
+ *
+ * `show` shows or hides the panel, by default with `hidden`, e.g. also to update it, when it is
+ * opened, `isOpen` tells whether it is shown. The state is also the `aria-expanded` of the
+ * button. Returns the function, which opens or closes the panel, e.g. after a choice in it.
+ */
+export function dropdown(
+  button: HTMLElement,
+  panel: HTMLElement,
+  show: (open: boolean) => void = (open) => (panel.hidden = !open),
+  isOpen: () => boolean = () => !panel.hidden,
+): (open: boolean) => void {
+  const setOpen = (open: boolean) => {
+    show(open);
+    button.setAttribute("aria-expanded", String(open));
+  };
+  button.addEventListener("click", () => setOpen(!isOpen()));
+  document.addEventListener("click", (event) => {
+    const target = event.target as Node;
+    if (isOpen() && !panel.contains(target) && !button.contains(target)) setOpen(false);
+  });
+  return setOpen;
 }

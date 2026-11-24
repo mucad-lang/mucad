@@ -3,7 +3,13 @@
 
 import * as THREE from "three";
 import { model } from "./generated/model";
-import { setNamedUniforms, setUniforms, uniformsGroup } from "./uniforms";
+import {
+  GeneratedShaderMaterial,
+  clipFromWorld,
+  setNamedUniforms,
+  setUniforms,
+  uniformsGroup,
+} from "./shader";
 
 /** The camera of the model materials, which they all share. */
 const cameraUniforms = uniformsGroup(model.uniformBlocks.camera);
@@ -14,12 +20,8 @@ setNamedUniforms(lightingUniforms, model.uniformBlocks.lighting, model.defaults.
 
 /** Set the camera of all model materials, e.g. in each frame after the camera is updated. */
 export function updateModelCamera(camera: THREE.Camera) {
-  const clipFromWorld = new THREE.Matrix4().multiplyMatrices(
-    camera.projectionMatrix,
-    camera.matrixWorldInverse,
-  );
   setUniforms(cameraUniforms, model.uniformBlocks.camera, [
-    ...clipFromWorld.elements,
+    ...clipFromWorld(camera).elements,
     ...camera.matrixWorldInverse.elements,
   ]);
 }
@@ -41,30 +43,15 @@ export function modelGeometry(geometry: THREE.BufferGeometry): THREE.BufferGeome
  * Its color is linear and blended like in Bevy, if the scene is rendered into a linear render
  * target, which is converted to sRGB afterwards, e.g. with `OutputPass`.
  */
-export class ModelMaterial extends THREE.RawShaderMaterial {
-  /** The color of this material. */
-  private surfaceUniforms = uniformsGroup(model.uniformBlocks.surface);
-
+export class ModelMaterial extends GeneratedShaderMaterial {
   /** A material of `color` with `opacity`, which is transparent below 1. */
   constructor(color: THREE.Color, opacity = 1, parameters: THREE.ShaderMaterialParameters = {}) {
-    super({
+    // The color of this material.
+    const surface = uniformsGroup(model.uniformBlocks.surface);
+    setUniforms(surface, model.uniformBlocks.surface, [color.r, color.g, color.b, opacity]);
+    super(model, [cameraUniforms, lightingUniforms], [surface], {
       ...parameters,
-      glslVersion: THREE.GLSL3,
-      vertexShader: model.vertexShader,
-      fragmentShader: model.fragmentShader,
       transparent: opacity < 1,
     });
-    setUniforms(this.surfaceUniforms, model.uniformBlocks.surface, [
-      color.r,
-      color.g,
-      color.b,
-      opacity,
-    ]);
-    this.uniformsGroups = [cameraUniforms, lightingUniforms, this.surfaceUniforms];
-  }
-
-  dispose() {
-    this.surfaceUniforms.dispose();
-    super.dispose();
   }
 }
