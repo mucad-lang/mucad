@@ -9,6 +9,9 @@ const BUNDLES: Record<string, string> = {
   "mucad-codesnippet": "/src/elements/mucad-codesnippet.ts",
 };
 
+/** The source of the style of the mdBooks, see `src/docs/book.css`. */
+const BOOK_STYLE = "/src/docs/book.css";
+
 /**
  * The demo page `public/demo.html` loads the bundles, e.g. `mucad-viewer.js`, like a page of
  * the documentation, the development server serves their sources instead.
@@ -55,16 +58,18 @@ function loadBundleCss(): Plugin {
  * documentation: `dist/mucad-viewer.js` and `dist/mucad-codesnippet.js` with three.js and the
  * compiler, whose WebAssembly binary in `dist/assets` is loaded relative to the bundles.
  *
- * The mode `docs` only builds the bundle of `<mucad-codesnippet>` without the demo pages, into
- * the `--outDir` of a book, see `npm run docs`.
+ * The mode `docs` only builds the bundle of `<mucad-codesnippet>` and the style of the books
+ * `mucad-book.css` without the demo pages, into the `--outDir` of a book, see `npm run docs`.
  */
 export default defineConfig(({ mode }) => {
-  const bundles =
-    mode === "docs" ? { "mucad-codesnippet": BUNDLES["mucad-codesnippet"] } : BUNDLES;
+  const docs = mode === "docs";
+  const bundles = docs
+    ? { "mucad-codesnippet": BUNDLES["mucad-codesnippet"], "mucad-book": BOOK_STYLE }
+    : BUNDLES;
   return {
     // Relative paths, so the bundle can be served from any directory.
     base: "./",
-    publicDir: mode === "docs" ? false : "public",
+    publicDir: docs ? false : "public",
     plugins: [serveBundleSources(), loadBundleCss()],
     server: {
       open: "/demo.html",
@@ -74,15 +79,22 @@ export default defineConfig(({ mode }) => {
     preview: { open: "/demo.html" },
     build: {
       // The bundles are modules with three.js, which alone is about 500 kB, and the code
-      // snippet with the Monaco editor, which is about 2 MB.
-      chunkSizeWarningLimit: 3000,
+      // snippet with the Monaco editor, which is about 3 MB.
+      chunkSizeWarningLimit: 3500,
       rolldownOptions: {
         input: Object.fromEntries(
           Object.entries(bundles).map(([name, source]) => [name, source.slice(1)]),
         ),
         // The bundles export the element classes, e.g. to set the compiler of a viewer.
         preserveEntrySignatures: "exports-only",
-        output: { entryFileNames: "[name].js" },
+        output: {
+          entryFileNames: "[name].js",
+          // The style of the books has a fixed name, which the books load.
+          assetFileNames: (asset) =>
+            asset.names.includes("mucad-book.css")
+              ? "[name][extname]"
+              : "assets/[name]-[hash][extname]",
+        },
       },
     },
     // The WebAssembly package loads its binary relative to its JavaScript module.

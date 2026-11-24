@@ -6,7 +6,7 @@ import { errorMessage } from "../compiler/types";
 import { wasmCompiler } from "../compiler/wasm";
 import { decodeLink } from "../services/share";
 import { Viewer } from "../viewer";
-import { MucadElement, color, defineElement, whenVisible } from "./element";
+import { MucadElement, defineElement, whenVisible } from "./element";
 import "./mucad-info-widget";
 import "./mucad-viewer-overlay";
 
@@ -20,7 +20,7 @@ const STYLE = `
   position: relative;
   min-height: 12rem;
   overflow: hidden;
-  background: ${color("primary")};
+  background: var(--primary);
 }
 
 :host([hidden]) {
@@ -39,7 +39,7 @@ const STYLE = `
   right: 3.5rem;
   bottom: 0.5rem;
   margin: 0;
-  color: ${color("complementary")};
+  color: var(--complementary);
   font: 0.8rem monospace;
   white-space: pre-wrap;
 }

@@ -1,20 +1,9 @@
 <!-- Copyright © 2026 The µcad authors <info@mucad.org> -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <mucad-navbar>
-  <span class="dropdown" slot="actions">
-    <button id="share" title="Export the model, or share the code as link or QR code">Share ▾</button>
-    <div id="share-panel" class="dropdown-panel" hidden>
-      <mucad-export-button id="export"><kbd class="shortcut-key">E</kbd></mucad-export-button>
-      <button id="copy-link" title="Copy a link with the code to the clipboard">Copy link</button>
-      <label class="toggle" title="Share the code without comments, e.g. if it is too long for a link">
-        <input type="checkbox" id="strip-comments" />
-        Strip comments
-      </label>
-      <p id="share-error" hidden></p>
-      <canvas id="qr-canvas"></canvas>
-      <button id="qr-download">Download QR code as PNG</button>
-    </div>
-  </span>
+  <mucad-share-menu id="share" slot="actions">
+    <mucad-export-button id="export"><kbd class="shortcut-key">E</kbd></mucad-export-button>
+  </mucad-share-menu>
 
   <a slot="links" href="https://rust.services" target="_blank" rel="noopener noreferrer" class="btn-link">
     <span class="made-by">Proudly made by</span>

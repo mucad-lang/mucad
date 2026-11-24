@@ -1,7 +1,7 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { MucadElement, WIDGET_BUTTON, buttonStyle, defineElement } from "./element";
+import { MucadElement, defineElement } from "./element";
 
 /** The corners of the overlay, whose slots hold its widgets. */
 export const CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
@@ -43,7 +43,7 @@ const STYLE = `
 ::slotted(*) {
   pointer-events: auto;
 }
-${buttonStyle("button", WIDGET_BUTTON)}`;
+`;
 
 /**
  * `<mucad-viewer-overlay>`: the widgets over a view, e.g. of a `<mucad-viewer>`, in its four

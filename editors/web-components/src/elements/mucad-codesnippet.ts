@@ -4,14 +4,7 @@
 import type { Compiler, Geometry } from "../compiler/types";
 import { errorMessage } from "../compiler/types";
 import { wasmCompiler } from "../compiler/wasm";
-import {
-  MucadElement,
-  buttonStyle,
-  color,
-  defineElement,
-  nextFrame,
-  whenVisible,
-} from "./element";
+import { MucadElement, defineElement, nextFrame, whenVisible } from "./element";
 import type { MucadEditor } from "./mucad-editor";
 import type { MucadExportButton } from "./mucad-export-button";
 import type { MucadViewer } from "./mucad-viewer";
@@ -65,8 +58,8 @@ const STYLE = `
 .snippet {
   display: grid;
   grid-template: "code" auto "log" auto / minmax(0, 1fr);
-  border: 1px solid ${color("darker")};
-  background: ${color("primary")};
+  border: 1px solid var(--darker);
+  background: var(--primary);
 }
 
 .snippet.model.split {
@@ -110,15 +103,15 @@ mucad-viewer {
 
 .split mucad-viewer,
 .split-wide mucad-viewer {
-  border-left: 1px solid ${color("darker")};
+  border-left: 1px solid var(--darker);
 }
 
 .viewer-top mucad-viewer {
-  border-bottom: 1px solid ${color("darker")};
+  border-bottom: 1px solid var(--darker);
 }
 
 .viewer-bottom mucad-viewer {
-  border-top: 1px solid ${color("darker")};
+  border-top: 1px solid var(--darker);
 }
 
 /* The export on the bottom left and the link to the playground on the bottom right. */
@@ -130,35 +123,35 @@ mucad-viewer {
   z-index: 1;
   display: flex;
   justify-content: space-between;
+  /* The buttons in pixels like the code. */
+  --button-height: ${BUTTON_HEIGHT}px;
+  --button-padding: 0 8px;
+  --button-font: 13px system-ui, sans-serif;
 }
 
 .play {
   margin-left: auto;
 }
-${buttonStyle(".actions button, .play", {
-  height: `${BUTTON_HEIGHT}px`,
-  padding: "0 8px",
-  font: "13px system-ui, sans-serif",
-})}
+
 .actions button:hover,
 .play:hover {
-  background: ${color("signal")};
-  color: ${color("primary")};
+  background: var(--signal);
+  color: var(--primary);
 }
 
 .log {
   grid-area: log;
   margin: 0;
   padding: 0.5rem;
-  border-top: 1px solid ${color("darker")};
+  border-top: 1px solid var(--darker);
   overflow-x: auto;
-  color: ${color("bright")};
+  color: var(--bright);
   font: 0.8rem monospace;
   white-space: pre-wrap;
 }
 
 .log.error {
-  color: ${color("complementary")};
+  color: var(--complementary);
 }
 
 [hidden] {
@@ -274,7 +267,7 @@ export class MucadCodeSnippet extends MucadElement {
   /** The link, which opens the code in the playground. */
   private createPlayLink(): HTMLAnchorElement {
     const link = (this.play = document.createElement("a"));
-    link.className = "play";
+    link.className = "play button";
     link.textContent = "Edit";
     link.title = "Edit the code in the playground";
     link.target = "_blank";

@@ -127,6 +127,23 @@ function marker(diagnostic: Diagnostic): monaco.editor.IMarkerData {
   };
 }
 
+/**
+ * The container of the suggestions and hovers of all editors in the body, so that they may
+ * overlap other panels, e.g. outside of a dock, which clips its panels. Its class gives them
+ * the colors of the theme.
+ */
+let overflowWidgets: HTMLElement | undefined;
+
+/** The container of the suggestions and hovers of all editors, created at the first call. */
+function overflowWidgetsNode(): HTMLElement {
+  if (!overflowWidgets) {
+    overflowWidgets = document.createElement("div");
+    overflowWidgets.className = "monaco-editor mucad-editor-widgets";
+    document.body.append(overflowWidgets);
+  }
+  return overflowWidgets;
+}
+
 /** Whether the language, the theme and the completion are registered, which is done once. */
 let registered = false;
 
@@ -143,13 +160,8 @@ export function createEditor(element: HTMLElement, onChange: (code: string) => v
     theme: LANGUAGE,
     automaticLayout: true,
     minimap: { enabled: false },
-    // Suggestions and their documentation may overlap other panels, outside of the dock,
-    // which clips its panels. The class gives them the colors of the theme.
     fixedOverflowWidgets: true,
-    overflowWidgetsDomNode: Object.assign(
-      document.body.appendChild(document.createElement("div")),
-      { className: "monaco-editor mucad-editor-widgets" },
-    ),
+    overflowWidgetsDomNode: overflowWidgetsNode(),
     fontSize: 14,
     tabSize: 4,
   });

@@ -4,14 +4,15 @@
 import { errorMessage } from "../compiler/types";
 import { wasmCompiler } from "../compiler/wasm";
 import { Dock } from "../dock";
-import { dropdown } from "../elements/element";
 import type { MucadEditor } from "../elements/mucad-editor";
 import type { MucadExportButton } from "../elements/mucad-export-button";
 import type { MucadNavbar } from "../elements/mucad-navbar";
+import type { MucadShareMenu } from "../elements/mucad-share-menu";
 import type { MucadViewer } from "../elements/mucad-viewer";
 import "../elements/mucad-editor";
 import "../elements/mucad-export-button";
 import "../elements/mucad-navbar";
+import "../elements/mucad-share-menu";
 import "../elements/mucad-viewer";
 import { examples as repositoryExamples } from "../examples";
 import type { Platform } from "../platform";
@@ -55,13 +56,7 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
   const viewer = element<MucadViewer>("view");
   const diagnostics = element<HTMLPreElement>("diagnostics");
   const exportButton = element<MucadExportButton>("export");
-  const shareButton = element<HTMLButtonElement>("share");
-  const sharePanel = element<HTMLDivElement>("share-panel");
-  const shareError = element<HTMLParagraphElement>("share-error");
-  const copyLinkButton = element<HTMLButtonElement>("copy-link");
-  const qrCanvas = element<HTMLCanvasElement>("qr-canvas");
-  const qrDownloadButton = element<HTMLButtonElement>("qr-download");
-  const stripComments = element<HTMLInputElement>("strip-comments");
+  const shareMenu = element<MucadShareMenu>("share");
 
   new Dock(
     element("dock"),
@@ -79,6 +74,10 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
   editor.connect(compiler, session);
   exportButton.session = session;
   exportButton.save = saveFile;
+  shareMenu.compiler = compiler;
+  shareMenu.platform = platform;
+  shareMenu.link = encodeLink;
+  shareMenu.save = saveFile;
   navbar.documents = documents;
   navbar.version = compiler.version;
   navbar.autoUpdate = platform.setting("autoUpdate") !== "false";
@@ -112,8 +111,13 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
     const modelType = result.geometry.kind === "none" ? undefined : result.geometry.kind;
 
     navbar.setStatus(modelType ? `${modelType.toUpperCase()} model` : "Errors", !modelType);
-    exportButton.name = documents.modelName;
+    showModelName();
     exportButton.update(result);
+  }
+
+  /** Name the exported files after the shown document. */
+  function showModelName() {
+    exportButton.name = shareMenu.name = documents.modelName;
   }
 
   /** Show the document `key` in the editor with its unsaved changes. */
@@ -143,7 +147,7 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
     } catch (error) {
       showStoreError(error);
     }
-    exportButton.name = documents.modelName;
+    showModelName();
     navbar.refresh();
   }
 
@@ -207,14 +211,6 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
     showError(`Cannot open the shared link: ${error}`);
   }
 
-  stripComments.checked = platform.setting("stripComments") === "true";
-
-  /** Show an error in the share menu, or no error. */
-  function showShareError(error?: string) {
-    shareError.textContent = error ?? "";
-    shareError.hidden = error === undefined;
-  }
-
   /**
    * The link to the web viewer with the code of the editor and the name of the shown document
    * in its preamble, with `strip` without comments.
@@ -242,72 +238,6 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
       url.hash = "";
     }
     history.replaceState(null, "", url);
-  }
-
-  /** The link to share the code of the editor, `undefined` after an error. */
-  async function shareLink(): Promise<string | undefined> {
-    try {
-      return await encodeLink(stripComments.checked);
-    } catch (error) {
-      showShareError(`Cannot share the code: ${errorMessage(error)}`);
-      return undefined;
-    }
-  }
-
-  /** Copy the link with the code to the clipboard. */
-  async function copyLink() {
-    const link = await shareLink();
-    if (link === undefined) return;
-    try {
-      await platform.copyText(link);
-      copyLinkButton.textContent = "Copied";
-      setTimeout(() => (copyLinkButton.textContent = "Copy link"), 1500);
-    } catch (error) {
-      showShareError(`Cannot copy the link: ${errorMessage(error)}`);
-    }
-  }
-
-  /** The number of the latest update of the share menu, earlier updates are not shown. */
-  let shareMenuUpdates = 0;
-
-  /**
-   * Draw the QR code of the link with the code dark on white, returns if it is drawn,
-   * `undefined` if a later update of the share menu has been started meanwhile.
-   */
-  async function drawQrCode(update: number): Promise<boolean | undefined> {
-    const link = await shareLink();
-    if (link === undefined) return false;
-    let modules: Uint8Array;
-    try {
-      modules = await compiler.qrCode(link);
-    } catch (error) {
-      showShareError(`Cannot create the QR code: ${errorMessage(error)}`);
-      return false;
-    }
-    if (update !== shareMenuUpdates) return undefined;
-    share.drawQrCode(qrCanvas, modules);
-    return true;
-  }
-
-  /**
-   * Update the share menu for the code of the editor: the QR code, or the error, e.g. of code,
-   * which is too long for a link.
-   */
-  async function updateShareMenu() {
-    const update = ++shareMenuUpdates;
-    showShareError();
-    const shareable = await drawQrCode(update);
-    if (shareable === undefined) return;
-    for (const element of [copyLinkButton, qrCanvas, qrDownloadButton]) {
-      element.hidden = !shareable;
-    }
-  }
-
-  /** Save the QR code as PNG. */
-  function saveQrCode() {
-    qrCanvas.toBlob((blob) => {
-      if (blob) void saveFile(`${documents.modelName}-qr.png`, blob);
-    }, "image/png");
   }
 
   /** Save a file with the platform, its errors are shown. */
@@ -353,7 +283,7 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
       setCompileModified(true);
     }
     // An open share menu shows the link of the changed code.
-    if (!sharePanel.hidden) void updateShareMenu();
+    shareMenu.update();
   });
   editor.addEventListener("save", () => void save());
   editor.addEventListener("compile", compileNow);
@@ -377,18 +307,6 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
   });
 
   exportButton.addEventListener("export-error", (event) => showError(event.detail.message));
-  // The share menu shows the link of the code, when it is opened.
-  dropdown(shareButton, sharePanel, (open) => {
-    sharePanel.hidden = !open;
-    if (open) void updateShareMenu();
-  });
-  copyLinkButton.addEventListener("click", () => void copyLink());
-  qrDownloadButton.addEventListener("click", saveQrCode);
-  stripComments.addEventListener("change", () => {
-    platform.setSetting("stripComments", String(stripComments.checked));
-    // The shown QR code is of the link with the new setting.
-    void updateShareMenu();
-  });
 
   // The own documents, with `urlLinks` the code of a shared link, otherwise the first example
   // or the one given by the URL, e.g. `?example=1`.

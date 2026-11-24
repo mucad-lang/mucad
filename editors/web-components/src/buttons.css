@@ -1,0 +1,52 @@
+/* Copyright © 2026 The µcad authors <info@mucad.org> */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/*
+ * The buttons of the components in the colors of the µcad theme, all of the same height: in the
+ * app, see `style.css`, and in the shadow roots of the elements, see `elements/element.ts`.
+ * Smaller buttons change `--button-height`, `--button-padding` and `--button-font`.
+ */
+
+select,
+button,
+.button,
+.btn-link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  /* An identical height of all controls, with horizontal padding only. */
+  height: var(--button-height, 2.2rem);
+  padding: var(--button-padding, 0 0.6rem);
+  border: none;
+  border-radius: 4px;
+  background: var(--primary);
+  color: var(--signal);
+  font: var(--button-font, inherit);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Links look like buttons without a border, unless they are a `.button`. */
+select,
+button,
+.button {
+  border: 1px solid var(--signal);
+}
+
+select {
+  border-color: var(--darker);
+  color: var(--bright);
+}
+
+.btn-bright {
+  background: var(--signal);
+  color: var(--primary);
+  border-color: var(--signal);
+}
+
+button:disabled {
+  border-color: var(--darker);
+  color: var(--darker);
+  cursor: default;
+}
