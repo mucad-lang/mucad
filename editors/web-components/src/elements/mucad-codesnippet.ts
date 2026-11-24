@@ -1,10 +1,17 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Compiler } from "../compiler/types";
+import type { Compiler, Geometry } from "../compiler/types";
 import { errorMessage } from "../compiler/types";
 import { wasmCompiler } from "../compiler/wasm";
-import { theme } from "../generated/theme";
+import {
+  buttonStyle,
+  color,
+  defineElement,
+  nextFrame,
+  shadowWithStyle,
+  whenVisible,
+} from "./element";
 import type { MucadEditor } from "./mucad-editor";
 import type { MucadExportButton } from "./mucad-export-button";
 import type { MucadViewer } from "./mucad-viewer";
@@ -13,78 +20,145 @@ import "./mucad-export-button";
 import "./mucad-viewer";
 
 /**
- * The styles in the shadow root: the code on the left side, its model on the right side and
- * its log below both, with the colors of the µcad theme, also on pages without them.
+ * The layouts of a code snippet, also by their index, e.g. `layout="2"` for `split-wide`:
+ *
+ * 0. `auto`: `split-wide` for short code, `viewer-bottom` for long code,
+ * 1. `split`: the code on the left half, the model on the right half,
+ * 2. `split-wide`: the code on the left two thirds, the model on the right third,
+ * 3. `viewer-top`: the model above the code,
+ * 4. `viewer-bottom`: the model below the code,
+ * 5. `viewer-only`: only the model,
+ * 6. `code-only`: only the code.
+ */
+export const LAYOUTS = [
+  "auto",
+  "split",
+  "split-wide",
+  "viewer-top",
+  "viewer-bottom",
+  "viewer-only",
+  "code-only",
+] as const;
+
+/** A layout of a code snippet, see {@link LAYOUTS}. */
+export type Layout = (typeof LAYOUTS)[number];
+
+/** The most lines of code, whose model is beside it in the layout `auto`. */
+const AUTO_SPLIT_LINES = 12;
+
+/** The height of the buttons below the code in pixels, like the code. */
+const BUTTON_HEIGHT = 24;
+
+/** The space around the buttons below the code in pixels. */
+const BUTTON_MARGIN = 6;
+
+/**
+ * The styles in the shadow root: the code, its model and its log in the layout of the snippet,
+ * with the colors of the µcad theme, also on pages without them, in pixels like the code.
  */
 const STYLE = `
 :host {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  display: block;
   margin: 1rem 0;
-  border: 1px solid var(--darker, ${theme.darker});
-  background: var(--primary, ${theme.primary});
+}
+
+.snippet {
+  display: grid;
+  grid-template: "code" auto "log" auto / minmax(0, 1fr);
+  border: 1px solid ${color("darker")};
+  background: ${color("primary")};
+}
+
+.snippet.model.split {
+  grid-template: "code viewer" auto "log log" auto / minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.snippet.model.split-wide {
+  grid-template: "code viewer" auto "log log" auto / minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.snippet.model.viewer-top {
+  grid-template: "viewer" 320px "code" auto "log" auto / minmax(0, 1fr);
+}
+
+.snippet.model.viewer-bottom {
+  grid-template: "code" auto "viewer" 320px "log" auto / minmax(0, 1fr);
+}
+
+.snippet.model.viewer-only {
+  grid-template: "viewer" 320px "log" auto / minmax(0, 1fr);
+}
+
+.snippet.model.viewer-only .code {
+  display: none;
+}
+
+.code {
+  grid-area: code;
+  position: relative;
+  min-width: 0;
 }
 
 ::slotted(*) {
   display: block;
 }
 
-.code {
-  position: relative;
-  min-width: 0;
+mucad-viewer {
+  grid-area: viewer;
+  min-height: 200px;
 }
 
-/* The code takes the whole width, if there is no model. */
-:host(:not([model])) .code {
-  grid-column: 1 / -1;
+.split mucad-viewer,
+.split-wide mucad-viewer {
+  border-left: 1px solid ${color("darker")};
 }
 
-/* The export and the link to the playground at the top right of the code. */
+.viewer-top mucad-viewer {
+  border-bottom: 1px solid ${color("darker")};
+}
+
+.viewer-bottom mucad-viewer {
+  border-top: 1px solid ${color("darker")};
+}
+
+/* The export on the bottom left and the link to the playground on the bottom right. */
 .actions {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  left: ${BUTTON_MARGIN}px;
+  right: ${BUTTON_MARGIN}px;
+  bottom: ${BUTTON_MARGIN}px;
   z-index: 1;
   display: flex;
-  gap: 6px;
+  justify-content: space-between;
 }
 
-/* The buttons in pixels like the code. */
-.play,
-.actions button {
-  padding: 2px 8px;
-  border: 1px solid var(--signal, ${theme.signal});
-  border-radius: 4px;
-  background: var(--primary, ${theme.primary});
-  color: var(--signal, ${theme.signal});
-  font: 13px system-ui, sans-serif;
-  text-decoration: none;
-  cursor: pointer;
+.play {
+  margin-left: auto;
 }
-
-.play:hover,
-.actions button:hover {
-  background: var(--signal, ${theme.signal});
-  color: var(--primary, ${theme.primary});
-}
-
-mucad-viewer {
-  border-left: 1px solid var(--darker, ${theme.darker});
+${buttonStyle(".actions button, .play", {
+  height: `${BUTTON_HEIGHT}px`,
+  padding: "0 8px",
+  font: "13px system-ui, sans-serif",
+})}
+.actions button:hover,
+.play:hover {
+  background: ${color("signal")};
+  color: ${color("primary")};
 }
 
 .log {
-  grid-column: 1 / -1;
+  grid-area: log;
   margin: 0;
   padding: 0.5rem;
-  border-top: 1px solid var(--darker, ${theme.darker});
+  border-top: 1px solid ${color("darker")};
   overflow-x: auto;
-  color: var(--bright, ${theme.bright});
+  color: ${color("bright")};
   font: 0.8rem monospace;
   white-space: pre-wrap;
 }
 
 .log.error {
-  color: var(--complementary, ${theme.complementary});
+  color: ${color("complementary")};
 }
 
 [hidden] {
@@ -94,44 +168,67 @@ mucad-viewer {
 
 /**
  * `<mucad-codesnippet>`: µcad code in a read-only editor, e.g. in the documentation, with the
- * model of the code in a viewer on the right side, if it has a model, and the errors and
- * warnings of the code in a log below.
+ * model of the code in a viewer, if it has a model, and the errors and warnings of the code in
+ * a log below.
  *
  * The code is the text content of the element. It is compiled, when the snippet becomes
- * visible, all snippets and viewers of a page share one compiler. At the top right of the code,
- * a button exports its model, if it has one, and a link opens it in the playground, if the
- * code is not too long for a link.
+ * visible, all snippets and viewers of a page share one compiler. Below the code, a button on
+ * the left exports its model, if it has one, and a link on the right opens it in the
+ * playground, if the code is not too long for a link.
  *
  * ```html
- * <mucad-codesnippet>std::geo2d::Circle(r = 10mm);</mucad-codesnippet>
+ * <mucad-codesnippet layout="viewer-top">std::geo2d::Circle(r = 10mm);</mucad-codesnippet>
  * ```
  *
- * The attribute `model` is set, while the snippet shows a model. The attribute `name` is the
- * name of the exported files, by default `model`.
+ * Attributes:
+ * - `layout` of the code and the model, see {@link LAYOUTS}, by default `auto`,
+ * - `name` of the exported files, by default `model`,
+ * - `model`, which the snippet sets, while it shows a model.
  */
 export class MucadCodeSnippet extends HTMLElement {
+  static observedAttributes = ["layout"];
+
   /** The compiler, by default the one in WebAssembly. */
   compiler?: Compiler;
 
   private code = "";
+  private snippet?: HTMLDivElement;
   private editor?: MucadEditor;
   private viewer?: MucadViewer;
   private log?: HTMLPreElement;
   private play?: HTMLAnchorElement;
   private exportButton?: MucadExportButton;
-  private observer?: IntersectionObserver;
+  /** The geometry of the model of the code, `undefined` without model. */
+  private geometry?: Geometry;
+  /** Cancels the loading, when the snippet becomes visible. */
+  private cancelLoad?: () => void;
   /** Whether the code has been compiled, e.g. after the snippet became visible. */
   private loaded = false;
 
   connectedCallback() {
     // The element is created once, also when it is moved.
     if (!this.editor) this.create();
-    if (!this.loaded) this.loadWhenVisible();
+    if (!this.loaded) {
+      this.cancelLoad?.();
+      this.cancelLoad = whenVisible(this, () => void this.load());
+    }
   }
 
   disconnectedCallback() {
-    this.observer?.disconnect();
-    this.observer = undefined;
+    this.cancelLoad?.();
+  }
+
+  attributeChangedCallback() {
+    void this.showModel();
+  }
+
+  /** The layout of the snippet, `auto` by the number of lines of the code. */
+  get layout(): Exclude<Layout, "auto"> {
+    const value = this.getAttribute("layout") ?? "auto";
+    const layout =
+      LAYOUTS.find((layout) => layout === value) ?? LAYOUTS[Number(value)] ?? "auto";
+    if (layout !== "auto") return layout;
+    return this.code.split("\n").length <= AUTO_SPLIT_LINES ? "split-wide" : "viewer-bottom";
   }
 
   /**
@@ -143,34 +240,21 @@ export class MucadCodeSnippet extends HTMLElement {
     this.code = (this.textContent ?? "").replace(/^\n+|\s+$/g, "");
     this.textContent = "";
 
-    const shadow = this.attachShadow({ mode: "open" });
-    const style = document.createElement("style");
-    style.textContent = STYLE;
+    this.snippet = document.createElement("div");
+    this.snippet.className = "snippet";
     const code = document.createElement("div");
     code.className = "code";
     const slot = document.createElement("slot");
     slot.name = "editor";
-    this.play = document.createElement("a");
-    this.play.className = "play";
-    this.play.textContent = "Edit";
-    this.play.title = "Edit the code in the playground";
-    this.play.target = "_blank";
-    this.play.rel = "noopener";
-    this.play.hidden = true;
-    this.exportButton = document.createElement("mucad-export-button");
-    this.exportButton.name = this.getAttribute("name") ?? "model";
-    this.exportButton.hidden = true;
-    this.exportButton.addEventListener("export-error", (event) => {
-      this.showLog((event as CustomEvent<{ message: string }>).detail.message, true);
-    });
     const actions = document.createElement("div");
     actions.className = "actions";
-    actions.append(this.exportButton, this.play);
+    actions.append(this.createExportButton(), this.createPlayLink());
     code.append(slot, actions);
     this.log = document.createElement("pre");
     this.log.className = "log";
     this.log.hidden = true;
-    shadow.append(style, code, this.log);
+    this.snippet.append(code, this.log);
+    shadowWithStyle(this, STYLE).append(this.snippet);
 
     // The editor is in the light DOM, because Monaco adds its styles to the document.
     const editor = (this.editor = document.createElement("mucad-editor"));
@@ -180,16 +264,27 @@ export class MucadCodeSnippet extends HTMLElement {
     editor.value = this.code;
   }
 
-  /** Compile the code, when the snippet becomes visible, e.g. when it is scrolled to. */
-  private loadWhenVisible() {
-    this.observer?.disconnect();
-    this.observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      this.observer?.disconnect();
-      this.observer = undefined;
-      void this.load();
+  /** The button, which exports the model, its errors are shown in the log. */
+  private createExportButton(): MucadExportButton {
+    const button = (this.exportButton = document.createElement("mucad-export-button"));
+    button.name = this.getAttribute("name") ?? "model";
+    button.hidden = true;
+    button.addEventListener("export-error", (event) => {
+      this.showLog((event as CustomEvent<{ message: string }>).detail.message, true);
     });
-    this.observer.observe(this);
+    return button;
+  }
+
+  /** The link, which opens the code in the playground. */
+  private createPlayLink(): HTMLAnchorElement {
+    const link = (this.play = document.createElement("a"));
+    link.className = "play";
+    link.textContent = "Edit";
+    link.title = "Edit the code in the playground";
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.hidden = true;
+    return link;
   }
 
   /** Compile the code and show its model, if there is one, and its diagnostics. */
@@ -208,19 +303,13 @@ export class MucadCodeSnippet extends HTMLElement {
         this.exportButton.update(result);
         this.exportButton.hidden = this.exportButton.disabled;
       }
-      if (result.geometry.kind === "none") {
-        this.removeViewer();
-      } else {
-        // The camera is fitted to the size of the viewer, after it is laid out.
-        const viewer = this.addViewer();
-        await nextFrame();
-        viewer.show(result.geometry);
-      }
+      this.geometry = result.geometry.kind === "none" ? undefined : result.geometry;
       this.showLog(result.report, !result.success);
     } catch (error) {
-      this.removeViewer();
+      this.geometry = undefined;
       this.showLog(errorMessage(error), true);
     }
+    await this.showModel();
   }
 
   /** Show the link to the playground with the code, unless it is too long for a link. */
@@ -235,22 +324,27 @@ export class MucadCodeSnippet extends HTMLElement {
   }
 
   /**
-   * The viewer of the model, which is only created for a model, because each viewer has a
-   * WebGL context, whose number is limited.
+   * Show the model in the layout, a viewer is only created for a model, because each viewer
+   * has a WebGL context, whose number is limited.
    */
-  private addViewer(): MucadViewer {
-    if (!this.viewer) {
-      this.viewer = document.createElement("mucad-viewer");
-      this.log?.before(this.viewer);
-      this.setAttribute("model", "");
+  private async showModel() {
+    if (!this.snippet) return;
+    const layout = this.layout;
+    this.snippet.className = `snippet ${layout}`;
+    const model = !!this.geometry && layout !== "code-only";
+    this.snippet.classList.toggle("model", model);
+    this.toggleAttribute("model", model);
+    if (!model || !this.geometry) {
+      this.viewer?.remove();
+      this.viewer = undefined;
+      return;
     }
-    return this.viewer;
-  }
-
-  private removeViewer() {
-    this.viewer?.remove();
-    this.viewer = undefined;
-    this.removeAttribute("model");
+    if (this.viewer) return;
+    const viewer = (this.viewer = document.createElement("mucad-viewer"));
+    this.log?.before(viewer);
+    // The camera is fitted to the size of the viewer, after it is laid out.
+    await nextFrame();
+    viewer.show(this.geometry);
   }
 
   /** Show the log, if there is a `report`, as error, if `error`. */
@@ -263,14 +357,9 @@ export class MucadCodeSnippet extends HTMLElement {
 }
 
 /**
- * Wait until the next frame has been laid out, e.g. for the size of a shown element, which
- * resize observers get after the animation frame callbacks.
+ * Make the editor read-only and as high as its code, without scrolling, with space for the
+ * buttons below the code.
  */
-function nextFrame(): Promise<void> {
-  return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
-}
-
-/** Make the editor read-only and as high as its code, without scrolling. */
 function readOnly(element: MucadEditor) {
   const editor = element.editor;
   editor.updateOptions({
@@ -284,7 +373,7 @@ function readOnly(element: MucadEditor) {
     renderLineHighlight: "none",
     scrollBeyondLastLine: false,
     overviewRulerLanes: 0,
-    padding: { top: 8, bottom: 8 },
+    padding: { top: 8, bottom: BUTTON_HEIGHT + 2 * BUTTON_MARGIN },
     // Scrolling over the snippet scrolls the page.
     scrollbar: { vertical: "hidden", alwaysConsumeMouseWheel: false },
   });
@@ -295,9 +384,7 @@ function readOnly(element: MucadEditor) {
   fit();
 }
 
-if (!customElements.get("mucad-codesnippet")) {
-  customElements.define("mucad-codesnippet", MucadCodeSnippet);
-}
+defineElement("mucad-codesnippet", MucadCodeSnippet);
 
 declare global {
   interface HTMLElementTagNameMap {

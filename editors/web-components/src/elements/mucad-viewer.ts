@@ -4,9 +4,9 @@
 import type { Compiler, CompilerSession, Geometry } from "../compiler/types";
 import { errorMessage } from "../compiler/types";
 import { wasmCompiler } from "../compiler/wasm";
-import { theme } from "../generated/theme";
 import { decodeLink } from "../services/share";
 import { Viewer } from "../viewer";
+import { color, defineElement, shadowWithStyle, whenVisible } from "./element";
 import "./mucad-info-widget";
 import "./mucad-viewer-overlay";
 
@@ -20,7 +20,7 @@ const STYLE = `
   position: relative;
   min-height: 12rem;
   overflow: hidden;
-  background: var(--primary, ${theme.primary});
+  background: ${color("primary")};
 }
 
 :host([hidden]) {
@@ -39,7 +39,7 @@ const STYLE = `
   right: 3.5rem;
   bottom: 0.5rem;
   margin: 0;
-  color: var(--complementary, ${theme.complementary});
+  color: ${color("complementary")};
   font: 0.8rem monospace;
   white-space: pre-wrap;
 }
@@ -74,35 +74,36 @@ export class MucadViewer extends HTMLElement {
   private viewer?: Viewer;
   private message?: HTMLPreElement;
   private session?: CompilerSession;
-  private observer?: IntersectionObserver;
+  /** Cancels the loading, when the viewer becomes visible. */
+  private cancelLoad?: () => void;
   /** Whether the code of a standalone viewer has been shown, e.g. after it became visible. */
   private loaded = false;
 
   connectedCallback() {
     // The element is created once, also when it is moved, e.g. into a panel of a dock.
     if (!this.viewer) {
-      const shadow = this.attachShadow({ mode: "open" });
-      const style = document.createElement("style");
-      style.textContent = STYLE;
+      const shadow = shadowWithStyle(this, STYLE);
       const view = document.createElement("div");
       view.className = "view";
       this.message = document.createElement("pre");
       this.message.className = "message";
       const overlay = document.createElement("mucad-viewer-overlay");
       overlay.addEventListener("reset-camera", () => this.resetCamera());
-      shadow.append(style, view, this.message, overlay);
+      shadow.append(view, this.message, overlay);
       const viewer = (this.viewer = new Viewer(view));
       const info = document.createElement("mucad-info-widget");
       info.slot = "bottom-right";
       info.help = (basic) => viewer.controls.help(basic);
       overlay.append(info);
     }
-    if (this.standalone && !this.loaded) this.loadWhenVisible();
+    if (this.standalone && !this.loaded) {
+      this.cancelLoad?.();
+      this.cancelLoad = whenVisible(this, () => void this.load());
+    }
   }
 
   disconnectedCallback() {
-    this.observer?.disconnect();
-    this.observer = undefined;
+    this.cancelLoad?.();
   }
 
   attributeChangedCallback() {
@@ -127,18 +128,6 @@ export class MucadViewer extends HTMLElement {
   /** Move the camera to see the whole model. */
   resetCamera() {
     this.viewer?.resetCamera();
-  }
-
-  /** Load the code, when the viewer becomes visible, e.g. when it is scrolled to. */
-  private loadWhenVisible() {
-    this.observer?.disconnect();
-    this.observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      this.observer?.disconnect();
-      this.observer = undefined;
-      void this.load();
-    });
-    this.observer.observe(this);
   }
 
   /** Compile the code of a standalone viewer and show its model or its errors. */
@@ -175,7 +164,7 @@ export class MucadViewer extends HTMLElement {
   }
 }
 
-if (!customElements.get("mucad-viewer")) customElements.define("mucad-viewer", MucadViewer);
+defineElement("mucad-viewer", MucadViewer);
 
 declare global {
   interface HTMLElementTagNameMap {

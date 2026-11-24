@@ -51,6 +51,38 @@ std::geo2d::Circle(r = 5mm);
 cube = std::geo3d::Cube(size = 10mm);
 </mucad-codesnippet>
 
+        <h2>Long code</h2>
+        <mucad-codesnippet>
+// A long snippet has its model below the code with the layout `auto`.
+use std::geo3d::*;
+
+width = 30mm;
+depth = 20mm;
+height = 10mm;
+wall = 2mm;
+
+// The box with a hole.
+box = Cube(size = 10mm);
+
+// The rings.
+Torus([1..5] * 10mm, minor_radius = 3mm);
+</mucad-codesnippet>
+
+        <h2>Layouts</h2>
+        <p>The attribute <code>layout</code>, e.g. <code>&lt;mucad-codesnippet layout="viewer-top"&gt;</code>.</p>
+        <h3>split</h3>
+        <mucad-codesnippet layout="split">std::geo2d::Rect(width = 30mm, height = 20mm);</mucad-codesnippet>
+        <h3>split-wide</h3>
+        <mucad-codesnippet layout="split-wide">std::geo2d::Rect(width = 30mm, height = 20mm);</mucad-codesnippet>
+        <h3>viewer-top</h3>
+        <mucad-codesnippet layout="viewer-top">std::geo2d::Rect(width = 30mm, height = 20mm);</mucad-codesnippet>
+        <h3>viewer-bottom</h3>
+        <mucad-codesnippet layout="viewer-bottom">std::geo2d::Rect(width = 30mm, height = 20mm);</mucad-codesnippet>
+        <h3>viewer-only</h3>
+        <mucad-codesnippet layout="viewer-only">std::geo2d::Rect(width = 30mm, height = 20mm);</mucad-codesnippet>
+        <h3>code-only</h3>
+        <mucad-codesnippet layout="code-only">std::geo2d::Rect(width = 30mm, height = 20mm);</mucad-codesnippet>
+
         <h2>No model</h2>
         <mucad-codesnippet>
 x = 3 * 4mm;
