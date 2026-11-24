@@ -39,7 +39,7 @@ impl CodeBlockHeader {
 
     /// Returns true if the info string of a fenced code block starts with a µcad language,
     /// e.g. `µcad,name#ok(hires)`.
-    pub(crate) fn is_mucad(info: &str) -> bool {
+    pub fn is_mucad(info: &str) -> bool {
         let language = info
             .split([',', '#', '('])
             .next()
