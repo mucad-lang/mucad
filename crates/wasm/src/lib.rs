@@ -224,6 +224,16 @@ impl Mucad {
         String::from_utf8(svg).map_err(|err| err.to_string())
     }
 
+    /// The number of the export attributes of the model, e.g. `#[export = "base.stl"]`, which
+    /// `exportZip` exports, 0 without model.
+    #[wasm_bindgen(js_name = exportCount)]
+    pub fn export_count(&self) -> usize {
+        self.model
+            .as_ref()
+            .and_then(|model| mu::Exporter::new().export_files(model, "model").ok())
+            .map_or(0, |files| files.len())
+    }
+
     /// Export the models of the export attributes, e.g. `#[export = "base.stl"]`, as a ZIP
     /// file with a file for each export, e.g. of a model with multiple parts.
     ///

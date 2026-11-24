@@ -6,8 +6,10 @@ import { errorMessage } from "../compiler/types";
 import { wasmCompiler } from "../compiler/wasm";
 import { theme } from "../generated/theme";
 import type { MucadEditor } from "./mucad-editor";
+import type { MucadExportButton } from "./mucad-export-button";
 import type { MucadViewer } from "./mucad-viewer";
 import "./mucad-editor";
+import "./mucad-export-button";
 import "./mucad-viewer";
 
 /**
@@ -37,12 +39,19 @@ const STYLE = `
   grid-column: 1 / -1;
 }
 
-/* The link to the playground at the top right of the code, in pixels like the code. */
-.play {
+/* The export and the link to the playground at the top right of the code. */
+.actions {
   position: absolute;
   top: 6px;
   right: 6px;
   z-index: 1;
+  display: flex;
+  gap: 6px;
+}
+
+/* The buttons in pixels like the code. */
+.play,
+.actions button {
   padding: 2px 8px;
   border: 1px solid var(--signal, ${theme.signal});
   border-radius: 4px;
@@ -50,9 +59,11 @@ const STYLE = `
   color: var(--signal, ${theme.signal});
   font: 13px system-ui, sans-serif;
   text-decoration: none;
+  cursor: pointer;
 }
 
-.play:hover {
+.play:hover,
+.actions button:hover {
   background: var(--signal, ${theme.signal});
   color: var(--primary, ${theme.primary});
 }
@@ -87,14 +98,16 @@ mucad-viewer {
  * warnings of the code in a log below.
  *
  * The code is the text content of the element. It is compiled, when the snippet becomes
- * visible, all snippets and viewers of a page share one compiler. A link at the top right of
- * the code opens it in the playground, if the code is not too long for a link.
+ * visible, all snippets and viewers of a page share one compiler. At the top right of the code,
+ * a button exports its model, if it has one, and a link opens it in the playground, if the
+ * code is not too long for a link.
  *
  * ```html
  * <mucad-codesnippet>std::geo2d::Circle(r = 10mm);</mucad-codesnippet>
  * ```
  *
- * The attribute `model` is set, while the snippet shows a model.
+ * The attribute `model` is set, while the snippet shows a model. The attribute `name` is the
+ * name of the exported files, by default `model`.
  */
 export class MucadCodeSnippet extends HTMLElement {
   /** The compiler, by default the one in WebAssembly. */
@@ -105,6 +118,7 @@ export class MucadCodeSnippet extends HTMLElement {
   private viewer?: MucadViewer;
   private log?: HTMLPreElement;
   private play?: HTMLAnchorElement;
+  private exportButton?: MucadExportButton;
   private observer?: IntersectionObserver;
   /** Whether the code has been compiled, e.g. after the snippet became visible. */
   private loaded = false;
@@ -121,8 +135,8 @@ export class MucadCodeSnippet extends HTMLElement {
   }
 
   /**
-   * Replace the code by the editor with the link to the playground and the log, the viewer is
-   * added for a model.
+   * Replace the code by the editor with the export and the link to the playground, and the
+   * log, the viewer is added for a model.
    */
   private create() {
     // The code without the line breaks around it, e.g. of a code block.
@@ -143,7 +157,16 @@ export class MucadCodeSnippet extends HTMLElement {
     this.play.target = "_blank";
     this.play.rel = "noopener";
     this.play.hidden = true;
-    code.append(slot, this.play);
+    this.exportButton = document.createElement("mucad-export-button");
+    this.exportButton.name = this.getAttribute("name") ?? "model";
+    this.exportButton.hidden = true;
+    this.exportButton.addEventListener("export-error", (event) => {
+      this.showLog((event as CustomEvent<{ message: string }>).detail.message, true);
+    });
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    actions.append(this.exportButton, this.play);
+    code.append(slot, actions);
     this.log = document.createElement("pre");
     this.log.className = "log";
     this.log.hidden = true;
@@ -175,11 +198,16 @@ export class MucadCodeSnippet extends HTMLElement {
     try {
       const compiler = (this.compiler ??= await wasmCompiler());
       void this.linkPlayground(compiler);
+      // The session keeps the model to export it.
       const session = compiler.session();
       const result = await session.build(this.code);
-      session.dispose();
       if (!result) return;
       this.editor?.setDiagnostics(result.diagnostics);
+      if (this.exportButton) {
+        this.exportButton.session = session;
+        this.exportButton.update(result);
+        this.exportButton.hidden = this.exportButton.disabled;
+      }
       if (result.geometry.kind === "none") {
         this.removeViewer();
       } else {

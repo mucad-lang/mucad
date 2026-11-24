@@ -267,8 +267,22 @@ fn complete() {
 #[test]
 fn export_zip_without_exports() {
     let mucad = compiled("std::geo2d::Circle(r = 5mm);", "2d");
+    assert_eq!(mucad.export_count(), 0);
     let error = mucad.export_zip("circle.mu").expect_err("No exports");
     assert!(error.contains("no exports"), "{error}");
 
     assert!(Mucad::new().export_zip("empty.mu").is_err());
+}
+
+/// The export attributes of a model are counted, e.g. to export them as ZIP file.
+#[test]
+fn export_count() {
+    let mut mucad = Mucad::new();
+    let result = mucad.compile(
+        "#[export = \"disc.svg\"]\nstd::geo2d::Circle(r = 5mm);\n\
+         #[export]\ncube = std::geo3d::Cube(size = 10mm);",
+    );
+    assert!(result.success(), "{}", result.report());
+    assert_eq!(mucad.export_count(), 2);
+    assert_eq!(Mucad::new().export_count(), 0);
 }

@@ -93,6 +93,11 @@ button:disabled {
   display: none;
 }
 
+.dropdown-panel mucad-export-button {
+  display: block;
+  width: 100%;
+}
+
 .dropdown-panel button {
   width: 100%;
   margin-left: 0;

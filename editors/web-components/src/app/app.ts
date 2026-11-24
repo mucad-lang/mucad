@@ -5,9 +5,11 @@ import { errorMessage } from "../compiler/types";
 import { wasmCompiler } from "../compiler/wasm";
 import { Dock } from "../dock";
 import type { MucadEditor } from "../elements/mucad-editor";
+import type { MucadExportButton } from "../elements/mucad-export-button";
 import type { MucadNavbar } from "../elements/mucad-navbar";
 import type { MucadViewer } from "../elements/mucad-viewer";
 import "../elements/mucad-editor";
+import "../elements/mucad-export-button";
 import "../elements/mucad-navbar";
 import "../elements/mucad-viewer";
 import { examples as repositoryExamples } from "../examples";
@@ -51,8 +53,7 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
   const editor = element<MucadEditor>("editor");
   const viewer = element<MucadViewer>("view");
   const diagnostics = element<HTMLPreElement>("diagnostics");
-  const exportButton = element<HTMLButtonElement>("export");
-  const exportButtonCaption = element<HTMLDivElement>("export-btn-caption");
+  const exportButton = element<MucadExportButton>("export");
   const shareButton = element<HTMLButtonElement>("share");
   const sharePanel = element<HTMLDivElement>("share-panel");
   const shareError = element<HTMLParagraphElement>("share-error");
@@ -75,12 +76,11 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
   const session = compiler.session();
   const documents = new Documents(platform, examples);
   editor.connect(compiler, session);
+  exportButton.session = session;
+  exportButton.save = saveFile;
   navbar.documents = documents;
   navbar.version = compiler.version;
   navbar.autoUpdate = platform.setting("autoUpdate") !== "false";
-
-  /** The model type of the last successful compilation, which decides the export format. */
-  let modelType: string | undefined;
 
   /** The pending compilation after an edit. */
   let timer: number | undefined;
@@ -108,11 +108,11 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
     editor.setDiagnostics(result.diagnostics);
     diagnostics.classList.toggle("error", !result.success);
     viewer.show(result.geometry);
-    modelType = result.geometry.kind === "none" ? undefined : result.geometry.kind;
+    const modelType = result.geometry.kind === "none" ? undefined : result.geometry.kind;
 
     navbar.setStatus(modelType ? `${modelType.toUpperCase()} model` : "Errors", !modelType);
-    exportButton.disabled = modelType !== "3d" && modelType !== "2d";
-    exportButtonCaption.textContent = modelType === "2d" ? "Export SVG" : "Export STL";
+    exportButton.name = documents.modelName;
+    exportButton.update(result);
   }
 
   /** Show the document `key` in the editor with its unsaved changes. */
@@ -142,6 +142,7 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
     } catch (error) {
       showStoreError(error);
     }
+    exportButton.name = documents.modelName;
     navbar.refresh();
   }
 
@@ -314,18 +315,6 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
     }, "image/png");
   }
 
-  /** Save the model as STL (3D) or SVG (2D). */
-  async function exportModel() {
-    const [format, type] =
-      modelType === "2d" ? (["svg", "image/svg+xml"] as const) : (["stl", "model/stl"] as const);
-    try {
-      const data = await session.export(format);
-      await saveFile(`${documents.modelName}.${format}`, new Blob([data as BlobPart], { type }));
-    } catch (error) {
-      showError(`Cannot export the model: ${errorMessage(error)}`);
-    }
-  }
-
   /** Save a file with the platform, its errors are shown. */
   async function saveFile(name: string, data: Blob) {
     try {
@@ -341,7 +330,7 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
     switch (event.key.toLowerCase()) {
       case "e":
         event.preventDefault();
-        if (!exportButton.disabled) void exportModel();
+        if (!exportButton.disabled) void exportButton.export();
         break;
       case "s":
         event.preventDefault();
@@ -399,7 +388,9 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
     if (navbar.autoUpdate && compileModified) compileNow();
   });
 
-  exportButton.addEventListener("click", () => void exportModel());
+  exportButton.addEventListener("export-error", (event) => {
+    showError(detail<{ message: string }>(event).message);
+  });
   shareButton.addEventListener("click", toggleShareMenu);
   copyLinkButton.addEventListener("click", () => void copyLink());
   qrDownloadButton.addEventListener("click", saveQrCode);

@@ -75,6 +75,8 @@ export interface BuildResult {
   report: string;
   diagnostics: Diagnostic[];
   geometry: Geometry;
+  /** The number of the export attributes of the model, e.g. `#[export = "base.stl"]`. */
+  exports: number;
 }
 
 /** Formatted code, which is `formatted`, if it differs from the code. */
@@ -118,8 +120,11 @@ export interface SharedCode {
   preamble: Preamble;
 }
 
-/** The export formats: STL of 3D models and SVG of 2D models. */
-export type ExportFormat = "stl" | "svg";
+/**
+ * The export formats: STL of 3D models, SVG of 2D models and a ZIP file with a file for each
+ * export attribute, e.g. of a model with multiple parts.
+ */
+export type ExportFormat = "stl" | "svg" | "zip";
 
 /** An error of the compiler, e.g. of an invalid link, with the message of the compiler. */
 export class CompilerError extends Error {
@@ -145,8 +150,13 @@ export interface CompilerSession {
   build(code: string): Promise<BuildResult | undefined>;
   /** The symbols to complete the path at a line and column, of the last build. */
   complete(code: string, lineNo: number, column: number): Promise<Completion[]>;
-  /** The model of the last build as STL (`Uint8Array`) or SVG (`string`). */
-  export(format: ExportFormat): Promise<Uint8Array | string>;
+  /**
+   * The model of the last build as STL or ZIP (`Uint8Array`) or SVG (`string`).
+   *
+   * `name` is the name of the code for the files in a ZIP file, e.g. `brick` for
+   * `brick__base.stl` of `#[export] base = …`.
+   */
+  export(format: ExportFormat, name?: string): Promise<Uint8Array | string>;
   /** Release the session, e.g. of a removed viewer. */
   dispose(): void;
 }
