@@ -4,10 +4,7 @@
   <span class="dropdown" slot="actions">
     <button id="share" title="Export the model, or share the code as link or QR code">Share ▾</button>
     <div id="share-panel" class="dropdown-panel" hidden>
-      <button id="export" disabled>
-        <div id="export-btn-caption">Export</div>
-        <kbd class="shortcut-key">E</kbd>
-      </button>
+      <mucad-export-button id="export"><kbd class="shortcut-key">E</kbd></mucad-export-button>
       <button id="copy-link" title="Copy a link with the code to the clipboard">Copy link</button>
       <label class="toggle" title="Share the code without comments, e.g. if it is too long for a link">
         <input type="checkbox" id="strip-comments" />

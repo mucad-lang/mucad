@@ -114,6 +114,7 @@ for (let p = 0; p + 1 < polygons.length; p++) {
 
 | Method | Returns |
 |---|---|
+| `exportCount()` | The number of export attributes, `0` without model |
 | `exportZip(name)` | ZIP file as `Uint8Array` with a file for each export attribute, e.g. `#[export = "base.stl"]` |
 
 `name` is the name of the code, e.g. `brick.mu`: a named statement without file name, e.g.

@@ -42,6 +42,15 @@ std::geo3d::Torus([1..5] * 10mm, minor_radius = 3mm);
         <h2>Sketch</h2>
         <mucad-codesnippet>std::geo2d::Circle(r = 10mm);</mucad-codesnippet>
 
+        <h2>Multiple exports</h2>
+        <mucad-codesnippet name="parts">
+#[export = "disc.svg"]
+std::geo2d::Circle(r = 5mm);
+
+#[export]
+cube = std::geo3d::Cube(size = 10mm);
+</mucad-codesnippet>
+
         <h2>No model</h2>
         <mucad-codesnippet>
 x = 3 * 4mm;

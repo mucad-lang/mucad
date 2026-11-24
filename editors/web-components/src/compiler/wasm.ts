@@ -155,6 +155,7 @@ class WasmCompiler implements Compiler {
       report: result.report,
       diagnostics: result.diagnostics.map(diagnostic),
       geometry: { kind: "none" },
+      exports: result.success ? this.mucad.exportCount() : 0,
     };
     const modelType = result.success ? result.modelType : undefined;
     result.free();
@@ -194,9 +195,16 @@ class WasmCompiler implements Compiler {
     });
   }
 
-  export(session: WasmSession, format: ExportFormat): Uint8Array | string {
+  export(session: WasmSession, format: ExportFormat, name = "model"): Uint8Array | string {
     this.own(session);
-    return format === "svg" ? this.mucad.exportSvg() : new Uint8Array(this.mucad.exportStl());
+    switch (format) {
+      case "svg":
+        return this.mucad.exportSvg();
+      case "stl":
+        return new Uint8Array(this.mucad.exportStl());
+      case "zip":
+        return new Uint8Array(this.mucad.exportZip(name));
+    }
   }
 
   forget(session: WasmSession) {
@@ -276,8 +284,8 @@ class WasmSession implements CompilerSession {
     return this.compiler.run(() => this.compiler.complete(this, code, lineNo, column));
   }
 
-  export(format: ExportFormat): Promise<Uint8Array | string> {
-    return this.compiler.run(() => this.compiler.export(this, format));
+  export(format: ExportFormat, name?: string): Promise<Uint8Array | string> {
+    return this.compiler.run(() => this.compiler.export(this, format, name));
   }
 
   dispose() {
