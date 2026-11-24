@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Copyright © 2026 The µcad authors <info@mucad.org> -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>µcad code snippet demo</title>
+        <style>
+            body {
+                max-width: 60rem;
+                margin: 2rem auto;
+                padding: 0 1rem;
+                font-family: system-ui, sans-serif;
+                line-height: 1.5;
+            }
+
+            pre {
+                padding: 0.5rem;
+                background: #eee;
+                overflow: auto;
+            }
+        </style>
+        <!-- The bundle, next to its directory `assets` with the binary of the compiler. -->
+        <script type="module" src="mucad-codesnippet.js"></script>
+    </head>
+    <body>
+        <h1>µcad code snippet demo</h1>
+        <p>
+            <code>&lt;mucad-codesnippet&gt;</code> shows µcad code read-only, e.g. in the
+            documentation, with its model on the right side and its errors below. Each snippet
+            compiles its code, when it is scrolled to.
+        </p>
+        <pre>&lt;script type="module" src="mucad-codesnippet.js"&gt;&lt;/script&gt;</pre>
+
+        <h2>Model</h2>
+        <mucad-codesnippet>
+// A torus of each radius.
+std::geo3d::Torus([1..5] * 10mm, minor_radius = 3mm);
+</mucad-codesnippet>
+
+        <h2>Sketch</h2>
+        <mucad-codesnippet>std::geo2d::Circle(r = 10mm);</mucad-codesnippet>
+
+        <h2>No model</h2>
+        <mucad-codesnippet>
+x = 3 * 4mm;
+std::print("x = {x}");
+</mucad-codesnippet>
+
+        <h2>Errors</h2>
+        <mucad-codesnippet>std::geo3d::Cube(size = 10);</mucad-codesnippet>
+    </body>
+</html>
