@@ -5084,7 +5084,6 @@ version = "0.6.3"
 dependencies = [
  "mdbook-preprocessor",
  "mucad-lang-markdown",
- "pulldown-cmark",
  "serde_json",
 ]
 

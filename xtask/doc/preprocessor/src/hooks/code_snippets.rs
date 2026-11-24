@@ -6,8 +6,10 @@
 use std::ops::Range;
 
 use mdbook_preprocessor::errors::Result;
-use mucad_lang_markdown::CodeBlockHeader;
-use pulldown_cmark::{CodeBlockKind, Event, Parser, Tag, TagEnd};
+use mucad_lang_markdown::{
+    CodeBlockHeader,
+    pulldown_cmark::{CodeBlockKind, Event, Parser, Tag, TagEnd},
+};
 
 use super::Hook;
 
@@ -110,7 +112,7 @@ mod tests {
     fn html(markdown: &str) -> String {
         let markdown = CodeSnippets.run(markdown).expect("Markdown");
         let mut html = String::new();
-        pulldown_cmark::html::push_html(&mut html, Parser::new(&markdown));
+        mucad_lang_markdown::pulldown_cmark::html::push_html(&mut html, Parser::new(&markdown));
         html
     }
 
