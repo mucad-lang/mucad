@@ -248,6 +248,8 @@ function readOnly(element: MucadEditor) {
   editor.updateOptions({
     readOnly: true,
     domReadOnly: true,
+    // Underline errors also in the read-only code, like in the playground.
+    renderValidationDecorations: "on",
     contextmenu: false,
     folding: false,
     lineNumbers: "off",
