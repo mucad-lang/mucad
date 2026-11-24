@@ -3,7 +3,7 @@
 
 import logo from "../assets/logo.svg";
 import type { Documents } from "../services/documents";
-import { defineElement } from "./element";
+import { MucadElement, defineElement, dropdown } from "./element";
 import "./navbar.css";
 
 /** The navigation bar, the children of the app are moved into `.actions` and `.links`. */
@@ -59,12 +59,15 @@ const MODIFIER = /macintosh|mac os x/i.test(navigator.userAgent) ? "⌘" : "Ctrl
  * - `open-document`, `delete-document` with the key of the document as `detail.key`,
  * - `rename-document` with the new name as `detail.name`, see `refresh()`.
  */
-export class MucadNavbar extends HTMLElement {
+export class MucadNavbar extends MucadElement {
   private documentsService?: Documents;
   private element = <T extends Element>(selector: string) => this.querySelector(selector) as T;
+  /** Show or hide the list of documents. */
+  private showDocumentList = (_open: boolean) => {};
+  /** Show or hide the menu of actions and links on phones. */
+  private showMenu = (_open: boolean) => {};
 
-  connectedCallback() {
-    if (this.querySelector(":scope > .navbar")) return;
+  protected create() {
     const actions = [...this.querySelectorAll(':scope > [slot="actions"]')];
     const links = [...this.querySelectorAll(':scope > [slot="links"]')];
     this.innerHTML = TEMPLATE;
@@ -122,10 +125,6 @@ export class MucadNavbar extends HTMLElement {
     if (!this.element<HTMLElement>(".document-list").hidden) this.renderDocumentList();
   }
 
-  private event(type: string, detail?: object) {
-    this.dispatchEvent(new CustomEvent(type, { detail }));
-  }
-
   private listen() {
     const name = this.element<HTMLInputElement>(".document-name");
     const listButton = this.element<HTMLButtonElement>(".document-list-button");
@@ -133,44 +132,34 @@ export class MucadNavbar extends HTMLElement {
     const menu = this.element<HTMLElement>(".menu");
     const menuButton = this.element<HTMLButtonElement>(".menu-button");
 
-    this.element(".save").addEventListener("click", () => this.event("save"));
-    this.element(".compile").addEventListener("click", () => this.event("compile"));
-    this.element(".format").addEventListener("click", () => this.event("format"));
-    this.element(".auto-update").addEventListener("change", () => this.event("auto-update"));
+    this.element(".save").addEventListener("click", () => this.emit("save"));
+    this.element(".compile").addEventListener("click", () => this.emit("compile"));
+    this.element(".format").addEventListener("click", () => this.emit("format"));
+    this.element(".auto-update").addEventListener("change", () => this.emit("auto-update"));
 
     // A new name is applied with Enter or by leaving the name field, Escape restores the name.
-    name.addEventListener("change", () => this.event("rename-document", { name: name.value }));
+    name.addEventListener("change", () => this.emit("rename-document", { name: name.value }));
     name.addEventListener("keydown", (event) => {
       if (event.key === "Escape") name.value = this.documentsService?.shownDocument?.name ?? "";
       if (event.key === "Enter" || event.key === "Escape") name.blur();
     });
     name.addEventListener("blur", () => this.refresh());
 
-    listButton.addEventListener("click", () => this.showDocumentList(list.hidden));
-    menuButton.addEventListener("click", () => this.showMenu(!menu.classList.contains("open")));
+    // The list of documents is rendered, when it is opened.
+    this.showDocumentList = dropdown(listButton, list, (open) => {
+      if (open) this.renderDocumentList();
+      list.hidden = !open;
+    });
+    this.showMenu = dropdown(
+      menuButton,
+      menu,
+      (open) => menu.classList.toggle("open", open),
+      () => menu.classList.contains("open"),
+    );
     // The menu is hidden after an action or link, but not after switching auto-update.
     menu.addEventListener("click", (event) => {
       if ((event.target as Element).closest("button, a")) this.showMenu(false);
     });
-    // The list of documents and the menu are hidden by a click outside of them.
-    document.addEventListener("click", (event) => {
-      const target = event.target as Node;
-      if (!list.contains(target) && !listButton.contains(target)) this.showDocumentList(false);
-      if (!menu.contains(target) && !menuButton.contains(target)) this.showMenu(false);
-    });
-  }
-
-  /** Show or hide the list of documents. */
-  private showDocumentList(open: boolean) {
-    if (open) this.renderDocumentList();
-    this.element<HTMLElement>(".document-list").hidden = !open;
-    this.element(".document-list-button").setAttribute("aria-expanded", String(open));
-  }
-
-  /** Show or hide the menu of actions and links on phones. */
-  private showMenu(open: boolean) {
-    this.element(".menu").classList.toggle("open", open);
-    this.element(".menu-button").setAttribute("aria-expanded", String(open));
   }
 
   /** Show the documents in groups: own documents, shared code and examples. */
@@ -200,7 +189,7 @@ export class MucadNavbar extends HTMLElement {
         button.textContent = documents.isModified(shown) ? `${shown.name} ●` : shown.name;
         button.addEventListener("click", () => {
           this.showDocumentList(false);
-          this.event("open-document", { key });
+          this.emit("open-document", { key });
         });
         row.append(button);
         if (shown.kind === "own") {
@@ -211,7 +200,7 @@ export class MucadNavbar extends HTMLElement {
           remove.addEventListener("click", (event) => {
             // The list stays open, also when it is rendered again.
             event.stopPropagation();
-            this.event("delete-document", { key });
+            this.emit("delete-document", { key });
           });
           row.append(remove);
         }
@@ -226,5 +215,14 @@ defineElement("mucad-navbar", MucadNavbar);
 declare global {
   interface HTMLElementTagNameMap {
     "mucad-navbar": MucadNavbar;
+  }
+  interface HTMLElementEventMap {
+    save: CustomEvent<undefined>;
+    compile: CustomEvent<undefined>;
+    format: CustomEvent<undefined>;
+    "auto-update": CustomEvent<undefined>;
+    "open-document": CustomEvent<{ key: string }>;
+    "rename-document": CustomEvent<{ name: string }>;
+    "delete-document": CustomEvent<{ key: string }>;
   }
 }

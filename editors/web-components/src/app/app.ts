@@ -4,6 +4,7 @@
 import { errorMessage } from "../compiler/types";
 import { wasmCompiler } from "../compiler/wasm";
 import { Dock } from "../dock";
+import { dropdown } from "../elements/element";
 import type { MucadEditor } from "../elements/mucad-editor";
 import type { MucadExportButton } from "../elements/mucad-export-button";
 import type { MucadNavbar } from "../elements/mucad-navbar";
@@ -302,12 +303,6 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
     }
   }
 
-  /** Show or hide the share menu. */
-  function toggleShareMenu() {
-    sharePanel.hidden = !sharePanel.hidden;
-    if (!sharePanel.hidden) void updateShareMenu();
-  }
-
   /** Save the QR code as PNG. */
   function saveQrCode() {
     qrCanvas.toBlob((blob) => {
@@ -349,7 +344,7 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
 
   // Compile after each change with auto-update, otherwise with the compile button.
   editor.addEventListener("code-change", (event) => {
-    const { code } = (event as CustomEvent<{ code: string }>).detail;
+    const { code } = event.detail;
     documents.setCode(code);
     clearTimeout(timer);
     if (navbar.autoUpdate) {
@@ -369,16 +364,9 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
 
   // A document is compiled at once, also without auto-update, and shown as a whole.
   // Its unsaved changes are kept, when another document is shown.
-  const detail = <T>(event: Event) => (event as CustomEvent<T>).detail;
-  navbar.addEventListener("open-document", (event) => {
-    openDocument(detail<{ key: string }>(event).key);
-  });
-  navbar.addEventListener("rename-document", (event) => {
-    void renameDocument(detail<{ name: string }>(event).name);
-  });
-  navbar.addEventListener("delete-document", (event) => {
-    void deleteDocument(detail<{ key: string }>(event).key);
-  });
+  navbar.addEventListener("open-document", (event) => openDocument(event.detail.key));
+  navbar.addEventListener("rename-document", (event) => void renameDocument(event.detail.name));
+  navbar.addEventListener("delete-document", (event) => void deleteDocument(event.detail.key));
   navbar.addEventListener("save", () => void save());
   navbar.addEventListener("compile", compileNow);
   navbar.addEventListener("format", () => void editor.format());
@@ -388,21 +376,18 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
     if (navbar.autoUpdate && compileModified) compileNow();
   });
 
-  exportButton.addEventListener("export-error", (event) => {
-    showError(detail<{ message: string }>(event).message);
+  exportButton.addEventListener("export-error", (event) => showError(event.detail.message));
+  // The share menu shows the link of the code, when it is opened.
+  dropdown(shareButton, sharePanel, (open) => {
+    sharePanel.hidden = !open;
+    if (open) void updateShareMenu();
   });
-  shareButton.addEventListener("click", toggleShareMenu);
   copyLinkButton.addEventListener("click", () => void copyLink());
   qrDownloadButton.addEventListener("click", saveQrCode);
   stripComments.addEventListener("change", () => {
     platform.setSetting("stripComments", String(stripComments.checked));
     // The shown QR code is of the link with the new setting.
     void updateShareMenu();
-  });
-  // The share menu is hidden by a click outside of it.
-  document.addEventListener("click", (event) => {
-    const target = event.target as Node;
-    if (!sharePanel.contains(target) && !shareButton.contains(target)) sharePanel.hidden = true;
   });
 
   // The own documents, with `urlLinks` the code of a shared link, otherwise the first example

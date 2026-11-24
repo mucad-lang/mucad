@@ -1,7 +1,50 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+/**
+ * The shaders of the µcad viewers, which `cargo xtask web` converts from WGSL to GLSL into
+ * `generated`: their materials and their uniforms.
+ */
+
 import * as THREE from "three";
+
+/** A generated shader in GLSL ES 3.00, e.g. `model` of `generated/model.ts`. */
+export interface GeneratedShader {
+  readonly vertexShader: string;
+  readonly fragmentShader: string;
+}
+
+/**
+ * The material of a generated shader with the uniforms groups of its uniform blocks: `shared`
+ * ones, e.g. of the camera of all materials, and its `own` ones, which it disposes.
+ */
+export class GeneratedShaderMaterial extends THREE.RawShaderMaterial {
+  constructor(
+    shader: GeneratedShader,
+    shared: THREE.UniformsGroup[],
+    private own: THREE.UniformsGroup[],
+    parameters: THREE.ShaderMaterialParameters = {},
+  ) {
+    super({
+      ...parameters,
+      // three.js writes the `#version` of the shader.
+      glslVersion: THREE.GLSL3,
+      vertexShader: shader.vertexShader,
+      fragmentShader: shader.fragmentShader,
+    });
+    this.uniformsGroups = [...shared, ...own];
+  }
+
+  dispose() {
+    for (const group of this.own) group.dispose();
+    super.dispose();
+  }
+}
+
+/** The matrix from world to clip coordinates of `camera`, e.g. for the camera uniforms. */
+export function clipFromWorld(camera: THREE.Camera): THREE.Matrix4 {
+  return new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+}
 
 /**
  * A uniform block of a generated shader, e.g. of `generated/grid.ts`: its name in GLSL and its

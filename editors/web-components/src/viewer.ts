@@ -53,6 +53,8 @@ export class Viewer {
   private grid = new Grid();
   /** The kind of the shown model, whose direction the camera was reset to. */
   private kind?: ModelKind;
+  /** Resizes the view with its element. */
+  private resizeObserver: ResizeObserver;
 
   constructor(private element: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer();
@@ -76,8 +78,26 @@ export class Viewer {
     // The right button orbits, the view has no context menu.
     element.addEventListener("contextmenu", (event) => event.preventDefault());
 
-    new ResizeObserver(() => this.resize()).observe(element);
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(element);
     this.renderer.setAnimationLoop(() => this.render());
+  }
+
+  /**
+   * Stop rendering and free the model, the GPU resources, the WebGL context and the camera
+   * navigation, e.g. of a removed view, which cannot be used afterwards.
+   */
+  dispose() {
+    this.renderer.setAnimationLoop(null);
+    this.resizeObserver.disconnect();
+    this.clear();
+    this.grid.dispose();
+    this.controls.dispose();
+    this.composer.dispose();
+    this.renderer.dispose();
+    // The number of WebGL contexts of a page is limited, the context is freed at once.
+    this.renderer.forceContextLoss();
+    this.renderer.domElement.remove();
   }
 
   /** Render the scene with the camera of the controls and the grid for it. */

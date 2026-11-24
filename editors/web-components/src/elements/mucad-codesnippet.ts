@@ -5,11 +5,11 @@ import type { Compiler, Geometry } from "../compiler/types";
 import { errorMessage } from "../compiler/types";
 import { wasmCompiler } from "../compiler/wasm";
 import {
+  MucadElement,
   buttonStyle,
   color,
   defineElement,
   nextFrame,
-  shadowWithStyle,
   whenVisible,
 } from "./element";
 import type { MucadEditor } from "./mucad-editor";
@@ -185,7 +185,7 @@ ${buttonStyle(".actions button, .play", {
  * - `name` of the exported files, by default `model`,
  * - `model`, which the snippet sets, while it shows a model.
  */
-export class MucadCodeSnippet extends HTMLElement {
+export class MucadCodeSnippet extends MucadElement {
   static observedAttributes = ["layout"];
 
   /** The compiler, by default the one in WebAssembly. */
@@ -205,9 +205,7 @@ export class MucadCodeSnippet extends HTMLElement {
   /** Whether the code has been compiled, e.g. after the snippet became visible. */
   private loaded = false;
 
-  connectedCallback() {
-    // The element is created once, also when it is moved.
-    if (!this.editor) this.create();
+  protected connected() {
     if (!this.loaded) {
       this.cancelLoad?.();
       this.cancelLoad = whenVisible(this, () => void this.load());
@@ -235,7 +233,7 @@ export class MucadCodeSnippet extends HTMLElement {
    * Replace the code by the editor with the export and the link to the playground, and the
    * log, the viewer is added for a model.
    */
-  private create() {
+  protected create() {
     // The code without the line breaks around it, e.g. of a code block.
     this.code = (this.textContent ?? "").replace(/^\n+|\s+$/g, "");
     this.textContent = "";
@@ -254,7 +252,7 @@ export class MucadCodeSnippet extends HTMLElement {
     this.log.className = "log";
     this.log.hidden = true;
     this.snippet.append(code, this.log);
-    shadowWithStyle(this, STYLE).append(this.snippet);
+    this.createShadow(STYLE).append(this.snippet);
 
     // The editor is in the light DOM, because Monaco adds its styles to the document.
     const editor = (this.editor = document.createElement("mucad-editor"));
@@ -269,9 +267,7 @@ export class MucadCodeSnippet extends HTMLElement {
     const button = (this.exportButton = document.createElement("mucad-export-button"));
     button.name = this.getAttribute("name") ?? "model";
     button.hidden = true;
-    button.addEventListener("export-error", (event) => {
-      this.showLog((event as CustomEvent<{ message: string }>).detail.message, true);
-    });
+    button.addEventListener("export-error", (event) => this.showLog(event.detail.message, true));
     return button;
   }
 
@@ -335,6 +331,8 @@ export class MucadCodeSnippet extends HTMLElement {
     this.snippet.classList.toggle("model", model);
     this.toggleAttribute("model", model);
     if (!model || !this.geometry) {
+      // The WebGL context of the viewer is freed, its number is limited.
+      this.viewer?.dispose();
       this.viewer?.remove();
       this.viewer = undefined;
       return;

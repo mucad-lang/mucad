@@ -1,7 +1,7 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { WIDGET_BUTTON, buttonStyle, defineElement, shadowWithStyle } from "./element";
+import { MucadElement, WIDGET_BUTTON, buttonStyle, defineElement } from "./element";
 
 /** The corners of the overlay, whose slots hold its widgets. */
 export const CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
@@ -54,11 +54,9 @@ ${buttonStyle("button", WIDGET_BUTTON)}`;
  *
  * Events: `reset-camera`, when the camera should look at the whole model.
  */
-export class MucadViewerOverlay extends HTMLElement {
-  connectedCallback() {
-    // The element is created once, also when it is moved with its view.
-    if (this.shadowRoot) return;
-    const shadow = shadowWithStyle(this, STYLE);
+export class MucadViewerOverlay extends MucadElement {
+  protected create() {
+    const shadow = this.createShadow(STYLE);
     const corners = CORNERS.map((corner) => {
       const element = document.createElement("div");
       element.className = `corner ${corner}`;
@@ -83,7 +81,7 @@ export class MucadViewerOverlay extends HTMLElement {
     const button = document.createElement("button");
     button.textContent = "Reset camera";
     button.title = "Look at the whole model";
-    button.addEventListener("click", () => this.dispatchEvent(new Event("reset-camera")));
+    button.addEventListener("click", () => this.emit("reset-camera"));
     return button;
   }
 }
@@ -95,6 +93,6 @@ declare global {
     "mucad-viewer-overlay": MucadViewerOverlay;
   }
   interface HTMLElementEventMap {
-    "reset-camera": Event;
+    "reset-camera": CustomEvent<undefined>;
   }
 }

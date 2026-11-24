@@ -67,6 +67,18 @@ function call<T>(call: () => T): T {
   }
 }
 
+/**
+ * The plain data, which `read` reads from `object` of WebAssembly, whose memory is freed
+ * afterwards, also after an error.
+ */
+function take<T extends { free(): void }, R>(object: T, read: (object: T) => R): R {
+  try {
+    return read(object);
+  } finally {
+    object.free();
+  }
+}
+
 /** A color of WebAssembly. */
 function color(color: Float32Array | number[] | undefined): Color | undefined {
   return color ? [color[0], color[1], color[2], color[3]] : undefined;
@@ -74,41 +86,31 @@ function color(color: Float32Array | number[] | undefined): Color | undefined {
 
 /** A mesh of WebAssembly as plain data, the mesh is freed. */
 function meshData(mesh: Mesh): MeshData {
-  const edges = mesh.edges();
-  const data = {
+  return take(mesh, (mesh) => ({
     positions: mesh.positions,
     indices: mesh.indices,
-    edges: {
+    edges: take(mesh.edges(), (edges) => ({
       positions: edges.positions,
       normalsA: edges.normalsA,
       normalsB: edges.normalsB,
       midpoints: edges.midpoints,
-    },
+    })),
     color: color(mesh.color),
-  };
-  edges.free();
-  mesh.free();
-  return data;
+  }));
 }
 
 /** A sketch of WebAssembly as plain data, the sketch is freed. */
 function sketchData(sketch: Sketch): SketchData {
-  const triangles = sketch.triangles;
-  const lines = sketch.lines;
-  const data = {
-    triangles: { positions: triangles.positions, indices: triangles.indices },
-    lines: new Float32Array(lines.positions),
+  return take(sketch, (sketch) => ({
+    triangles: take(sketch.triangles, ({ positions, indices }) => ({ positions, indices })),
+    lines: take(sketch.lines, (lines) => new Float32Array(lines.positions)),
     color: color(sketch.color),
-  };
-  triangles.free();
-  lines.free();
-  sketch.free();
-  return data;
+  }));
 }
 
 /** A diagnostic of WebAssembly as plain data, the diagnostic is freed. */
 function diagnostic(diagnostic: WasmDiagnostic): Diagnostic {
-  const data = {
+  return take(diagnostic, (diagnostic) => ({
     message: diagnostic.message,
     severity: SEVERITIES[diagnostic.severity],
     startLineNo: diagnostic.startLineNo,
@@ -116,9 +118,7 @@ function diagnostic(diagnostic: WasmDiagnostic): Diagnostic {
     endLineNo: diagnostic.endLineNo,
     endColumn: diagnostic.endColumn,
     deprecated: diagnostic.deprecated,
-  };
-  diagnostic.free();
-  return data;
+  }));
 }
 
 /**
@@ -147,18 +147,18 @@ class WasmCompiler implements Compiler {
 
   /** Compile and render `code` of `session` at once. */
   build(session: WasmSession, code: string): BuildResult {
-    const result = this.mucad.compile(code);
     this.owner = session;
     session.code = code;
-    const built: BuildResult = {
-      success: result.success,
-      report: result.report,
-      diagnostics: result.diagnostics.map(diagnostic),
-      geometry: { kind: "none" },
-      exports: result.success ? this.mucad.exportCount() : 0,
-    };
-    const modelType = result.success ? result.modelType : undefined;
-    result.free();
+    const [built, modelType] = take(this.mucad.compile(code), (result): [BuildResult, string?] => [
+      {
+        success: result.success,
+        report: result.report,
+        diagnostics: result.diagnostics.map(diagnostic),
+        geometry: { kind: "none" },
+        exports: result.success ? this.mucad.exportCount() : 0,
+      },
+      result.success ? result.modelType : undefined,
+    ]);
     try {
       built.geometry = this.render(modelType);
     } catch (error) {
@@ -188,11 +188,11 @@ class WasmCompiler implements Compiler {
 
   complete(session: WasmSession, code: string, lineNo: number, column: number): Completion[] {
     this.own(session);
-    return this.mucad.complete(code, lineNo, column).map((completion) => {
-      const { name, kind, doc, stability } = completion;
-      completion.free();
-      return { name, kind, doc, stability };
-    });
+    return this.mucad
+      .complete(code, lineNo, column)
+      .map((completion) =>
+        take(completion, ({ name, kind, doc, stability }) => ({ name, kind, doc, stability })),
+      );
   }
 
   export(session: WasmSession, format: ExportFormat, name = "model"): Uint8Array | string {
@@ -212,21 +212,22 @@ class WasmCompiler implements Compiler {
   }
 
   format(code: string): Promise<FormatResult> {
-    return this.run(() => {
-      const result = this.mucad.format(code);
-      const { success, formatted, code: text } = result;
-      result.free();
-      return { success, formatted, code: text };
-    });
+    return this.run(() =>
+      take(this.mucad.format(code), ({ success, formatted, code }) => ({
+        success,
+        formatted,
+        code,
+      })),
+    );
   }
 
   literalAt(code: string, lineNo: number, column: number): Promise<LiteralRange | undefined> {
     return this.run(() => {
       const range = Mucad.literalAt(code, lineNo, column);
-      if (range === undefined) return undefined;
-      const { lineNo: line, startColumn, endColumn } = range;
-      range.free();
-      return { lineNo: line, startColumn, endColumn };
+      return (
+        range &&
+        take(range, ({ lineNo, startColumn, endColumn }) => ({ lineNo, startColumn, endColumn }))
+      );
     });
   }
 
@@ -237,10 +238,10 @@ class WasmCompiler implements Compiler {
   ): Promise<SteppedLiteral | undefined> {
     return this.run(() => {
       const stepped = Mucad.stepLiteralAt(literal, cursor, factor);
-      if (stepped === undefined) return undefined;
-      const { text, digitStart, digitEnd } = stepped;
-      stepped.free();
-      return { text, digitStart, digitEnd };
+      return (
+        stepped &&
+        take(stepped, ({ text, digitStart, digitEnd }) => ({ text, digitStart, digitEnd }))
+      );
     });
   }
 
@@ -249,12 +250,12 @@ class WasmCompiler implements Compiler {
   }
 
   decodeLink(link: string): Promise<SharedCode> {
-    return this.run(() => {
-      const shared = Mucad.decodeLinkWithPreamble(link);
-      const { code, preamble } = shared;
-      shared.free();
-      return { code, preamble: JSON.parse(preamble) as Preamble };
-    });
+    return this.run(() =>
+      take(Mucad.decodeLinkWithPreamble(link), ({ code, preamble }) => ({
+        code,
+        preamble: JSON.parse(preamble) as Preamble,
+      })),
+    );
   }
 
   qrCode(text: string): Promise<Uint8Array> {
