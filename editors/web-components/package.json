@@ -12,7 +12,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "docs": "vite build --mode docs --emptyOutDir --outDir ../../docs/reference/src/mucad && vite build --mode docs --emptyOutDir --outDir ../../docs/tutorials/src/mucad"
   },
   "dependencies": {
     "dockview-core": "^8.6.0",

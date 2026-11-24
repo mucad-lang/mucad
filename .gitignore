@@ -6,3 +6,5 @@
 node_modules
 /scripts/.env
 /docs/*/book/**
+# The code snippets of the books, built by `npm run docs` in `editors/web-components`
+/docs/*/src/mucad/

@@ -54,30 +54,38 @@ function loadBundleCss(): Plugin {
  * The standalone bundles of `<mucad-viewer>` and `<mucad-codesnippet>`, e.g. for the
  * documentation: `dist/mucad-viewer.js` and `dist/mucad-codesnippet.js` with three.js and the
  * compiler, whose WebAssembly binary in `dist/assets` is loaded relative to the bundles.
+ *
+ * The mode `docs` only builds the bundle of `<mucad-codesnippet>` without the demo pages, into
+ * the `--outDir` of a book, see `npm run docs`.
  */
-export default defineConfig({
-  // Relative paths, so the bundle can be served from any directory.
-  base: "./",
-  plugins: [serveBundleSources(), loadBundleCss()],
-  server: {
-    open: "/demo.html",
-    // The npm workspace and the WebAssembly package, which is outside of it.
-    fs: { allow: ["..", "../../crates/wasm/pkg"] },
-  },
-  preview: { open: "/demo.html" },
-  build: {
-    // The bundles are modules with three.js, which alone is about 500 kB, and the code snippet
-    // with the Monaco editor, which is about 2 MB.
-    chunkSizeWarningLimit: 3000,
-    rolldownOptions: {
-      input: Object.fromEntries(
-        Object.entries(BUNDLES).map(([name, source]) => [name, source.slice(1)]),
-      ),
-      // The bundles export the element classes, e.g. to set the compiler of a viewer.
-      preserveEntrySignatures: "exports-only",
-      output: { entryFileNames: "[name].js" },
+export default defineConfig(({ mode }) => {
+  const bundles =
+    mode === "docs" ? { "mucad-codesnippet": BUNDLES["mucad-codesnippet"] } : BUNDLES;
+  return {
+    // Relative paths, so the bundle can be served from any directory.
+    base: "./",
+    publicDir: mode === "docs" ? false : "public",
+    plugins: [serveBundleSources(), loadBundleCss()],
+    server: {
+      open: "/demo.html",
+      // The npm workspace and the WebAssembly package, which is outside of it.
+      fs: { allow: ["..", "../../crates/wasm/pkg"] },
     },
-  },
-  // The WebAssembly package loads its binary relative to its JavaScript module.
-  optimizeDeps: { exclude: ["mucad-wasm"] },
+    preview: { open: "/demo.html" },
+    build: {
+      // The bundles are modules with three.js, which alone is about 500 kB, and the code
+      // snippet with the Monaco editor, which is about 2 MB.
+      chunkSizeWarningLimit: 3000,
+      rolldownOptions: {
+        input: Object.fromEntries(
+          Object.entries(bundles).map(([name, source]) => [name, source.slice(1)]),
+        ),
+        // The bundles export the element classes, e.g. to set the compiler of a viewer.
+        preserveEntrySignatures: "exports-only",
+        output: { entryFileNames: "[name].js" },
+      },
+    },
+    // The WebAssembly package loads its binary relative to its JavaScript module.
+    optimizeDeps: { exclude: ["mucad-wasm"] },
+  };
 });
