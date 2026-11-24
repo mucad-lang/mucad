@@ -262,3 +262,13 @@ fn complete() {
     // Numbers are not completed.
     assert!(mucad.complete("x = 12", 1, 7).is_empty());
 }
+
+/// A model without exports has no ZIP file.
+#[test]
+fn export_zip_without_exports() {
+    let mucad = compiled("std::geo2d::Circle(r = 5mm);", "2d");
+    let error = mucad.export_zip("circle.mu").expect_err("No exports");
+    assert!(error.contains("no exports"), "{error}");
+
+    assert!(Mucad::new().export_zip("empty.mu").is_err());
+}
