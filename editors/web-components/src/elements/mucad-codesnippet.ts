@@ -27,9 +27,34 @@ const STYLE = `
   display: block;
 }
 
+.code {
+  position: relative;
+  min-width: 0;
+}
+
 /* The code takes the whole width, if there is no model. */
-:host(:not([model])) ::slotted(*) {
+:host(:not([model])) .code {
   grid-column: 1 / -1;
+}
+
+/* The link to the playground at the top right of the code, in pixels like the code. */
+.play {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  padding: 2px 8px;
+  border: 1px solid var(--signal, ${theme.signal});
+  border-radius: 4px;
+  background: var(--primary, ${theme.primary});
+  color: var(--signal, ${theme.signal});
+  font: 13px system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.play:hover {
+  background: var(--signal, ${theme.signal});
+  color: var(--primary, ${theme.primary});
 }
 
 mucad-viewer {
@@ -62,7 +87,8 @@ mucad-viewer {
  * warnings of the code in a log below.
  *
  * The code is the text content of the element. It is compiled, when the snippet becomes
- * visible, all snippets and viewers of a page share one compiler.
+ * visible, all snippets and viewers of a page share one compiler. A link at the top right of
+ * the code opens it in the playground, if the code is not too long for a link.
  *
  * ```html
  * <mucad-codesnippet>std::geo2d::Circle(r = 10mm);</mucad-codesnippet>
@@ -78,6 +104,7 @@ export class MucadCodeSnippet extends HTMLElement {
   private editor?: MucadEditor;
   private viewer?: MucadViewer;
   private log?: HTMLPreElement;
+  private play?: HTMLAnchorElement;
   private observer?: IntersectionObserver;
   /** Whether the code has been compiled, e.g. after the snippet became visible. */
   private loaded = false;
@@ -93,7 +120,10 @@ export class MucadCodeSnippet extends HTMLElement {
     this.observer = undefined;
   }
 
-  /** Replace the code by the editor and the log, the viewer is added for a model. */
+  /**
+   * Replace the code by the editor with the link to the playground and the log, the viewer is
+   * added for a model.
+   */
   private create() {
     // The code without the line breaks around it, e.g. of a code block.
     this.code = (this.textContent ?? "").replace(/^\n+|\s+$/g, "");
@@ -102,12 +132,22 @@ export class MucadCodeSnippet extends HTMLElement {
     const shadow = this.attachShadow({ mode: "open" });
     const style = document.createElement("style");
     style.textContent = STYLE;
+    const code = document.createElement("div");
+    code.className = "code";
     const slot = document.createElement("slot");
     slot.name = "editor";
+    this.play = document.createElement("a");
+    this.play.className = "play";
+    this.play.textContent = "Edit";
+    this.play.title = "Edit the code in the playground";
+    this.play.target = "_blank";
+    this.play.rel = "noopener";
+    this.play.hidden = true;
+    code.append(slot, this.play);
     this.log = document.createElement("pre");
     this.log.className = "log";
     this.log.hidden = true;
-    shadow.append(style, slot, this.log);
+    shadow.append(style, code, this.log);
 
     // The editor is in the light DOM, because Monaco adds its styles to the document.
     const editor = (this.editor = document.createElement("mucad-editor"));
@@ -134,6 +174,7 @@ export class MucadCodeSnippet extends HTMLElement {
     this.loaded = true;
     try {
       const compiler = (this.compiler ??= await wasmCompiler());
+      void this.linkPlayground(compiler);
       const session = compiler.session();
       const result = await session.build(this.code);
       session.dispose();
@@ -151,6 +192,17 @@ export class MucadCodeSnippet extends HTMLElement {
     } catch (error) {
       this.removeViewer();
       this.showLog(errorMessage(error), true);
+    }
+  }
+
+  /** Show the link to the playground with the code, unless it is too long for a link. */
+  private async linkPlayground(compiler: Compiler) {
+    if (!this.play) return;
+    try {
+      this.play.href = await compiler.encodeLink(this.code, {}, false);
+      this.play.hidden = false;
+    } catch {
+      this.play.hidden = true;
     }
   }
 
