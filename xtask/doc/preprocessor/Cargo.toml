@@ -1,0 +1,15 @@
+[package]
+name = "mdbook-mucad"
+description = "mdBook preprocessor for the µcad books"
+version.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+license.workspace = true
+keywords.workspace = true
+publish = false
+
+[dependencies]
+mdbook-preprocessor = "0.5"
+serde_json = "1"
