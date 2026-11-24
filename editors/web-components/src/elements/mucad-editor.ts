@@ -12,6 +12,7 @@ import {
   replaceCode,
   setDiagnostics,
 } from "../editor";
+import { defineElement } from "./element";
 
 /**
  * `<mucad-editor>`: a Monaco editor of µcad code with syntax highlighting, markers of
@@ -91,7 +92,7 @@ export class MucadEditor extends HTMLElement {
   }
 }
 
-if (!customElements.get("mucad-editor")) customElements.define("mucad-editor", MucadEditor);
+defineElement("mucad-editor", MucadEditor);
 
 declare global {
   interface HTMLElementTagNameMap {

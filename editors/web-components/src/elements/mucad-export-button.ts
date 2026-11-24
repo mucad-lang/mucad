@@ -3,6 +3,7 @@
 
 import type { BuildResult, CompilerSession, ExportFormat } from "../compiler/types";
 import { errorMessage } from "../compiler/types";
+import { defineElement } from "./element";
 
 /** The caption, the description and the MIME type of the files of each export format. */
 const FORMATS: Record<ExportFormat, { caption: string; title: string; type: string }> = {
@@ -113,9 +114,7 @@ export class MucadExportButton extends HTMLElement {
   }
 }
 
-if (!customElements.get("mucad-export-button")) {
-  customElements.define("mucad-export-button", MucadExportButton);
-}
+defineElement("mucad-export-button", MucadExportButton);
 
 declare global {
   interface HTMLElementTagNameMap {

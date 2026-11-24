@@ -3,6 +3,7 @@
 
 import logo from "../assets/logo.svg";
 import type { Documents } from "../services/documents";
+import { defineElement } from "./element";
 import "./navbar.css";
 
 /** The navigation bar, the children of the app are moved into `.actions` and `.links`. */
@@ -220,7 +221,7 @@ export class MucadNavbar extends HTMLElement {
   }
 }
 
-if (!customElements.get("mucad-navbar")) customElements.define("mucad-navbar", MucadNavbar);
+defineElement("mucad-navbar", MucadNavbar);
 
 declare global {
   interface HTMLElementTagNameMap {

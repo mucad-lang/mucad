@@ -1,7 +1,7 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { theme } from "../generated/theme";
+import { WIDGET_BUTTON, buttonStyle, color, defineElement, shadowWithStyle } from "./element";
 
 /** The styles in the shadow root, with the colors of the µcad theme. */
 const STYLE = `
@@ -14,27 +14,16 @@ const STYLE = `
   font-size: 0.8rem;
 }
 
-button {
-  height: 2.2rem;
-  min-width: 2.2rem;
-  padding: 0 0.6rem;
-  border: 1px solid var(--signal, ${theme.signal});
-  border-radius: 4px;
-  background: var(--primary, ${theme.primary});
-  color: var(--signal, ${theme.signal});
-  font: inherit;
-  cursor: pointer;
-}
-
+${buttonStyle("button", WIDGET_BUTTON)}
 .panel {
   max-width: min(32rem, 100%);
   max-height: 16rem;
   overflow: auto;
   padding: 0.5rem;
-  border: 1px solid var(--signal, ${theme.signal});
+  border: 1px solid ${color("signal")};
   border-radius: 4px;
-  background: var(--primary, ${theme.primary});
-  color: var(--bright, ${theme.bright});
+  background: ${color("primary")};
+  color: ${color("bright")};
   /* The scroll bars of the dark background. */
   color-scheme: dark;
 }
@@ -49,7 +38,7 @@ button {
   align-items: center;
   gap: 1rem;
   margin-bottom: 0.5rem;
-  color: var(--signal, ${theme.signal});
+  color: ${color("signal")};
   font-weight: bold;
 }
 
@@ -69,12 +58,12 @@ th, td {
 }
 
 th {
-  color: var(--signal, ${theme.signal});
+  color: ${color("signal")};
 }
 
 kbd {
   padding: 0 0.25rem;
-  border: 1px solid var(--signal, ${theme.signal});
+  border: 1px solid ${color("signal")};
   border-radius: 3px;
   font: 0.75rem monospace;
   white-space: nowrap;
@@ -102,9 +91,7 @@ export class MucadInfoWidget extends HTMLElement {
   connectedCallback() {
     // The element is created once, also when it is moved with its overlay.
     if (this.shadowRoot) return;
-    const shadow = this.attachShadow({ mode: "open" });
-    const style = document.createElement("style");
-    style.textContent = STYLE;
+    const shadow = shadowWithStyle(this, STYLE);
 
     this.panel = document.createElement("div");
     this.panel.className = "panel";
@@ -133,7 +120,7 @@ export class MucadInfoWidget extends HTMLElement {
       if (event.key === "Escape") this.setOpen(false);
     });
 
-    shadow.append(style, this.panel, this.button);
+    shadow.append(this.panel, this.button);
   }
 
   /** Open or close the help. */
@@ -189,9 +176,7 @@ function inlineCode(cell: string): Node[] {
   });
 }
 
-if (!customElements.get("mucad-info-widget")) {
-  customElements.define("mucad-info-widget", MucadInfoWidget);
-}
+defineElement("mucad-info-widget", MucadInfoWidget);
 
 declare global {
   interface HTMLElementTagNameMap {

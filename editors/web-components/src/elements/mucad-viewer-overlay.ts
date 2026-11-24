@@ -1,7 +1,7 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { theme } from "../generated/theme";
+import { WIDGET_BUTTON, buttonStyle, defineElement, shadowWithStyle } from "./element";
 
 /** The corners of the overlay, whose slots hold its widgets. */
 export const CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
@@ -43,18 +43,7 @@ const STYLE = `
 ::slotted(*) {
   pointer-events: auto;
 }
-
-button {
-  height: 2.2rem;
-  padding: 0 0.6rem;
-  border: 1px solid var(--signal, ${theme.signal});
-  border-radius: 4px;
-  background: var(--primary, ${theme.primary});
-  color: var(--signal, ${theme.signal});
-  font: inherit;
-  cursor: pointer;
-}
-`;
+${buttonStyle("button", WIDGET_BUTTON)}`;
 
 /**
  * `<mucad-viewer-overlay>`: the widgets over a view, e.g. of a `<mucad-viewer>`, in its four
@@ -69,9 +58,7 @@ export class MucadViewerOverlay extends HTMLElement {
   connectedCallback() {
     // The element is created once, also when it is moved with its view.
     if (this.shadowRoot) return;
-    const shadow = this.attachShadow({ mode: "open" });
-    const style = document.createElement("style");
-    style.textContent = STYLE;
+    const shadow = shadowWithStyle(this, STYLE);
     const corners = CORNERS.map((corner) => {
       const element = document.createElement("div");
       element.className = `corner ${corner}`;
@@ -80,7 +67,7 @@ export class MucadViewerOverlay extends HTMLElement {
       element.append(slot);
       return element;
     });
-    shadow.append(style, ...corners);
+    shadow.append(...corners);
     this.corner("top-right").prepend(this.resetButton());
   }
 
@@ -101,9 +88,7 @@ export class MucadViewerOverlay extends HTMLElement {
   }
 }
 
-if (!customElements.get("mucad-viewer-overlay")) {
-  customElements.define("mucad-viewer-overlay", MucadViewerOverlay);
-}
+defineElement("mucad-viewer-overlay", MucadViewerOverlay);
 
 declare global {
   interface HTMLElementTagNameMap {
