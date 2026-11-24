@@ -36,3 +36,5 @@ tempfile = "3.27.0"
 [features]
 # Dependencies for md extractor
 bin_extract = ["dep:clap"]
+# Render Markdown as HTML with `pulldown_cmark::html`
+html = ["pulldown-cmark/html"]

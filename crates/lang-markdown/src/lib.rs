@@ -29,3 +29,6 @@ macro_rules! md {
 }
 
 pub use mucad_lang_base::{WriteToFile, display_path};
+
+/// The Markdown parser, e.g. to process the Markdown of an mdBook with the same parser.
+pub use pulldown_cmark;
