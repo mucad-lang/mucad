@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 mod actions;
+mod archive;
 mod completion;
 mod diagnostic;
 mod geometry;
@@ -221,6 +222,33 @@ impl Mucad {
             ..Default::default()
         })?;
         String::from_utf8(svg).map_err(|err| err.to_string())
+    }
+
+    /// Export the models of the export attributes, e.g. `#[export = "base.stl"]`, as a ZIP
+    /// file with a file for each export, e.g. of a model with multiple parts.
+    ///
+    /// `name` is the name of the code, e.g. `brick.mu`: a named statement without file name,
+    /// e.g. `#[export] base = …`, is exported into `brick__base.stl`. Fails, if there are no
+    /// exports, or an export fails, e.g. of a sketch into an STL file.
+    #[wasm_bindgen(js_name = exportZip)]
+    pub fn export_zip(&self, name: &str) -> Result<Vec<u8>, String> {
+        let exporter = mu::Exporter::new().with_resolution(self.renderer.resolution.clone());
+        let files = exporter
+            .export_files(self.model()?, name)
+            .map_err(|err| err.to_string())?;
+        if files.is_empty() {
+            return Err("The model has no exports, e.g. `#[export = \"base.stl\"]`".into());
+        }
+        let files = files
+            .iter()
+            .map(|file| {
+                let content = exporter
+                    .export_file_to_bytes(file)
+                    .map_err(|err| err.to_string())?;
+                Ok((file.path.clone(), content))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        archive::zip(files)
     }
 
     #[wasm_bindgen(js_name = versionString)]

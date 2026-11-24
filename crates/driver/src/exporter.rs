@@ -128,6 +128,17 @@ impl Exporter {
         Ok(file.path.clone())
     }
 
+    /// Export the model of an export file into memory, e.g. into a ZIP file.
+    pub fn export_file_to_bytes(&self, file: &ExportFile) -> mu::Result<Vec<u8>> {
+        let model = mu::ModelTree::from(file.tree);
+        let exporter = self.checked_exporter(&model, &file.path, &file.resolution)?;
+        let mut buffer = Vec::new();
+        exporter
+            .export(&model, &mut buffer)
+            .map_err(miette::Report::new)?;
+        Ok(buffer)
+    }
+
     /// The path of the file a model compiled from `input` is exported into.
     pub fn output_path(
         &self,
@@ -161,20 +172,29 @@ impl Exporter {
         path: &std::path::Path,
         resolution: &mu::RenderResolution,
     ) -> mu::Result<()> {
-        let exporter = self.exporter(path, resolution)?;
+        // A report, which keeps related diagnostics, e.g. render errors.
+        self.checked_exporter(model, path, resolution)?
+            .export_to_path(model, path)
+            .map_err(miette::Report::new)?;
+        Ok(())
+    }
 
+    /// The exporter for the extension of `path`, which fails, if it cannot export the type of
+    /// `model`, e.g. a sketch into an STL file.
+    fn checked_exporter(
+        &self,
+        model: &mu::ModelTree,
+        path: &std::path::Path,
+        resolution: &mu::RenderResolution,
+    ) -> mu::Result<Box<dyn Export>> {
+        let exporter = self.exporter(path, resolution)?;
         let model_type = model.root().deduce_output_type();
         if model_type != exporter.model_type() {
             return Err(miette::miette!(
                 "Cannot export a {model_type} model into {path:?}"
             ));
         }
-
-        // A report, which keeps related diagnostics, e.g. render errors.
-        exporter
-            .export_to_path(model, path)
-            .map_err(miette::Report::new)?;
-        Ok(())
+        Ok(exporter)
     }
 
     /// The exporter for the extension of `path`.
