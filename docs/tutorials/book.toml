@@ -12,5 +12,6 @@ title = "µcad tutorials"
 command = "cargo run --quiet --locked --manifest-path=../../xtask/doc/preprocessor/Cargo.toml"
 
 [output.html]
-default-theme = "rust"
+default-theme = "navy"
 preferred-dark-theme = "navy"
+theme = "../theme"

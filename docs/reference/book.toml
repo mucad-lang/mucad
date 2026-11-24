@@ -11,6 +11,9 @@ src = "src"
 command = "cargo run --quiet --locked --manifest-path=../../xtask/doc/preprocessor/Cargo.toml"
 
 [output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"
+theme = "../theme"
 no-section-label = true
 
 [output.html.fold]
