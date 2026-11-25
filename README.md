@@ -78,7 +78,7 @@ After installing, you can run a basic example from the [examples folder](./examp
 Please note that the examples are not installed.
 
 ```sh
-mucad check ./examples/brick.mu
+mucad check ./examples/planetary_gearbox.mu
 ```
 
 This will *check* the input file and will output the model tree.
@@ -86,15 +86,16 @@ The *check* command will not export the output geometry.
 
 To generate an STL model file use the `export` command with an additional output file name:
 ```sh
-mucad export ./examples/brick.mu
+mucad export ./examples/planetary_gearbox.mu
 ```
 
-The file [`brick.mu`](examples/brick.mu) generate a file called `brick.stl`
-which can be displayed e.g. with [fstl](https://github.com/fstl-app/fstl).
+The file [`planetary_gearbox.mu`](examples/planetary_gearbox.mu) generates a file called
+`planetary_gearbox.stl`, which can be displayed e.g. with [fstl](https://github.com/fstl-app/fstl).
 
-The resulting STL mesh looks like this:
+The planetary gearbox has a sun gear, which drives four planet gears on needle bearings in a
+ring gear, inside a housing, which is open at the front to show the gears. It looks like this in the µcad viewer:
 
-![Parametric Brick](images/brick.png)
+![Planetary gearbox](images/planetary_gearbox.png)
 
 ## Using the viewer
 
@@ -107,7 +108,7 @@ cargo install mucad-viewer
 You can run the viewer with a file:
 
 ```sh
-mucad-viewer ./examples/brick.mu
+mucad-viewer ./examples/planetary_gearbox.mu
 ```
 
 ## Using the web viewer
