@@ -4,6 +4,7 @@
 mod change_version;
 mod check_readme;
 mod doctest;
+mod format;
 mod generated;
 mod update_copyright;
 mod web;
@@ -67,6 +68,13 @@ enum Commands {
         check: bool,
     },
 
+    /// Format the mdBooks, the Markdown files and the examples
+    Format {
+        /// Only check that the files are formatted, without writing them
+        #[arg(long)]
+        check: bool,
+    },
+
     /// Test an mdbook and update test results, if needed.
     Doctest {
         /// Do not write any output files (no export and no logs)
@@ -114,6 +122,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             check_readme::check_readme(&paths, list)
         }
         Commands::Web { check } => web::web(check),
+        Commands::Format { check } => format::format(check),
         Commands::DocgenBuiltin { output_path } => {
             let builtin_lib = mu::BuiltinLibrary::new();
             mu::docgen::BuiltinLibraryDocGenerator::new(&builtin_lib)

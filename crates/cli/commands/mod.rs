@@ -41,7 +41,7 @@ pub enum Commands {
     /// Watch a µcad file
     Watch(Watch),
 
-    /// Format a µcad file
+    /// Format a µcad file, a Markdown file or a folder, e.g. of an mdBook
     #[clap(alias = "fmt")]
     Format(Format),
 

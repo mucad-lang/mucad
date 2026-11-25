@@ -8,10 +8,13 @@ mod expression;
 mod extras;
 mod layout;
 mod literal;
+mod markdown;
 mod node;
 mod statement;
 mod ty;
 mod wrap;
+
+pub use markdown::{MarkdownFormatter, NO_FORMAT};
 
 pub(crate) use crate::{
     layout::Column,

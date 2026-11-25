@@ -8,7 +8,11 @@
 //! * Short item.
 //!
 //! ```mu
-//! a_code_line = which_is_very_long_and_must_not_be_wrapped(because, it, is, code, in, a, fenced, block);
+//! a_code_line = which_is_very_long_and_is_formatted(because, it, is, code, in, a, doc, comment, of, a, module);
+//! ```
+//!
+//! ```mu?no_format
+//! a_code_line = which_is_very_long_and_must_not_be_formatted(because, of, its, flag, no_format);
 //! ```
 
 /// A short doc.

@@ -8,7 +8,7 @@
 //! a   = Rect(10);
 //! ```
 
-use crate::wrap::CommentBlock;
+use crate::{FormatConfig, wrap::CommentBlock};
 
 /// The most spaces, which align a column.
 ///
@@ -360,7 +360,8 @@ pub struct Paragraph {
 impl Paragraph {
     /// Align the cells of the lines in tables, column by column, then their trailing comments,
     /// then wrap the line comments into the maximal width.
-    pub fn layout(&mut self, max_width: usize) {
+    pub fn layout(&mut self, config: &FormatConfig) {
+        let max_width = config.max_width;
         let blocks = CommentBlock::split(std::mem::take(&mut self.lines));
         self.lines = blocks.into_iter().flat_map(CommentBlock::joined).collect();
 
@@ -379,7 +380,7 @@ impl Paragraph {
         let blocks = CommentBlock::split(std::mem::take(&mut self.lines));
         self.lines = blocks
             .into_iter()
-            .flat_map(|block| block.wrap(max_width))
+            .flat_map(|block| block.wrap(config))
             .collect();
     }
 }

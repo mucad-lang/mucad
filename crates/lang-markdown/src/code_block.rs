@@ -9,7 +9,8 @@ use crate::ParseError;
 
 /// A code block header.
 ///
-/// It has the following format: `mu,testname?param1=test&param2=foo&result`
+/// It has the following format: `mu,testname?param1=test&param2=foo&result`, the name is
+/// optional, e.g. `mu?no_format`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CodeBlockHeader {
     /// Code block language (e.g. `mu`)
@@ -48,6 +49,14 @@ impl CodeBlockHeader {
         mucad_lang_base::MUCAD_EXTENSIONS.contains(&language)
     }
 }
+impl CodeBlockHeader {
+    /// Whether the header has the flag or parameter `name`, e.g. `no_format` of
+    /// `mu?no_format`.
+    pub fn has(&self, name: &str) -> bool {
+        self.query.keys().any(|key| key == name)
+    }
+}
+
 impl std::str::FromStr for CodeBlockHeader {
     type Err = ParseError;
 
@@ -63,7 +72,13 @@ impl std::str::FromStr for CodeBlockHeader {
         let mut fragment = None;
         let mut query = HashMap::default();
 
-        // 1. Separate language from the fragment part at '#'
+        // 1. Separate the query parameters at '?', e.g. of `mu?no_format` without a name.
+        let (s, query_part) = match s.split_once('?') {
+            Some((head, query)) => (head, Some(query)),
+            None => (s, None),
+        };
+
+        // 2. Separate language from the name at ','
         let (lang_part, rest) = match s.split_once(',') {
             Some((l, r)) => (l, Some(r)),
             None => (s, None),
@@ -74,21 +89,7 @@ impl std::str::FromStr for CodeBlockHeader {
             lang = Some(lang_trimmed.to_string());
         }
 
-        let Some(rest) = rest else {
-            return Ok(CodeBlockHeader {
-                lang,
-                name: fragment,
-                query,
-            });
-        };
-
-        // 2. Separate test name from query parameters at '?' inside the fragment
-        let (name_part, query_part) = match rest.split_once('?') {
-            Some((n, q)) => (Some(n), Some(q)),
-            None => (Some(rest), None),
-        };
-
-        if let Some(name_str) = name_part {
+        if let Some(name_str) = rest {
             let name_trimmed = name_str.trim();
             fragment = Some(Identifier::from_str(name_trimmed).map_err(|_| {
                 ParseError::MalformedHeader {

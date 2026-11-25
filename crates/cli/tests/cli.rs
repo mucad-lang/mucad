@@ -1,7 +1,7 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Tests of the CLI commands `check`, `compile` and `format`.
+//! Tests of the CLI commands `check`, `compile`, `format` and `export`.
 
 use std::path::{Path, PathBuf};
 
@@ -251,6 +251,70 @@ fn format_stdin() {
         .assert()
         .success()
         .stdout(predicate::str::starts_with(FORMATTED));
+}
+
+/// Markdown with an unformatted µcad code block.
+const UNFORMATTED_MD: &str = "# Circle\n\n```mu\nstd::geo2d::Circle( radius=1mm );\n```\n";
+
+/// The formatted version of [`UNFORMATTED_MD`].
+const FORMATTED_MD: &str = "# Circle\n\n```mu\nstd::geo2d::Circle(radius = 1mm);\n```\n";
+
+#[test]
+fn format_markdown_file() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let input = source_file(&dir, "circle.md", UNFORMATTED_MD);
+
+    mucad()
+        .arg("format")
+        .arg(&input)
+        .assert()
+        .success()
+        .stderr(predicate::str::contains("Formatted document."));
+
+    assert_eq!(read(&input), FORMATTED_MD);
+}
+
+#[test]
+fn format_markdown_stdin() {
+    mucad()
+        .args(["format", "--markdown"])
+        .write_stdin(UNFORMATTED_MD)
+        .assert()
+        .success()
+        .stdout(FORMATTED_MD);
+}
+
+#[test]
+fn format_mdbook() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    std::fs::write(dir.path().join("book.toml"), "[book]\nsrc = \"src\"\n").expect("book.toml");
+    std::fs::create_dir_all(dir.path().join("src/part")).expect("src");
+    let chapter = dir.path().join("src/part/circle.md");
+    let code = dir.path().join("src/circle.mu");
+    std::fs::write(&chapter, UNFORMATTED_MD).expect("chapter");
+    std::fs::write(&code, UNFORMATTED).expect("code");
+    // The output of a build of the book is not formatted.
+    let built = source_file(&dir, "unformatted.mu", UNFORMATTED);
+
+    mucad()
+        .args(["format", "--check"])
+        .arg(dir.path())
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("2 of 2 files not formatted"));
+    assert_eq!(read(&chapter), UNFORMATTED_MD);
+
+    mucad().arg("format").arg(dir.path()).assert().success();
+
+    assert_eq!(read(&chapter), FORMATTED_MD);
+    assert_eq!(read(&code).trim_end(), FORMATTED);
+    assert_eq!(read(&built), UNFORMATTED);
+
+    mucad()
+        .args(["format", "--check"])
+        .arg(dir.path())
+        .assert()
+        .success();
 }
 
 #[test]

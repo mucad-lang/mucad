@@ -6,6 +6,23 @@
 cargo xtask doctest books/language > results.md
 ```
 
+## Format the books, Markdown files and examples
+
+Format the mdBooks in `docs`, the Markdown files, e.g. the READMEs, with their µcad code blocks,
+and the µcad files in `examples`:
+
+```sh
+cargo xtask format
+```
+
+Only check that they are formatted, e.g. in CI:
+
+```sh
+cargo xtask format --check
+```
+
+A µcad code block with the flag `no_format`, e.g. ```` ```mu?no_format ````, is not formatted.
+
 ## Check README commands
 
 Run the shell commands of all `README.md` files one by one, to check them manually:

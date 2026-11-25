@@ -10,13 +10,15 @@
 //!        // continues at its column.
 //! ```
 //!
-//! The texts of other comments are reflowed as markdown, e.g. of paragraphs and list items, if
-//! a line of a text is too long. Other blocks are kept as they are, e.g. code blocks, headings,
-//! tables and block quotes.
+//! Other comments are formatted as Markdown, see [`MarkdownFormatter`], in the width behind
+//! their indentation and prefix: their µcad code blocks are formatted, and the texts of their
+//! paragraphs and list items are reflowed, if a line of a text is too long.
 
-use std::ops::Range;
-
-use crate::layout::Line;
+use crate::{
+    FormatConfig,
+    layout::Line,
+    markdown::{MarkdownFormatter, wrap_words},
+};
 
 /// The prefixes of line comments, longest first.
 const PREFIXES: [&str; 3] = ["///", "//!", "//"];
@@ -83,72 +85,40 @@ impl CommentBlock {
         vec![first]
     }
 
-    /// The lines with their comments wrapped into the maximal width.
-    pub fn wrap(self, max_width: usize) -> Vec<Line> {
+    /// The lines with their comments formatted into the maximal width.
+    pub fn wrap(self, config: &FormatConfig) -> Vec<Line> {
         match self.prefix() {
-            Some(prefix) => self.reflow(prefix, max_width),
+            Some(prefix) => self.format_markdown(prefix, config),
             None => self
                 .joined()
                 .into_iter()
-                .flat_map(|line| wrap_trailing_comment(line, max_width))
+                .flat_map(|line| wrap_trailing_comment(line, config.max_width))
                 .collect(),
         }
     }
 
-    /// Reflow the texts of the line comments, which have a line, which is too long.
-    ///
-    /// The first line of a text keeps what is in front of it, e.g. the marker of a list item,
-    /// the other lines are indented by its width.
-    fn reflow(self, prefix: &str, max_width: usize) -> Vec<Line> {
+    /// Format the texts of the line comments as Markdown in the width behind their
+    /// indentation and prefix, e.g. `/// `. The lines stay as they are, if the Markdown is
+    /// formatted already, or if the formatter fails.
+    fn format_markdown(self, prefix: &str, config: &FormatConfig) -> Vec<Line> {
         let indent = self.lines[0].indent();
-        let contents: Vec<&str> = self
+        let markdown = self
             .lines
             .iter()
             .map(|line| split_comment(line.full_comment().unwrap_or_default()).1)
-            .collect();
-        let markdown = contents.join("\n");
-        // The offsets of the lines in the markdown.
-        let starts: Vec<usize> = contents
-            .iter()
-            .scan(0, |start, content| {
-                let line = *start;
-                *start += content.len() + 1;
-                Some(line)
-            })
-            .collect();
-        let line_of = |offset: usize| starts.partition_point(|&start| start <= offset) - 1;
-        // The width of the text behind `/// `.
-        let width = max_width.saturating_sub(indent + prefix.len() + 1);
-
-        let mut reflowed: Vec<Option<Vec<Line>>> = self
-            .lines
-            .iter()
-            .map(|line| Some(vec![line.clone()]))
-            .collect();
-        for text in texts(&markdown) {
-            let (first, last) = (line_of(text.start), line_of(text.end.saturating_sub(1)));
-            if self.lines[first..=last]
-                .iter()
-                .all(|line| line.width() <= max_width)
-            {
-                continue;
-            }
-
-            let head = &markdown[starts[first]..text.start];
-            let head_width = head.chars().count();
-            let words = markdown[text].split_whitespace();
-            let wrapped = wrap_words(words, width.saturating_sub(head_width));
-            let wrapped = wrapped.iter().enumerate().map(|(i, words)| {
-                let head = match i {
-                    0 => head.to_string(),
-                    _ => " ".repeat(head_width),
-                };
-                comment_line(indent, prefix, &format!("{head}{words}"))
-            });
-            reflowed[first] = Some(wrapped.collect());
-            reflowed[first + 1..=last].fill(None);
+            .collect::<Vec<_>>()
+            .join("\n");
+        let formatter = MarkdownFormatter {
+            max_width: config.max_width.saturating_sub(indent + prefix.len() + 1),
+            ..config.into()
+        };
+        match formatter.format_md(&markdown) {
+            Ok(formatted) if formatted != markdown => formatted
+                .split('\n')
+                .map(|content| comment_line(indent, prefix, content))
+                .collect(),
+            _ => self.lines,
         }
-        reflowed.into_iter().flatten().flatten().collect()
     }
 }
 
@@ -193,89 +163,4 @@ fn comment_line(indent: usize, prefix: &str, content: &str) -> Line {
     let mut line = Line::new(indent);
     line.push_str(&comment(prefix, content));
     line
-}
-
-/// Words wrapped into lines of a width, each line with at least one word.
-fn wrap_words<'a>(words: impl IntoIterator<Item = &'a str>, width: usize) -> Vec<String> {
-    let mut lines: Vec<String> = Vec::new();
-    for word in words {
-        match lines.last_mut() {
-            Some(line) if line.chars().count() + 1 + word.chars().count() <= width => {
-                line.push(' ');
-                line.push_str(word);
-            }
-            _ => lines.push(word.to_string()),
-        }
-    }
-    lines
-}
-
-/// The ranges of the texts in markdown, which can be wrapped, e.g. of a paragraph or of a list
-/// item, but not of a heading, a table, a block quote or a code block.
-///
-/// A text ends at a hard line break, which is kept.
-fn texts(markdown: &str) -> Vec<Range<usize>> {
-    use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
-
-    let inline = |event: &Event| match event {
-        Event::Text(_)
-        | Event::Code(_)
-        | Event::InlineMath(_)
-        | Event::InlineHtml(_)
-        | Event::FootnoteReference(_)
-        | Event::SoftBreak => true,
-        Event::Start(tag) => matches!(
-            tag,
-            Tag::Emphasis
-                | Tag::Strong
-                | Tag::Strikethrough
-                | Tag::Superscript
-                | Tag::Subscript
-                | Tag::Link { .. }
-                | Tag::Image { .. }
-        ),
-        Event::End(tag) => matches!(
-            tag,
-            TagEnd::Emphasis
-                | TagEnd::Strong
-                | TagEnd::Strikethrough
-                | TagEnd::Superscript
-                | TagEnd::Subscript
-                | TagEnd::Link
-                | TagEnd::Image
-        ),
-        _ => false,
-    };
-    let kept = |tag: &TagEnd| {
-        matches!(
-            tag,
-            TagEnd::Heading(_)
-                | TagEnd::BlockQuote(_)
-                | TagEnd::CodeBlock
-                | TagEnd::HtmlBlock
-                | TagEnd::Table
-        )
-    };
-
-    let mut texts = Vec::new();
-    let mut text: Option<Range<usize>> = None;
-    // The number of blocks, whose text is kept.
-    let mut depth = 0usize;
-    for (event, range) in Parser::new_ext(markdown, Options::ENABLE_TABLES).into_offset_iter() {
-        if inline(&event) {
-            if depth == 0 {
-                let start = text.take().map_or(range.start, |text| text.start);
-                text = Some(start..range.end);
-            }
-            continue;
-        }
-        texts.extend(text.take());
-        match &event {
-            Event::Start(tag) if kept(&tag.to_end()) => depth += 1,
-            Event::End(tag) if kept(tag) => depth -= 1,
-            _ => {}
-        }
-    }
-    texts.extend(text);
-    texts
 }

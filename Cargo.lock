@@ -5431,9 +5431,9 @@ version = "0.6.3"
 dependencies = [
  "insta",
  "mucad-lang-base",
+ "mucad-lang-markdown",
  "mucad-lang-parse",
  "pretty_assertions",
- "pulldown-cmark",
  "thiserror 2.0.21",
 ]
 
