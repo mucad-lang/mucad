@@ -20,6 +20,5 @@
       - [Parameterization Concept](./bricks/part/concept.md)
       - [Custom operation](./bricks/part/custom_op.md)
       - [The final part](./bricks/part/final.md)
-    - [Control Export](./bricks/export.md)
     - [Recap](./bricks/recap.md)
     - [Exercises](./bricks/exercises.md)

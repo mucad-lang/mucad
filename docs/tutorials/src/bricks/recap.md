@@ -1,5 +1,8 @@
 # Recap
 
+<mucad-codesnippet layout="viewer-only" src="brick_parametric.mu">
+</mucad-codesnippet>
+
 Congratulations, you now have successfully finished this tutorial!
 
 In this tutorial, you should have learned about the following things:

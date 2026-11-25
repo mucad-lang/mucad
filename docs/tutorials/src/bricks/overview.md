@@ -37,4 +37,19 @@ This makes `SPACING` available in all sketches within that file (or *module*).
 The name of a constant must be in capital letters.
 It can be used from within the current module/file and from all sketches and parts within that module.
 
-In the next steps, we want to create a 3D geometry.
+## Intermission: An analogy to natural language
+
+In the previous sections, you have been introduced to main concepts of µcad.
+If we draw an analogy to natural language, we can summarize:
+
+* The workbenches `Base`, `Frame` and `Circle` act like a noun, the subject of the sentence –
+  it's the geometry being described or manipulated.
+* The operation `translate` function like verbs, indicating operations being applied to the geometry.
+* The parameters `x = 20mm` and `45°` serve as adverbs, specifying how the operations are carried out.
+* Groups `{}` serve as subclauses.
+* Assignments `a = Rect(...)` are used to give things a unique name: *`a` is a rectangle*.
+
+This analogy helps illustrate how the µcad syntax is designed to be both readable and logical,
+resembling the structure of natural language in a way that makes the code easier to understand.
+
+Now, we have seen all concepts to actually design our brick in 3D.

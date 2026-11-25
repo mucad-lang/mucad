@@ -1,4 +1,4 @@
-# The final part
+# The final parametric brick
 
 First we add some default values for `rows` and `columns` in the building plan and use
 them in the last statement where we call `Brick()`.
@@ -48,6 +48,6 @@ part Brick(rows = 2, columns = 4, base_height = 9.6mm) {
     base | cap | knobs;
 }
 
-// render a brick with default values
-Brick();
+// render a brick with custom values
+Brick(3, 7);
 ```

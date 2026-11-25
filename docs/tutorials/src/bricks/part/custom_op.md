@@ -69,4 +69,4 @@ height in the `Brick` part, which are:
 * `width = rows * 8mm - 0.2mm`
 * `height = columns * 8mm - 0.2mm`
 
-Now we are ready to write the final part of a `Brick`.
+Now we are ready to write the final parametric part of a `Brick`.
