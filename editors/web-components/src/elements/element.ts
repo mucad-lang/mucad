@@ -99,6 +99,13 @@ export function whenVisible(element: Element, callback: () => void): () => void 
   return () => observer.disconnect();
 }
 
+/** The text of the file `src`, e.g. µcad code, relative to the page. */
+export async function fetchText(src: string): Promise<string> {
+  const response = await fetch(src);
+  if (!response.ok) throw new Error(`Cannot load ${src}: ${response.status}`);
+  return response.text();
+}
+
 /**
  * Wait until the next frame has been laid out, e.g. for the size of a shown element, which
  * resize observers get after the animation frame callbacks.
