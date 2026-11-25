@@ -21,7 +21,8 @@ Cap(width = 31.8mm, height = 15.8mm);
 The knobs of the brick are simple circles with a diameter of `4.8mm`.
 
 But `Circle` has an additional parameter `center`, which
-is supposed to be a tuple of type `(x: Length, y: Length)`
+is supposed to be a tuple of type `(x: Length, y: Length)`.
+
 A [tuple](mu://ref/tuple) is a collection of named values.
 
 By passing an list of `Length`s to the tuple, we are generating a *list expansion*, which eventually creates `2*4` circles.
