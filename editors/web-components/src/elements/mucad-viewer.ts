@@ -6,7 +6,7 @@ import { errorMessage } from "../compiler/types";
 import { wasmCompiler } from "../compiler/wasm";
 import { decodeLink } from "../services/share";
 import { Viewer } from "../viewer";
-import { MucadElement, defineElement, whenVisible } from "./element";
+import { MucadElement, defineElement, fetchText, whenVisible } from "./element";
 import "./mucad-info-widget";
 import "./mucad-viewer-overlay";
 
@@ -163,11 +163,7 @@ export class MucadViewer extends MucadElement {
     const link = this.getAttribute("link");
     if (link) return (await decodeLink(compiler, link)).code;
     const src = this.getAttribute("src");
-    if (src) {
-      const response = await fetch(src);
-      if (!response.ok) throw new Error(`Cannot load ${src}: ${response.status}`);
-      return response.text();
-    }
+    if (src) return fetchText(src);
     return this.textContent ?? "";
   }
 

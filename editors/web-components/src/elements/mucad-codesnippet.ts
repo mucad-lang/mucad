@@ -1,10 +1,10 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Compiler, Geometry } from "../compiler/types";
+import type { Compiler, CompilerSession, Geometry } from "../compiler/types";
 import { errorMessage } from "../compiler/types";
 import { wasmCompiler } from "../compiler/wasm";
-import { MucadElement, defineElement, nextFrame, whenVisible } from "./element";
+import { MucadElement, defineElement, fetchText, nextFrame, whenVisible } from "./element";
 import type { MucadEditor } from "./mucad-editor";
 import type { MucadExportButton } from "./mucad-export-button";
 import type { MucadViewer } from "./mucad-viewer";
@@ -164,27 +164,32 @@ mucad-viewer {
  * model of the code in a viewer, if it has a model, and the errors and warnings of the code in
  * a log below.
  *
- * The code is the text content of the element. It is compiled, when the snippet becomes
- * visible, all snippets and viewers of a page share one compiler. Below the code, a button on
+ * The code is the text content of the element, or the file of its attribute `src` relative to
+ * the page. It is loaded and compiled, when the snippet becomes visible, all snippets and
+ * viewers of a page share one compiler. Below the code, a button on
  * the left exports its model, if it has one, and a link on the right opens it in the
  * playground, if the code is not too long for a link.
  *
  * ```html
  * <mucad-codesnippet layout="viewer-top">std::geo2d::Circle(r = 10mm);</mucad-codesnippet>
+ * <mucad-codesnippet src="brick.mu"></mucad-codesnippet>
  * ```
  *
  * Attributes:
+ * - `src`: the file of the code, e.g. `brick.mu`,
  * - `layout` of the code and the model, see {@link LAYOUTS}, by default `auto`,
  * - `name` of the exported files, by default `model`,
  * - `model`, which the snippet sets, while it shows a model.
  */
 export class MucadCodeSnippet extends MucadElement {
-  static observedAttributes = ["layout"];
+  static observedAttributes = ["layout", "src"];
 
   /** The compiler, by default the one in WebAssembly. */
   compiler?: Compiler;
 
   private code = "";
+  /** The session, which keeps the model to export it. */
+  private session?: CompilerSession;
   private snippet?: HTMLDivElement;
   private editor?: MucadEditor;
   private viewer?: MucadViewer;
@@ -209,8 +214,10 @@ export class MucadCodeSnippet extends MucadElement {
     this.cancelLoad?.();
   }
 
-  attributeChangedCallback() {
-    void this.showModel();
+  attributeChangedCallback(name: string) {
+    // The code of another file is loaded at once, if the code has been loaded.
+    if (name === "src" && this.loaded) void this.load();
+    else void this.showModel();
   }
 
   /** The layout of the snippet, `auto` by the number of lines of the code. */
@@ -227,10 +234,8 @@ export class MucadCodeSnippet extends MucadElement {
    * log, the viewer is added for a model.
    */
   protected create() {
-    // The code without the line breaks around it, e.g. of a code block.
-    this.code = (this.textContent ?? "").replace(/^\n+|\s+$/g, "");
+    this.code = trimCode(this.textContent ?? "");
     this.textContent = "";
-
     this.snippet = document.createElement("div");
     this.snippet.className = "snippet";
     const code = document.createElement("div");
@@ -276,14 +281,21 @@ export class MucadCodeSnippet extends MucadElement {
     return link;
   }
 
-  /** Compile the code and show its model, if there is one, and its diagnostics. */
+  /**
+   * Load the code of the file `src`, if there is one, compile the code and show its model, if
+   * there is one, and its diagnostics.
+   */
   private async load() {
     this.loaded = true;
     try {
+      const src = this.getAttribute("src");
+      if (src) {
+        this.code = trimCode(await fetchText(src));
+        if (this.editor) this.editor.value = this.code;
+      }
       const compiler = (this.compiler ??= await wasmCompiler());
       void this.linkPlayground(compiler);
-      // The session keeps the model to export it.
-      const session = compiler.session();
+      const session = (this.session ??= compiler.session());
       const result = await session.build(this.code);
       if (!result) return;
       this.editor?.setDiagnostics(result.diagnostics);
@@ -330,12 +342,13 @@ export class MucadCodeSnippet extends MucadElement {
       this.viewer = undefined;
       return;
     }
-    if (this.viewer) return;
-    const viewer = (this.viewer = document.createElement("mucad-viewer"));
-    this.log?.before(viewer);
-    // The camera is fitted to the size of the viewer, after it is laid out.
-    await nextFrame();
-    viewer.show(this.geometry);
+    if (!this.viewer) {
+      this.viewer = document.createElement("mucad-viewer");
+      this.log?.before(this.viewer);
+      // The camera is fitted to the size of the viewer, after it is laid out.
+      await nextFrame();
+    }
+    if (this.geometry) this.viewer?.show(this.geometry);
   }
 
   /** Show the log, if there is a `report`, as error, if `error`. */
@@ -345,6 +358,11 @@ export class MucadCodeSnippet extends MucadElement {
     this.log.classList.toggle("error", error);
     this.log.hidden = !this.log.textContent;
   }
+}
+
+/** The code without the line breaks and spaces around it, e.g. of a code block. */
+function trimCode(code: string): string {
+  return code.replace(/^\n+|\s+$/g, "");
 }
 
 /**

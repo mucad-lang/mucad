@@ -24,16 +24,14 @@ sketch Knobs() {
 width = 31.8mm;
 height = 15.8mm;
 
-use std::color::*;
 
 {
-
-    #[color = PURPLE]
+    #[color = "purple"]
     Base(width, height);
 
-    #[color = CYAN]
+    #[color = "cyan"]
     Cap(width, height);
 
-    #[color = GREEN]
+    #[color = "green"]
     Knobs();
 }.align(X, spacing = 1cm).center();
