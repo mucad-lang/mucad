@@ -12,7 +12,7 @@ sketch Base(width: Length, height: Length) {
     thickness = 1.2mm;
     frame = Frame(width, height, thickness);
     struts = Ring(outer_diameter = 6.51mm, inner_diameter = 4.8mm)
-        .translate(x = [0..2] * SPACING)
+        .translate(x = [1..3] * SPACING)
         .center();
     frame | struts;
 }
@@ -22,10 +22,13 @@ use Rect as Cap;
 sketch Knobs() {
     Circle(
         diameter = 4.8mm,
-        center = (x = [0..3] * SPACING, y = [0..1] * SPACING),
+        center = (x = [1..4] * SPACING, y = [1..2] * SPACING),
     ).center();
 }
 ```
+
+<mucad-codesnippet layout="viewer-only" src="construction.mu">
+</mucad-codesnippet>
 
 Across our Brick universe, a constant spacing of `8mm` is supposed to be used everywhere.
 To address this we can store it in a *constant* named `SPACING` using the `const` keyword.

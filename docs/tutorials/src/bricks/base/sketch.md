@@ -1,15 +1,5 @@
 # Create a sketch for the base
 
-Now, we want to turn the construction of the brick base into a *reusable, parametric component*.
-In µcad, a reusable, parametric component that produces or transforms a geometry is called
-[*workbench*](mu://ref/workbench).
-
-There are *three* kinds of workbenches:
-
-* [**sketches**](mu://ref/sketch): produce 2D geometry, e.g. `Rect`.
-* [**parts**](mu://ref/part): produce 3D geometry, e.g. `Sphere`.
-* [**op**](mu://ref/op): Turn some input geometry into output geometry, e.g. `translate`, `union` or `subtract`.
-
 ## Definition of our first sketch
 
 Let's *encapsulate* the construction of the frame into a `sketch` workbench called `Base`.

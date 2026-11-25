@@ -24,14 +24,11 @@ sketch Knobs() {
 width = 31.8mm;
 height = 15.8mm;
 
+#[color = "purple"]
+Base(width, height).translate(y = 2cm);
 
-{
-    #[color = "purple"]
-    Base(width, height);
+#[color = "cyan"]
+Cap(width, height);
 
-    #[color = "cyan"]
-    Cap(width, height);
-
-    #[color = "green"]
-    Knobs();
-}.align(X, spacing = 1cm).center();
+#[color = "green"]
+Knobs().translate(y = -2cm);
