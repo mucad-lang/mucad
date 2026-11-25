@@ -19,40 +19,36 @@ Cap(width = 31.8mm, height = 15.8mm);
 ## Knobs
 
 The knobs of the brick are simple circles with a diameter of `4.8mm`.
+
+But `Circle` has an additional parameter `center`, which
+is supposed to be a tuple of type `(x: Length, y: Length)`
+A [tuple](mu://ref/tuple) is a collection of named values.
+
+By passing an list of `Length`s to the tuple, we are generating a *list expansion*, which eventually creates `2*4` circles.
+
 We can easily construct a grid with circles via list expansion:
 
 ```mu,knobs_list_expansion
 Circle(
     d = 4.8mm,
-    center = (x = ([-1..2] - 0.5) * 8mm, y = ([0..1] - 0.5) * 8mm),
+    center = (x = [1..4] * 8mm, y = [1..2] * 8mm),
 );
 ```
 
-Because ranges can only deal with integers, calculating `x` and `y` is a bit tricky here,
-because `x` is `[-1..2]` (which is `[-1, 0, 1, 2]`) and `y` is `[0..1]`, we now have no
-element in the middle anymore.
-So we have to subtract `0.5` from all the array values before multiplying with `8mm` to get a centered result.
-
-To avoid this complication we can use the operation `center()`.
+However, you will notice the output geometry is not centered.
+To fix this, we can use the operation `center()`.
 By default, if we do not pass any arguments to operation, it will center the object to origin.
 
 ```mu,knobs_center
 Circle(
     d = 4.8mm,
-    center = (x = [0..3] * 8mm, y = [0..1] * 8mm),
+    center = (x = [1..4] * 8mm, y = [1..2] * 8mm),
 ).std::ops::center();
 ```
 
-The code looks clearer now.
+The code looks much clearer now.
 
-### Tuples
-
-Notice that we have called the `Circle` with an additional argument `c`.
-`c` is given as a *tuple* `(x = ..., y = ...)`.
-A [tuple](mu://ref/tuple) is a collection of named values.
-
-The parameter `c` of a circle is supposed to be a tuple of type `(x: Length, y: Length)`.
-By passing an list of `Length`s to the tuple, we are generating a *list expansion*, which eventually creates `2*4` circles.
+### `sketch Knobs`
 
 Let's create a sketch for the knobs:
 
@@ -60,7 +56,7 @@ Let's create a sketch for the knobs:
 sketch Knobs(diameter = 4.8mm) {
     Circle(
         d = 4.8mm,
-        center = (x = [0..3] * 8mm, y = [0..1] * 8mm),
+        center = (x = [1..4] * 8mm, y = [1..2] * 8mm),
     ).std::ops::center();
 }
 
