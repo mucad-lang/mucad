@@ -219,7 +219,7 @@ impl Node {
 
         let mut code = String::new();
         for (i, paragraph) in state.paragraphs.iter_mut().enumerate() {
-            paragraph.layout(f.max_width);
+            paragraph.layout(f);
             if i > 0 {
                 code.push_str("\n\n");
             }

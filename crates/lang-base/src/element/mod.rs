@@ -90,7 +90,8 @@ pub enum BinaryOperator {
     LessEqual,
     #[strum(serialize = "==")]
     Equal,
-    #[strum(serialize = "~=")]
+    /// Written `~` like the lexer reads it, which is also parsed from `~=`.
+    #[strum(to_string = "~", serialize = "~=")]
     Near,
     #[strum(serialize = "!=")]
     NotEqual,
