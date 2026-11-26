@@ -1,6 +1,6 @@
 # Attributes
 
-Attributes attach metadata to a statement, e.g. a color to a model or a version to a definition.
+Attributes attach metadata to a statement, e.g. a color to a model or a version to a symbol definition.
 
 ```mu,attributes
 #[color = "red"]

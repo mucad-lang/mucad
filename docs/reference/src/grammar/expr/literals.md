@@ -2,24 +2,15 @@
 
 Literals are values written directly in the source code.
 
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- Integer literals, e.g. `42`
-- Scalar literals with a fraction, e.g. `1.5`, and percentages `50%`
-- Quantity literals: a number with a unit, e.g. `4.2mm`, `90°`, see [Quantities](../../types/quantities/README.md)
-- Boolean literals `true` and `false`
-- String literals, see [Format Strings](./format_string.md)
-
-## Literals
-
 ```mu,literals
-i = 42;      // Integer
-s = 1.5;     // Scalar
-p = 50%;     // Scalar
-l = 4.2mm;   // Length
-a = 90°;     // Angle
-b = true;    // Bool
-t = "text";  // String
+i = 42;      // Integer literal
+s = 1.5;     // Quantity literal of type `Scalar` without a unit.
+p = 50%;     // Quantity literal of type `Scalar` with percent unit `%`.
+l = 4.2mm;   // Quantity literal of type `Length` with length unit `mm`.
+a = 90°;     // Quantity literal of type `Angle` with an angle unit `°`.
+b = true;    // Boolean literal
+t = "text";  // String literal
 ```
+
+> **NOTE**:
+> * String literals become format strings, if they have expression inside `{}`. See: [Format strings](./format_string.md).
