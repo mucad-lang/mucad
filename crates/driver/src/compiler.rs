@@ -75,6 +75,8 @@ pub struct Compiler {
     search_paths: Vec<std::path::PathBuf>,
     /// The standard library, which is loaded once per compiler.
     std: Option<mu::base::LibraryId>,
+    /// Where the printed lines of an evaluation go, e.g. of `print`, stdout by default.
+    output: mu::eval::Output,
 }
 
 /// Symbols of the standard library which can be used by name, e.g. `Circle` instead of `std::geo2d::Circle`.
@@ -116,7 +118,15 @@ impl Compiler {
             deny_experimental: config.deny_experimental,
             search_paths: config.search_paths.clone(),
             std: None,
+            output: Default::default(),
         }
+    }
+
+    /// Write the printed lines of evaluations to `output` instead of stdout, e.g. into the
+    /// console of an editor.
+    pub fn with_output(mut self, output: mu::eval::Output) -> Self {
+        self.output = output;
+        self
     }
 
     /// Load sources and libraries from `file_system`, e.g. a virtual one in a browser.
@@ -151,6 +161,7 @@ impl Compiler {
                     .with_lib_cache(self.resolve_context.lib_cache())
                     .with_lib_id(lib_id)
                     .with_deny_experimental(self.deny_experimental)
+                    .with_output(self.output.clone())
                     .build();
                 mu::eval::eval(eval_context).into_compile_result()
             })
@@ -170,6 +181,7 @@ impl Compiler {
             .with_lib_cache(self.resolve_context.lib_cache())
             .with_lib_id(mu::base::LibraryId::ROOT)
             .with_deny_experimental(self.deny_experimental)
+            .with_output(self.output.clone())
             .build();
         mu::eval::call(eval_context, id, args).into_compile_result()
     }

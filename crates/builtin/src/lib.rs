@@ -33,6 +33,9 @@ pub struct BuiltinEvalContext<'a> {
 
     /// Diagnostics.
     pub issues: IssueList<BuiltinIssue>,
+
+    /// The lines, which the built-in prints, e.g. with `print`.
+    pub output: Vec<String>,
 }
 
 /// A context for a call at `src_ref`, e.g. errors refer to the call.

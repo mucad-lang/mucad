@@ -10,6 +10,7 @@ mod builtin;
 mod context;
 mod function;
 mod issue;
+mod output;
 mod source;
 mod symbol;
 mod workbench;
@@ -18,6 +19,7 @@ pub use argument_match::*;
 pub use issue::*;
 
 pub use context::{EvalContext, EvalContextBuilder};
+pub use output::Output;
 
 use mucad_lang_base::{IssueResult, PushIssue};
 use mucad_lang_resolve::SymbolNodeId;

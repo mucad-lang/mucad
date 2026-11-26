@@ -5,7 +5,7 @@
 //! navigate the camera of a viewer, e.g. in a browser. See the README for the usage from
 //! JavaScript.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 mod actions;
 mod archive;
@@ -62,6 +62,8 @@ pub struct Mucad {
     model: Option<mu::ModelTree>,
     /// The actions of the viewer.
     actions: ActionRegistry,
+    /// The printed lines of the current compilation, e.g. of `print`.
+    output: Arc<Mutex<Vec<String>>>,
 }
 
 #[wasm_bindgen]
@@ -72,17 +74,25 @@ impl Mucad {
         console_error_panic_hook::set_once();
 
         let file_system = mu::stdlib::StdLib::virtual_file_system(LIB_PATH);
+        let output: Arc<Mutex<Vec<String>>> = Default::default();
+        let lines = output.clone();
         let compiler = Compiler::from_config(&mu::DriverConfig {
             search_paths: vec![LIB_PATH.into()],
             ..Default::default()
         })
-        .with_file_system(Arc::new(file_system));
+        .with_file_system(Arc::new(file_system))
+        .with_output(mu::eval::Output::new(move |line| {
+            if let Ok(mut lines) = lines.lock() {
+                lines.push(line.to_string());
+            }
+        }));
 
         Self {
             compiler,
             renderer: Renderer::new().with_cache(mu::SharedMut::new(RenderCache::new())),
             model: None,
             actions: ActionRegistry::new(),
+            output,
         }
     }
 
@@ -101,6 +111,7 @@ impl Mucad {
     /// Compile µcad `code`; the model is kept for rendering and exporting.
     pub fn compile(&mut self, code: &str) -> CompileResult {
         let source = mu::Source::from(code);
+        self.take_output();
         let (model, diagnostics) = match self.compiler.compile(source.clone()) {
             Ok((model, diags)) if !diags.has_errors() => (Some(model), diags),
             Ok((_, diags)) | Err(diags) => (None, diags),
@@ -126,6 +137,7 @@ impl Mucad {
                 .compiler
                 .render_diag_to_string_with(&diagnostics, &DIAG_OPTIONS),
             model_type: model_type.into(),
+            output: self.take_output(),
         }
     }
 
@@ -329,6 +341,14 @@ impl Default for Mucad {
 }
 
 impl Mucad {
+    /// The printed lines since the last call, e.g. of `print` in a compilation.
+    fn take_output(&self) -> Vec<String> {
+        self.output
+            .lock()
+            .map(|mut lines| std::mem::take(&mut *lines))
+            .unwrap_or_default()
+    }
+
     /// The model of the last successful compilation.
     fn model(&self) -> Result<&mu::ModelTree, String> {
         self.model
@@ -395,6 +415,7 @@ pub struct CompileResult {
     diagnostics: Vec<Diagnostic>,
     report: String,
     model_type: String,
+    output: Vec<String>,
 }
 
 #[wasm_bindgen]
@@ -421,5 +442,11 @@ impl CompileResult {
     #[wasm_bindgen(getter, js_name = modelType)]
     pub fn model_type(&self) -> String {
         self.model_type.clone()
+    }
+
+    /// The printed lines of the compilation, e.g. of `print`.
+    #[wasm_bindgen(getter)]
+    pub fn output(&self) -> Vec<String> {
+        self.output.clone()
     }
 }

@@ -156,6 +156,7 @@ class WasmCompiler implements Compiler {
         diagnostics: result.diagnostics.map(diagnostic),
         geometry: { kind: "none" },
         exports: result.success ? this.mucad.exportCount() : 0,
+        output: result.output,
       },
       result.success ? result.modelType : undefined,
     ]);

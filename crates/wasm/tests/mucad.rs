@@ -286,3 +286,19 @@ fn export_count() {
     assert_eq!(mucad.export_count(), 2);
     assert_eq!(Mucad::new().export_count(), 0);
 }
+
+/// The printed lines of a compilation are its output, not the ones of an earlier compilation.
+#[test]
+fn compile_output() {
+    let mut mucad = Mucad::new();
+    let result = mucad.compile("print(\"hello\");\nstd::print(1, a = 2);\n");
+    assert!(result.success(), "{}", result.report());
+    assert_eq!(result.output(), ["hello", "1, a = 2"]);
+
+    assert!(
+        mucad
+            .compile("std::geo2d::Circle(r = 1mm);")
+            .output()
+            .is_empty()
+    );
+}
