@@ -291,9 +291,9 @@ fn export_count() {
 #[test]
 fn compile_output() {
     let mut mucad = Mucad::new();
-    let result = mucad.compile("print(\"hello\");\nstd::print(1, a = 2);\n");
+    let result = mucad.compile("x = 2;\nprint(\"x = {x}\");\nstd::print(1, a = 2);\n");
     assert!(result.success(), "{}", result.report());
-    assert_eq!(result.output(), ["hello", "1, a = 2"]);
+    assert_eq!(result.output(), ["x = 2", "1, a = 2"]);
 
     assert!(
         mucad
