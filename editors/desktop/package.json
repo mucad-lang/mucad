@@ -2,7 +2,7 @@
   "name": "mucad-desktop",
   "private": true,
   "version": "0.6.3",
-  "description": "µcad desktop app: edit, display and export µcad models",
+  "description": "µcad desktop app: edit, display and export a µcad file",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
@@ -12,9 +12,7 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.4",
-    "@tauri-apps/plugin-clipboard-manager": "^2.5.0",
     "@tauri-apps/plugin-dialog": "^2.8.4",
-    "@tauri-apps/plugin-opener": "^2.7.3",
     "mucad-web-components": "*"
   },
   "devDependencies": {
