@@ -9,7 +9,8 @@ Names show the kind of a symbol.
 - `UpperCamelCase` for workbenches (`sketch`, `part`), e.g. `CsgCube`
 - `snake_case` for functions, operations, modules, parameters and variables
 - `SCREAMING_SNAKE_CASE` for constants
-- Short names of parameters and their first letters, see [Argument Matching](../eval/argument_match/README.md)
+- Short names of parameters and their first letters, see
+  [Argument Matching](../eval/argument_match/README.md)
 
 ## Names
 

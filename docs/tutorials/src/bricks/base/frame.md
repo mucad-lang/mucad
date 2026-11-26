@@ -12,8 +12,8 @@ So let's put some around the frame's rectangles.
 
 ```mu,group
 thickness = 1.2mm;
-width = 31.8mm;
-height = 15.8mm;
+width     = 31.8mm;
+height    = 15.8mm;
 {
     Rect(width, height);
     Rect(width = width - 2 * thickness, height = height - 2 * thickness);
@@ -32,8 +32,8 @@ In our case, we want to subtract the *outer part* by the *inner part* in our fra
 
 ```mu,subtract
 thickness = 1.2mm;
-width = 31.8mm;
-height = 15.8mm;
+width     = 31.8mm;
+height    = 15.8mm;
 {
     Rect(width, height);
     Rect(width = width - 2 * thickness, height = height - 2 * thickness);
@@ -52,9 +52,10 @@ In the next we want to give the rectangle a name `outer`, so we can identify it 
 outer = Rect(width = 31.8mm, height = 15.8mm);
 ```
 
-By adding `outer =` to the call `Rect(..)`, we have created an [*assignment*](../structure/assignments.md).
-Now, the output rectangle will be stored in the value `outer`.
-However, when you try to export the code from the viewer, you will notice that nothing can be exported.
+By adding `outer =` to the call `Rect(..)`, we have created an
+[*assignment*](../structure/assignments.md). Now, the output rectangle will be stored in the value
+`outer`. However, when you try to export the code from the viewer, you will notice that nothing can
+be exported.
 
 Why? Because in µcad, assignments are not part of the output geometry.
 A second statement `outer;` is needed to output the geometry stored in the `outer` value.
@@ -64,15 +65,16 @@ outer = Rect(width = 31.8mm, height = 15.8mm);
 outer;
 ```
 
-Naming the rectangles leads to some better readability but the code will get quite a bit longer, because
-for each rectangle we now need a second statement to render them.
+Naming the rectangles leads to some better readability but the code will get quite a bit longer,
+because for each rectangle we now need a second statement to render them.
 
-This makes more sense, if you use an *Operator* (`-`) instead of an *Operation* (`subtract()`) to combine them.
+This makes more sense, if you use an *Operator* (`-`) instead of an *Operation* (`subtract()`) to
+combine them.
 
 ```mu,operator
 thickness = 1.2mm;
-width = 31.8mm;
-height = 15.8mm;
+width     = 31.8mm;
+height    = 15.8mm;
 
 // name both rectangles
 outer = Rect(width, height);
@@ -84,12 +86,15 @@ outer - inner;
 
 # Finish the frame
 
-Now we have successfully created a model which describes the frame by the difference of two rectangles.
+Now we have successfully created a model which describes the frame by the difference of two
+rectangles.
 
-At first glance, it might seem a bit cumbersome to go through multiple steps just to create a simple frame.
+At first glance, it might seem a bit cumbersome to go through multiple steps just to create a simple
+frame.
 
-However, this example was intentionally designed to introduce you to the fundamental concepts of µcad - such as *workbenches*, *operations* and *groups*.
-Those foundational steps give you a clearer understanding of how µcad works under the hood.
+However, this example was intentionally designed to introduce you to the fundamental concepts of
+µcad - such as *workbenches*, *operations* and *groups*. Those foundational steps give you a clearer
+understanding of how µcad works under the hood.
 
 Fortunately, µcad has a ready-to-go sketch in the `std` library to construct a frame geometry like
 we have constructed: the `std::geo2d::Frame` sketch.
@@ -97,21 +102,22 @@ Using it, we can achieve the same result as before but with a much simpler expre
 
 ```mu,frame
 thickness = 1.2mm;
-width = 31.8mm;
-height = 15.8mm;
+width     = 31.8mm;
+height    = 15.8mm;
 
 // Construct a frame
 std::geo2d::Frame(width, height, thickness);
 ```
 
-Instead of writing `std::geo2d::Frame`, we can use a `use` statement to *import* the `Frame` sketch from the standard library:
+Instead of writing `std::geo2d::Frame`, we can use a `use` statement to *import* the `Frame` sketch
+from the standard library:
 
 ```mu,frame
 use std::geo2d::Frame;
 
 thickness = 1.2mm;
-width = 31.8mm;
-height = 15.8mm;
+width     = 31.8mm;
+height    = 15.8mm;
 
 Frame(width, height, thickness);
 ```

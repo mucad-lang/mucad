@@ -3,7 +3,8 @@
 [![Crates.io](https://img.shields.io/crates/v/mucad-lang-base.svg)](https://crates.io/crates/mucad-lang-base)
 [![Documentation](https://docs.rs/mucad-lang-base/badge.svg)](https://docs.rs/mucad-lang-base/)
 
-This is the µcad language base crate includes basic components like diagnostics and source code references.
+This is the µcad language base crate includes basic components like diagnostics and source code
+references.
 
 ## ❤️ Support the project
 

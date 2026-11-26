@@ -16,7 +16,7 @@ Arguments of a call are matched to the parameters in three steps.
 ```mu,argument_matching
 use std::geo2d::*;
 
-Circle(radius = 5mm);   // by name
-Circle(r = 5mm);        // by short name
-Circle(5mm);            // by type
+Circle(radius = 5mm); // by name
+Circle(r      = 5mm); // by short name
+Circle(5mm); // by type
 ```

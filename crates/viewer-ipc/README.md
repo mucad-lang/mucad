@@ -7,7 +7,8 @@ This crate provides an API to control a viewer, e.g. the µcad viewer, as a sepa
 the `ViewerCommand` starts the viewer, which reads `ViewerRequest`s as JSON lines from stdin.
 Other kinds of viewers can implement the `Viewer` trait.
 
-It is within the [mucad-lsp](https://crates.io/crates/mucad-lsp) crate to control the viewer via commands.
+It is within the [mucad-lsp](https://crates.io/crates/mucad-lsp) crate to control the viewer via
+commands.
 
 To test it manually, run:
 

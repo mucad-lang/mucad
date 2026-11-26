@@ -3,7 +3,7 @@
 
 /**
  * µcad web components, which the web viewer and the desktop app are made of: the app, the
- * custom elements `<mucad-navbar>`, `<mucad-editor>`, `<mucad-diagnostics>`,
+ * custom elements `<mucad-navbar>`, `<mucad-editor>`, `<mucad-diagnostics>`, `<mucad-console>`,
  * `<mucad-codesnippet>`, `<mucad-export-button>`, `<mucad-share-menu>` with its
  * `<mucad-qr-code>`, `<mucad-viewer>` with its `<mucad-viewer-overlay>` and
  * `<mucad-info-widget>`, the dock, the camera controls, the compiler, the services of documents
@@ -21,6 +21,7 @@ export * from "./dock";
 export * from "./editor";
 export * from "./examples";
 export { MucadCodeSnippet } from "./elements/mucad-codesnippet";
+export { MucadConsole } from "./elements/mucad-console";
 export { MucadDiagnostics } from "./elements/mucad-diagnostics";
 export { MucadEditor } from "./elements/mucad-editor";
 export { MucadExportButton, exportFormat } from "./elements/mucad-export-button";

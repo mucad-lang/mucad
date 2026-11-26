@@ -18,9 +18,13 @@ An expression is evaluated to a value, e.g. a number, a list, a tuple or a model
 ```mu,expressions
 use std::geo2d::*;
 
-size = 10mm;
-half = size / 2;
-point = (x = half, y = 0mm);
+size   = 10mm;
+half   = size / 2;
+point  = (x = half, y = 0mm);
 circle = Circle(r = half).translate(x = point.x);
-kind = if size > 5mm { "large" } else { "small" };
+kind   = if size > 5mm {
+    "large"
+} else {
+    "small"
+};
 ```

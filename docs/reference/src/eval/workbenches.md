@@ -1,6 +1,7 @@
 # Workbenches
 
-Calling a workbench matches the arguments, runs an initializer and the building code, and returns a model.
+Calling a workbench matches the arguments, runs an initializer and the building code, and returns a
+model.
 
 <!-- TODO: Write this section. -->
 

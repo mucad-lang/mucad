@@ -14,6 +14,6 @@ Operators on quantities check and combine their types.
 ## Quantity operators
 
 ```mu,quantity_operators
-area = 2mm * 3mm;   // Area
-ratio = 6mm / 2mm;  // Scalar
+area  = 2mm * 3mm; // Area
+ratio = 6mm / 2mm; // Scalar
 ```

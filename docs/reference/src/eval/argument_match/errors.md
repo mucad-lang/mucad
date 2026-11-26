@@ -27,5 +27,6 @@ x = f(f = 10, foz = 1); // error: Argument match error: Argument `f` is ambiguou
 ```
 
 ```mu,no_initialization
-std::geo2d::Circle(foo = 1mm); // error: Workbench `std::geo2d::Circle` cannot find initialization for those arguments
+std::geo2d::Circle(foo = 1mm); // error: Workbench `std::geo2d::Circle` cannot find initialization
+                               // for those arguments
 ```

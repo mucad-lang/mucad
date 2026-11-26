@@ -23,7 +23,8 @@ A capture of a node wins over a capture of its parent, e.g. an identifier of a t
 
 ## Check
 
-Install the [tree-sitter CLI](https://tree-sitter.github.io/tree-sitter/creating-parsers/1-getting-started.html),
+Install the
+[tree-sitter CLI](https://tree-sitter.github.io/tree-sitter/creating-parsers/1-getting-started.html),
 e.g. with `npm install`, and run:
 
 ```sh

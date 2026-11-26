@@ -7,7 +7,8 @@ Initializers are alternative parameter lists of a workbench, which set its param
 **To cover:**
 
 - `init(parameters) { … }` and that it must set all parameters of the building plan
-- Choosing an initializer by the arguments, see [Match Priorities](../../../eval/argument_match/priorities.md)
+- Choosing an initializer by the arguments, see
+  [Match Priorities](../../../eval/argument_match/priorities.md)
 - Doc comments of initializers
 
 ## Initializer
@@ -15,7 +16,7 @@ Initializers are alternative parameter lists of a workbench, which set its param
 ```mu,initializer
 sketch Square(width: Length, height: Length) {
     init(size: Length) {
-        width = size;
+        width  = size;
         height = size;
     }
 

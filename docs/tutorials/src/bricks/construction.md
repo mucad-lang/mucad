@@ -14,4 +14,5 @@ We will design three components by *extrusion* of the following 2D sketches:
 <mucad-codesnippet layout="viewer-only" src="construction.mu">
 </mucad-codesnippet>
 
-In the next steps, we will define the 2D sketches that required to eventually create a 3D model of the Toy brick.
+In the next steps, we will define the 2D sketches that required to eventually create a 3D model of
+the Toy brick.

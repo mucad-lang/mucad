@@ -5,7 +5,8 @@
 
 This crate provides the µcad standard library itself and a Rust API to embed it into applications.
 
-The Rust API includes functionality to embed the lib as well as to install and uninstall it in the user's home directory.
+The Rust API includes functionality to embed the lib as well as to install and uninstall it in the
+user's home directory.
 
 ## ❤️ Support the project
 

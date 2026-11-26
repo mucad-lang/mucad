@@ -9,9 +9,9 @@ print("pi = {3.14159:06.2}");
 print("a \"quoted\" word");
 ```
 
-Anything inside a `{…}` is a considered as an expression.
-The expression inside a format string must be `bodyless`, this means it must itself not contain any `{}` braces.
-Moreover, the expression can have an optional format specification: `{expr:0width.precision}`.
+Anything inside a `{…}` is a considered as an expression. The expression inside a format string must
+be `bodyless`, this means it must itself not contain any `{}` braces. Moreover, the expression can
+have an optional format specification: `{expr:0width.precision}`.
 
 <!--TODO: Add example -->
 
