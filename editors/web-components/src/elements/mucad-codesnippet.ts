@@ -1,13 +1,19 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Compiler, CompilerSession, Geometry } from "../compiler/types";
+import type { Compiler, CompilerSession, Diagnostic, Geometry } from "../compiler/types";
 import { errorMessage } from "../compiler/types";
 import { wasmCompiler } from "../compiler/wasm";
 import { MucadElement, defineElement, fetchText, nextFrame, whenVisible } from "./element";
+import type { MucadButton } from "./mucad-button";
+import type { MucadConsole } from "./mucad-console";
+import type { MucadDiagnostics } from "./mucad-diagnostics";
 import type { MucadEditor } from "./mucad-editor";
 import type { MucadExportButton } from "./mucad-export-button";
 import type { MucadViewer } from "./mucad-viewer";
+import "./mucad-button";
+import "./mucad-console";
+import "./mucad-diagnostics";
 import "./mucad-editor";
 import "./mucad-export-button";
 import "./mucad-viewer";
@@ -46,7 +52,8 @@ const BUTTON_HEIGHT = 24;
 const BUTTON_MARGIN = 6;
 
 /**
- * The styles in the shadow root: the code, its model and its log in the layout of the snippet,
+ * The styles in the shadow root: the code, its model and its log of diagnostics and printed
+ * lines in the layout of the snippet,
  * with the colors of the µcad theme, also on pages without them, in pixels like the code.
  */
 const STYLE = `
@@ -122,18 +129,18 @@ mucad-viewer {
   bottom: ${BUTTON_MARGIN}px;
   z-index: 1;
   display: flex;
-  justify-content: space-between;
+  gap: ${BUTTON_MARGIN}px;
   /* The buttons in pixels like the code. */
   --button-height: ${BUTTON_HEIGHT}px;
   --button-padding: 0 8px;
   --button-font: 13px system-ui, sans-serif;
 }
 
-.play {
+.copy {
   margin-left: auto;
 }
 
-.actions button:hover,
+.actions .button:hover,
 .play:hover {
   background: var(--signal);
   color: var(--primary);
@@ -141,17 +148,10 @@ mucad-viewer {
 
 .log {
   grid-area: log;
-  margin: 0;
-  padding: 0.5rem;
-  border-top: 1px solid var(--darker);
-  overflow-x: auto;
-  color: var(--bright);
-  font: 0.8rem monospace;
-  white-space: pre-wrap;
 }
 
-.log.error {
-  color: var(--complementary);
+.log > * {
+  border-top: 1px solid var(--darker);
 }
 
 [hidden] {
@@ -162,7 +162,7 @@ mucad-viewer {
 /**
  * `<mucad-codesnippet>`: µcad code in a read-only editor, e.g. in the documentation, with the
  * model of the code in a viewer, if it has a model, and the errors and warnings of the code in
- * a log below.
+ * a log below, both only while there are any.
  *
  * The code is the text content of the element, or the file of its attribute `src` relative to
  * the page. It is loaded and compiled, when the snippet becomes visible, all snippets and
@@ -193,7 +193,9 @@ export class MucadCodeSnippet extends MucadElement {
   private snippet?: HTMLDivElement;
   private editor?: MucadEditor;
   private viewer?: MucadViewer;
-  private log?: HTMLPreElement;
+  private log?: HTMLDivElement;
+  private diagnostics?: MucadDiagnostics;
+  private output?: MucadConsole;
   private play?: HTMLAnchorElement;
   private exportButton?: MucadExportButton;
   /** The geometry of the model of the code, `undefined` without model. */
@@ -244,11 +246,14 @@ export class MucadCodeSnippet extends MucadElement {
     slot.name = "editor";
     const actions = document.createElement("div");
     actions.className = "actions";
-    actions.append(this.createExportButton(), this.createPlayLink());
+    actions.append(this.createExportButton(), this.createCopyButton(), this.createPlayLink());
     code.append(slot, actions);
-    this.log = document.createElement("pre");
+    this.log = document.createElement("div");
     this.log.className = "log";
-    this.log.hidden = true;
+    this.diagnostics = document.createElement("mucad-diagnostics");
+    this.output = document.createElement("mucad-console");
+    this.log.append(this.diagnostics, this.output);
+    this.showLog();
     this.snippet.append(code, this.log);
     this.createShadow(STYLE).append(this.snippet);
 
@@ -265,7 +270,25 @@ export class MucadCodeSnippet extends MucadElement {
     const button = (this.exportButton = document.createElement("mucad-export-button"));
     button.name = this.getAttribute("name") ?? "model";
     button.hidden = true;
-    button.addEventListener("export-error", (event) => this.showLog(event.detail.message, true));
+    button.addEventListener("export-error", (event) => this.showError(event.detail.message));
+    return button;
+  }
+
+  /** The button, which copies the code to the clipboard. */
+  private createCopyButton(): MucadButton {
+    const button = document.createElement("mucad-button");
+    button.className = "copy";
+    button.textContent = "Copy";
+    button.title = "Copy the code to the clipboard";
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(this.code);
+        button.textContent = "Copied";
+        setTimeout(() => (button.textContent = "Copy"), 1500);
+      } catch (error) {
+        this.showError(`Cannot copy the code: ${errorMessage(error)}`);
+      }
+    });
     return button;
   }
 
@@ -305,10 +328,10 @@ export class MucadCodeSnippet extends MucadElement {
         this.exportButton.hidden = this.exportButton.disabled;
       }
       this.geometry = result.geometry.kind === "none" ? undefined : result.geometry;
-      this.showLog(result.report, !result.success);
+      this.showLog(result.diagnostics, result.output);
     } catch (error) {
       this.geometry = undefined;
-      this.showLog(errorMessage(error), true);
+      this.showError(errorMessage(error));
     }
     await this.showModel();
   }
@@ -351,12 +374,26 @@ export class MucadCodeSnippet extends MucadElement {
     if (this.geometry) this.viewer?.show(this.geometry);
   }
 
-  /** Show the log, if there is a `report`, as error, if `error`. */
-  private showLog(report: string, error: boolean) {
-    if (!this.log) return;
-    this.log.textContent = report.trim();
-    this.log.classList.toggle("error", error);
-    this.log.hidden = !this.log.textContent;
+  /** Show the diagnostics and the printed lines, each only while there are any. */
+  private showLog(diagnostics: Diagnostic[] = [], output: string[] = []) {
+    if (!this.log || !this.diagnostics || !this.output) return;
+    this.diagnostics.diagnostics = diagnostics;
+    this.output.lines = output;
+    this.updateLog();
+  }
+
+  /** Show an error in front of the diagnostics, e.g. of loading the code. */
+  private showError(message: string) {
+    this.diagnostics?.addError(message);
+    this.updateLog();
+  }
+
+  /** Hide the diagnostics and the console while they are empty, and the log with both. */
+  private updateLog() {
+    if (!this.log || !this.diagnostics || !this.output) return;
+    this.diagnostics.hidden = this.diagnostics.empty;
+    this.output.hidden = this.output.empty;
+    this.log.hidden = this.diagnostics.hidden && this.output.hidden;
   }
 }
 
@@ -378,7 +415,7 @@ function readOnly(element: MucadEditor) {
     renderValidationDecorations: "on",
     contextmenu: false,
     folding: false,
-    lineNumbers: "off",
+    lineNumbersMinChars: 3,
     renderLineHighlight: "none",
     scrollBeyondLastLine: false,
     overviewRulerLanes: 0,
