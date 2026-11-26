@@ -56,17 +56,16 @@ export interface DesktopApp {
   resetCamera(): void;
 }
 
-/** The code of an open file, its path, unless it is new, and its name, e.g. of an example. */
+/** The code of an open file and its path, unless it is new. */
 interface OpenFile {
   path?: string;
-  name?: string;
   code: string;
 }
 
 /**
  * Start the desktop app in `root`, e.g. `document.body`, which it fills: one µcad file in the
- * editor, its model in the viewer and its diagnostics, in a dock. It starts with a random
- * example of the repository as template of a new file.
+ * editor, its model in the viewer and its diagnostics, in a dock. It starts with a new file,
+ * whose code is a random example of the repository as start code.
  */
 export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   root.classList.add("mucad-app");
@@ -102,7 +101,7 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   let fitView = false;
 
   /** The name of the file, e.g. `brick.mu`. */
-  const name = () => file.path?.split(/[\\/]/).pop() ?? file.name ?? UNTITLED;
+  const name = () => file.path?.split(/[\\/]/).pop() ?? UNTITLED;
   /** Whether the code has unsaved changes. */
   const modified = () => editor.value !== file.code;
 
@@ -213,6 +212,7 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
     if (!(await discardChanges())) event.preventDefault();
   });
 
-  show(examples[Math.floor(Math.random() * examples.length)] ?? { code: "" });
+  const example = examples[Math.floor(Math.random() * examples.length)];
+  show({ code: example?.code ?? "" });
   return app;
 }
