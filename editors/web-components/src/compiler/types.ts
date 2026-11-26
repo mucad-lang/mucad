@@ -77,6 +77,8 @@ export interface BuildResult {
   geometry: Geometry;
   /** The number of the export attributes of the model, e.g. `#[export = "base.stl"]`. */
   exports: number;
+  /** The printed lines, e.g. of `print`. */
+  output: string[];
 }
 
 /** Formatted code, which is `formatted`, if it differs from the code. */

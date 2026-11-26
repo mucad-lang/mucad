@@ -391,14 +391,13 @@ pub mod debug {
 
     /// Print all variables
     #[builtin_fn(impure debug::print(*))]
-    pub fn print(args: Arguments, _ctx: &mut BuiltinEvalContext) -> BuiltinResult {
-        println!(
-            "{}",
+    pub fn print(args: Arguments, ctx: &mut BuiltinEvalContext) -> BuiltinResult {
+        ctx.output.push(
             args.positional_iter()
                 .map(|arg| arg.to_string())
                 .chain(args.named_iter().map(|(id, arg)| format!("{id} = {arg}")))
                 .collect::<Vec<_>>()
-                .join(", ")
+                .join(", "),
         );
         Ok(Value::None)
     }

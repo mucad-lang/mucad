@@ -18,6 +18,7 @@ use mucad_lang_types::{ArgumentValueList, Value, model::ModelTreeBuilderMut};
 
 use crate::{
     Callable, Eval, EvalAdvice, EvalError, EvalErrorKind, EvalIssue, EvalResult, EvalWarning,
+    Output,
 };
 
 #[derive(Debug)]
@@ -37,6 +38,9 @@ pub struct EvalContext {
     /// Whether using an experimental initializer of another library is an error instead of a
     /// warning, also if the manifest of the library allows it.
     deny_experimental: bool,
+
+    /// Where the printed lines go, e.g. of `print`.
+    output: Output,
 }
 
 /// Builder functions
@@ -368,8 +372,8 @@ impl EvalContext {
 
 /// Built-in calls
 impl EvalContext {
-    /// Run `f` with a context for a built-in called at `src_ref`
-    /// and keep the issues the built-in reports.
+    /// Run `f` with a context for a built-in called at `src_ref`, keep the issues the built-in
+    /// reports and write the lines it prints to the output.
     pub(crate) fn with_builtin_context<T>(
         &mut self,
         src_ref: SrcRef,
@@ -378,6 +382,9 @@ impl EvalContext {
         let mut builtin_context = BuiltinEvalContext::from(src_ref);
         let result = f(&mut builtin_context);
         self.append_issues(builtin_context.issues);
+        for line in &builtin_context.output {
+            self.output.write(line);
+        }
         result
     }
 }
@@ -407,6 +414,7 @@ pub struct EvalContextBuilder {
     lib_id: Option<LibraryId>,
     lib_cache: Option<SharedMut<LibraryCache>>,
     deny_experimental: bool,
+    output: Output,
 }
 
 impl EvalContextBuilder {
@@ -439,6 +447,12 @@ impl EvalContextBuilder {
         self
     }
 
+    /// Write the printed lines to `output` instead of stdout, e.g. into the console of an editor.
+    pub fn with_output(mut self, output: Output) -> Self {
+        self.output = output;
+        self
+    }
+
     /// Build and initialize the [`EvalContext`].
     pub fn build(self) -> EvalContext {
         EvalContext {
@@ -450,6 +464,7 @@ impl EvalContextBuilder {
             lib_id: self.lib_id,
             lib_cache: self.lib_cache.unwrap_or_default(),
             deny_experimental: self.deny_experimental,
+            output: self.output,
         }
     }
 }

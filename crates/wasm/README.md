@@ -47,7 +47,7 @@ rendered.
 
 | Method | Returns |
 |---|---|
-| `compile(code)` | `CompileResult` with `success`, `diagnostics` (see below), `report` (the diagnostics as text) and `modelType` (`"2d"`, `"3d"`, `"mixed"` or `"none"`) |
+| `compile(code)` | `CompileResult` with `success`, `diagnostics` (see below), `report` (the diagnostics as text), `modelType` (`"2d"`, `"3d"`, `"mixed"` or `"none"`) and `output` (the printed lines, e.g. of `print`) |
 | `setResolution(mm)` | Sets the linear render resolution, e.g. `0.1` for smoother circles (default `0.25`) |
 
 ### Colors
