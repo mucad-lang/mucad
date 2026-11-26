@@ -86,13 +86,13 @@ mucad-navbar .document-list {
   overflow-y: auto;
 }
 
-mucad-navbar .document-list button {
+mucad-navbar .document-list .button {
   justify-content: flex-start;
   border-color: transparent;
   color: var(--bright);
 }
 
-mucad-navbar .document-list button[aria-selected="true"] {
+mucad-navbar .document-list .button[aria-selected="true"] {
   border-color: var(--darker);
   color: var(--signal);
 }
@@ -103,7 +103,7 @@ mucad-navbar .document-row {
   gap: 0.2rem;
 }
 
-mucad-navbar .document-list .document-row button[role="option"] {
+mucad-navbar .document-list .document-row .button[role="option"] {
   flex: 1;
 }
 
@@ -190,7 +190,7 @@ mucad-navbar .menu-label {
   }
 
   mucad-navbar select,
-  mucad-navbar button,
+  mucad-navbar .button,
   mucad-navbar .btn-link {
     padding: 0 0.4rem;
   }
@@ -257,7 +257,7 @@ mucad-navbar .menu-label {
     margin-left: 0;
   }
 
-  mucad-navbar .menu button,
+  mucad-navbar .menu .button,
   mucad-navbar .menu .btn-link {
     justify-content: center;
   }

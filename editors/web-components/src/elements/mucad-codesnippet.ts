@@ -166,9 +166,9 @@ mucad-viewer {
  *
  * The code is the text content of the element, or the file of its attribute `src` relative to
  * the page. It is loaded and compiled, when the snippet becomes visible, all snippets and
- * viewers of a page share one compiler. Below the code, a button on
- * the left exports its model, if it has one, and a link on the right opens it in the
- * playground, if the code is not too long for a link.
+ * viewers of a page share one compiler. The code has line numbers. Below it, a button on the
+ * left exports its model, if it has one, and on the right, a button copies the code and a link
+ * opens it in the playground, if the code is not too long for a link.
  *
  * ```html
  * <mucad-codesnippet layout="viewer-top">std::geo2d::Circle(r = 10mm);</mucad-codesnippet>

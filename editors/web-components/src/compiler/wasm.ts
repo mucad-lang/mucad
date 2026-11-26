@@ -15,6 +15,7 @@ import {
   type Compiler,
   CompilerError,
   type CompilerSession,
+  errorDiagnostic,
   type Completion,
   type Diagnostic,
   type ExportFormat,
@@ -164,6 +165,7 @@ class WasmCompiler implements Compiler {
       built.geometry = this.render(modelType);
     } catch (error) {
       built.report += String(error);
+      built.diagnostics.push(errorDiagnostic(String(error)));
       built.success = false;
     }
     return built;

@@ -5,15 +5,16 @@ import type { Compiler } from "../compiler/types";
 import { errorMessage } from "../compiler/types";
 import type { Platform } from "../platform";
 import { MucadElement, defineElement, dropdown } from "./element";
+import "./mucad-button";
 import "./mucad-qr-code";
 
 /** The share menu, the children of the element are moved in front of its actions. */
 const TEMPLATE = `
-<button class="share-button" title="Export the model, or share the code as link or QR code">
+<mucad-button class="share-button" title="Export the model, or share the code as link or QR code">
   Share ▾
-</button>
+</mucad-button>
 <div class="share-panel dropdown-panel" hidden>
-  <button class="copy-link" title="Copy a link with the code to the clipboard">Copy link</button>
+  <mucad-button class="copy-link" title="Copy a link with the code to the clipboard">Copy link</mucad-button>
   <label class="toggle" title="Share the code without comments, e.g. if it is too long for a link">
     <input type="checkbox" class="strip-comments" />
     Strip comments
@@ -45,7 +46,7 @@ export class MucadShareMenu extends MucadElement {
 
   private platformService?: Platform;
   private panel?: HTMLElement;
-  private copyButton?: HTMLButtonElement;
+  private copyButton?: HTMLElement;
   private stripComments?: HTMLInputElement;
   private error?: HTMLElement;
   private qrCode = document.createElement("mucad-qr-code");
