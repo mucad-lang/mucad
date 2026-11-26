@@ -19,7 +19,7 @@ Rect(r = 42mm);
 
 ## Code block with test result and parameters
 
-```mu,test_result_params?fail&no_format
+```mu,test_result_params?fail&hires
 Rect(r = 42mm);
 ```
 

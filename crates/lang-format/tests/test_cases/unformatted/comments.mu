@@ -10,10 +10,7 @@
 //! ```mu
 //! a_code_line = which_is_very_long_and_is_formatted(because, it, is, code, in, a, doc, comment, of, a, module);
 //! ```
-//!
-//! ```mu?no_format
-//! a_code_line = which_is_very_long_and_must_not_be_formatted(because, of, its, flag, no_format);
-//! ```
+
 
 /// A short doc.
 const A = 1; // A trailing comment, which is too long to fit into the maximal width of a line, so it wraps.

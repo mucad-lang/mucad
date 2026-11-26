@@ -9,8 +9,7 @@ use crate::ParseError;
 
 /// A code block header.
 ///
-/// It has the following format: `mu,testname?param1=test&param2=foo&result`, the name is
-/// optional, e.g. `mu?no_format`.
+/// It has the following format: `mu,testname?param1=test&param2=foo&result`
 #[derive(Debug, Clone, PartialEq)]
 pub struct CodeBlockHeader {
     /// Code block language (e.g. `mu`)
@@ -49,14 +48,6 @@ impl CodeBlockHeader {
         mucad_lang_base::MUCAD_EXTENSIONS.contains(&language)
     }
 }
-impl CodeBlockHeader {
-    /// Whether the header has the flag or parameter `name`, e.g. `no_format` of
-    /// `mu?no_format`.
-    pub fn has(&self, name: &str) -> bool {
-        self.query.keys().any(|key| key == name)
-    }
-}
-
 impl std::str::FromStr for CodeBlockHeader {
     type Err = ParseError;
 
@@ -72,13 +63,7 @@ impl std::str::FromStr for CodeBlockHeader {
         let mut fragment = None;
         let mut query = HashMap::default();
 
-        // 1. Separate the query parameters at '?', e.g. of `mu?no_format` without a name.
-        let (s, query_part) = match s.split_once('?') {
-            Some((head, query)) => (head, Some(query)),
-            None => (s, None),
-        };
-
-        // 2. Separate language from the name at ','
+        // 1. Separate language from the fragment part at '#'
         let (lang_part, rest) = match s.split_once(',') {
             Some((l, r)) => (l, Some(r)),
             None => (s, None),
@@ -89,7 +74,21 @@ impl std::str::FromStr for CodeBlockHeader {
             lang = Some(lang_trimmed.to_string());
         }
 
-        if let Some(name_str) = rest {
+        let Some(rest) = rest else {
+            return Ok(CodeBlockHeader {
+                lang,
+                name: fragment,
+                query,
+            });
+        };
+
+        // 2. Separate test name from query parameters at '?' inside the fragment
+        let (name_part, query_part) = match rest.split_once('?') {
+            Some((n, q)) => (Some(n), Some(q)),
+            None => (Some(rest), None),
+        };
+
+        if let Some(name_str) = name_part {
             let name_trimmed = name_str.trim();
             fragment = Some(Identifier::from_str(name_trimmed).map_err(|_| {
                 ParseError::MalformedHeader {
@@ -213,16 +212,6 @@ impl CodeBlock {
             line_offset,
             path: None,
         }
-    }
-
-    /// Returns true if this code block can be formatted.
-    ///
-    /// A code block can be formatted if there is no `no_format` parameter given.
-    pub fn can_format(&self) -> bool {
-        !self
-            .header
-            .query
-            .contains_key(&Identifier::from("no_format"))
     }
 
     /// The source of the code with its location in the markdown file.

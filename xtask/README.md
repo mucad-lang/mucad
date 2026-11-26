@@ -21,8 +21,6 @@ Only check that they are formatted, e.g. in CI:
 cargo xtask format --check
 ```
 
-A µcad code block with the flag `no_format`, e.g. ```` ```mu#no_format ````, is not formatted.
-
 ## Check README commands
 
 Run the shell commands of all `README.md` files one by one, to check them manually:
