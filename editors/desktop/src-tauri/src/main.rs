@@ -20,9 +20,13 @@ fn path(path: FilePath) -> Result<PathBuf, String> {
     path.into_path().map_err(|error| error.to_string())
 }
 
-/// Read the µcad file `path`.
+/// Read the µcad file `path`, which fails for other files, e.g. a dropped image.
 #[tauri::command]
 fn read_file(path: PathBuf) -> Result<Source, String> {
+    let extension = path.extension().and_then(|extension| extension.to_str());
+    if !extension.is_some_and(|extension| MUCAD_EXTENSIONS.contains(&extension)) {
+        return Err(format!("{} is no µcad file", path.display()));
+    }
     Source::load(&path).map_err(|error| format!("{}: {error}", path.display()))
 }
 

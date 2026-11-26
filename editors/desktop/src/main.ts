@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { type DesktopApp, startDesktopApp } from "./app";
 import "./style.css";
 
@@ -23,3 +24,9 @@ const MENU: Record<string, () => unknown> = {
 } satisfies Record<string, DesktopApp[keyof DesktopApp]>;
 
 void listen<string>("menu", (event) => void MENU[event.payload]?.());
+
+// A file dropped on the window is opened, of several files the first one.
+void getCurrentWebview().onDragDropEvent((event) => {
+  const [path] = event.payload.type === "drop" ? event.payload.paths : [];
+  if (path) void app.openPath(path);
+});
