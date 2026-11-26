@@ -2,13 +2,10 @@
 
 Operators combine values, e.g. arithmetic on quantities and boolean operations on geometry.
 
-<!-- TODO: Write this section. -->
+## Binary operators
 
-**To cover:**
+<!-- mucad:binary_operators() -->
 
-- Binary and unary operators with their names and meaning
-- Operators on geometry: `|` union, `&` intersection, `-` difference
-- Alternative spellings, e.g. `≤` for `<=`
-- Precedence and associativity, see [Operations](../grammar/expr/ops.md)
+## Unary operators
 
-<!-- mucad:operators() -->
+<!-- mucad:unary_operators() -->

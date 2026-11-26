@@ -10,7 +10,8 @@ The µcad language specification consists of 3 core parts:
 2) The µcad standard library.
 3) **This µcad language reference**.
 
-> NOTE: *This language reference is work in progress*.
+> [!IMPORTANT]
+> *This language reference is work in progress*.
 
 ## A first example
 

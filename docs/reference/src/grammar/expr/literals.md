@@ -12,5 +12,5 @@ b = true;   // Boolean literal
 t = "text"; // String literal
 ```
 
-> **NOTE**:
-> * String literals become format strings, if they have expression inside `{}`. See: [Format strings](./format_string.md).
+> [!NOTE]
+> String literals become format strings, if they have expression inside `{}`. See: [Format strings](./format_string.md).

@@ -2,41 +2,37 @@
 
 Command attributes do something with the models of a statement, e.g. export them into a file.
 
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- `#[export]`, `#[export = "file.svg"]` and `#[export("file.svg")]`
-- The file format by extension and the default exporters
-- Where export attributes are allowed
-
 ## Export
 
+The `#[export]` attribute marks a geometry to be exported.
+
+The file format by extension and the default exporters
+
 ```mu,export_attribute
-#[export = "disc.svg"]
-std::geo2d::Circle(r = 5mm);
+#[export = "disc.svg"] // Export this circle into `disc.svg`.
+Circle(r = 5mm);
 ```
 
-## Invalid exports
+### Invalid exports
 
-An export of a statement without name needs a file name, exports are only allowed in source
-files, outside of workbenches, and their file names are strings.
+Exports are only allowed in the drawing code of a source file, and are not allowed in workbenches, functions.
+An export of a statement without name needs a file name and their file names are strings.
 
 ```mu,export_without_file
 #[export] // error: An export of a statement without name requires a file name
-std::geo2d::Circle(radius = 1mm);
+Circle(radius = 1mm);
 ```
 
 ```mu,export_in_workbench
 sketch S() {
     #[export = "s.svg"] // error: Export attributes are only allowed in source workbenches
-    std::geo2d::Circle(radius = 1mm);
+    Circle(radius = 1mm);
 }
 ```
 
 ```mu,export_file_name
 #[export = 42] // error: Invalid value of attribute `export`: Cannot convert value 42 to String
-c = std::geo2d::Circle(radius = 1mm);
+c = Circle(radius = 1mm);
 ```
 
 ```mu,export_of_value

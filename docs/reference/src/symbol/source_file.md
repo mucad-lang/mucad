@@ -1,19 +1,18 @@
 # Source Files
 
-A source file is a module, whose name is the name of the file.
+A source file is a module, whose name is the name of the file with the extension `.mu`.
+Each µcad program has at least a main source file with a [Start Code](../eval/start_code.md).
 
-<!-- TODO: Write this section. -->
+A source file can contain a start code:
 
-**To cover:**
+```mu
+sketch Shape(size: Length) {
+  Circle(r = size);
+}
 
-- File names and the extension `.mu`
-- The main file and its start code, see [Start Code](../eval/start_code.md)
-- Libraries: a directory with `mu.toml` and `lib.mu`
-- The search paths of libraries, e.g. `./std/lib` and `~/.mucad/lib`
-- Inner doc comments and inner attributes of a file
-
-```toml
-[library]
-name = "my_library"
-version = "0.1.0"
+Shape(50mm); // Drawing code.
 ```
+
+<!-- TODO: Example of a start code, separating it from a sketch definition -->
+
+that can only be evaluated directly when the source code is executed
