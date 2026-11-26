@@ -4,6 +4,8 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   Dock,
+  type MucadConsole,
+  type MucadDiagnostics,
   type MucadEditor,
   type MucadViewer,
   errorMessage,
@@ -18,13 +20,14 @@ const COMPILE_DELAY_MS = 500;
 /** The name of a new file, which has not been saved. */
 const UNTITLED = "Untitled.mu";
 
-/** The dock with the panels of the code, the view and the diagnostics. */
+/** The dock with the panels of the code, the view, the diagnostics and the console. */
 const TEMPLATE = `
 <main id="dock"></main>
 <div hidden>
   <mucad-editor id="editor" class="panel"></mucad-editor>
   <mucad-viewer id="view" class="panel"></mucad-viewer>
-  <pre id="diagnostics" class="panel"></pre>
+  <mucad-diagnostics id="diagnostics" class="panel"></mucad-diagnostics>
+  <mucad-console id="console" class="panel"></mucad-console>
 </div>
 `;
 
@@ -64,8 +67,9 @@ interface OpenFile {
 
 /**
  * Start the desktop app in `root`, e.g. `document.body`, which it fills: one µcad file in the
- * editor, its model in the viewer and its diagnostics, in a dock. It starts with a new file,
- * whose code is a random example of the repository as start code.
+ * editor, its model in the viewer, its diagnostics and its printed lines in a dock, which hides
+ * them while they are empty. It starts with a new file, whose code is a random example of the
+ * repository as start code.
  */
 export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   root.classList.add("mucad-app");
@@ -73,16 +77,25 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   const element = <T extends HTMLElement>(id: string) => root.querySelector(`#${id}`) as T;
   const editor = element<MucadEditor>("editor");
   const viewer = element<MucadViewer>("view");
-  const diagnostics = element<HTMLPreElement>("diagnostics");
-  new Dock(
+  const diagnostics = element<MucadDiagnostics>("diagnostics");
+  const output = element<MucadConsole>("console");
+  const dock = new Dock(
     element("dock"),
     [
       { id: "editor", title: "Code", element: editor },
       { id: "view", title: "View", element: viewer },
       { id: "diagnostics", title: "Diagnostics", element: diagnostics },
+      { id: "console", title: "Console", element: output },
     ],
     "view",
   );
+
+  /** Hide the diagnostics and the console while they are empty. */
+  function updatePanels() {
+    dock.setVisible("diagnostics", !diagnostics.empty);
+    dock.setVisible("console", !output.empty);
+  }
+  updatePanels();
 
   const compiler = await wasmCompiler();
   const session = compiler.session();
@@ -114,8 +127,9 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   async function compile(code: string) {
     const result = await session.build(code);
     if (!result) return;
-    diagnostics.textContent = result.report;
-    diagnostics.classList.toggle("error", !result.success);
+    diagnostics.diagnostics = result.diagnostics;
+    output.lines = result.output;
+    updatePanels();
     editor.setDiagnostics(result.diagnostics);
     viewer.show(result.geometry);
     if (fitView) {
@@ -133,8 +147,8 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
 
   /** Show an error, e.g. of saving, in front of the diagnostics. */
   function showError(error: string) {
-    diagnostics.textContent = `${error}\n\n${diagnostics.textContent}`;
-    diagnostics.classList.add("error");
+    diagnostics.addError(error);
+    updatePanels();
   }
 
   /** Edit `opened`, compile it and look at its whole model. */
