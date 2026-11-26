@@ -1,13 +1,12 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The permissions of the main window: native dialogs, the clipboard, links in the browser and asking before closing",
+  "description": "The permissions of the main window: native dialogs, its title and asking before closing",
   "windows": ["main"],
   "permissions": [
     "core:default",
     "core:window:allow-destroy",
-    "clipboard-manager:allow-write-text",
-    "dialog:allow-ask",
-    "opener:allow-open-url"
+    "core:window:allow-set-title",
+    "dialog:allow-ask"
   ]
 }

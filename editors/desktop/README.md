@@ -1,12 +1,24 @@
 # µcad desktop app
 
-Edit, display and export µcad models in a native window: the µcad editor of the web viewer,
-made of the [web components](../web-components), in a [Tauri](https://tauri.app/) app.
+Edit, display and export a µcad file in a native window: the code editor and the viewer of the
+[web components](../web-components) in a [Tauri](https://tauri.app/) app.
 
-- Native dialogs to save exported models and QR codes and to confirm deleting a document or
-  closing the app with unsaved changes
-- Links, e.g. to report a bug, are opened in the browser
-- The settings and the own documents are stored in the web view
+- One µcad file at a time: new, open, save, save as and export of its model
+- The code is compiled after each change, its model and diagnostics are shown beside it
+- The window title shows the name of the file, `●` marks unsaved changes, which are not lost
+  without asking, e.g. by opening another file or closing the app
+- Native dialogs to open and save files and to export models
+
+| Shortcut | Action |
+|---|---|
+| Ctrl+N | New file |
+| Ctrl+O | Open a file |
+| Ctrl+S | Save |
+| Ctrl+Shift+S | Save as |
+| Ctrl+E | Export the model |
+| Ctrl+Enter | Compile |
+
+On macOS, the shortcuts use Cmd instead of Ctrl.
 
 ## Build
 

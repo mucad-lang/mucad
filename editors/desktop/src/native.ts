@@ -1,0 +1,52 @@
+// Copyright © 2026 The µcad authors <info@mucad.org>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/** The native functions of the desktop app: files and dialogs, by the Rust commands. */
+
+import { invoke } from "@tauri-apps/api/core";
+import { ask } from "@tauri-apps/plugin-dialog";
+
+/** A µcad file: its path and its code. */
+export interface File {
+  path: string;
+  code: string;
+}
+
+/** Ask the user with a native dialog. */
+export function confirm(message: string): Promise<boolean> {
+  return ask(message, { title: "µcad", kind: "warning" });
+}
+
+/** Read a µcad file, which the user chooses in an open dialog, `null` after canceling it. */
+export function openFile(): Promise<File | null> {
+  return invoke("open_file");
+}
+
+/** Read the µcad file `path`, e.g. of a dropped file. */
+export function readFile(path: string): Promise<File> {
+  return invoke("read_file", { path });
+}
+
+/** Write `code` into the µcad file `path`. */
+export function writeFile(path: string, code: string): Promise<void> {
+  return invoke("write_file", { path, code });
+}
+
+/**
+ * Write `code` into a µcad file, which the user chooses in a save dialog with the proposed file
+ * `name`. Returns its path, `null` after canceling the dialog.
+ */
+export function saveFileAs(name: string, code: string): Promise<string | null> {
+  return invoke("save_file_as", { name, code });
+}
+
+/**
+ * Save `data` as file, e.g. an exported model, the user chooses the path in a save dialog with
+ * the proposed file `name`, e.g. `brick.stl`. The file is not saved after canceling it.
+ */
+export async function saveFile(name: string, data: Blob) {
+  await invoke("save_file", new Uint8Array(await data.arrayBuffer()), {
+    // Header values are ASCII.
+    headers: { name: encodeURIComponent(name) },
+  });
+}
