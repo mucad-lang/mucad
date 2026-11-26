@@ -1,6 +1,7 @@
 # Lexical Structure
 
-At the beginning of the processing of a µcad program into a geometry, the µcad source is processed as UTF-8 text into a list of *tokens*.
+At the beginning of the processing of a µcad program into a geometry, the µcad source is processed
+as UTF-8 text into a list of *tokens*.
 
 These tokens can categorized into 8 groups:
 

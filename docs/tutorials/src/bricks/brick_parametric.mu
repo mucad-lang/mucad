@@ -3,31 +3,32 @@
 
 use std::ops::*;
 
-const SPACING = 8mm;
-const THICKNESS = 1.2mm;
+const SPACING     = 8mm;
+const THICKNESS   = 1.2mm;
 const BASE_HEIGHT = 9.6mm;
-const TOLERANCE = 0.2mm;
+const TOLERANCE   = 0.2mm;
 
 op array(rows: Integer, columns: Integer) {
-    @input.multiply(rows * columns).distribute_grid(rows, columns, SPACING * columns, SPACING * rows);
+    @input
+        .multiply(rows * columns)
+        .distribute_grid(rows, columns, SPACING * columns, SPACING * rows);
 }
 
 part Brick(columns: Integer, rows: Integer, base_height: Length) {
-    width = columns * SPACING - TOLERANCE;
+    width  = columns * SPACING - TOLERANCE;
     height = rows * SPACING - TOLERANCE;
 
-    rect = Rect(width, height);
+    rect  = Rect(width, height);
     frame = rect - rect.buffer(-THICKNESS);
 
-    ring = Circle(d = 6.51mm) - Circle(d = 4.8mm);
+    ring  = Circle(d = 6.51mm) - Circle(d = 4.8mm);
     rings = ring.array(rows - 1, columns - 1);
 
     base = (frame | rings).extrude(base_height - THICKNESS);
 
     cap = Rect(width, height).extrude(THICKNESS);
 
-    knobs = Circle(d = 4.8mm).array(columns, rows)
-        .extrude(1.7mm);
+    knobs = Circle(d = 4.8mm).array(columns, rows).extrude(1.7mm);
 
     {
         base;

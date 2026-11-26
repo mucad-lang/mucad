@@ -13,7 +13,7 @@ The primitive types are `Bool`, `Integer` and `String`.
 ## Primitive types
 
 ```mu,primitive_types
-flag: Bool = true;
+flag: Bool     = true;
 count: Integer = 3;
-name: String = "µ" + "cad";
+name: String   = "µ" + "cad";
 ```

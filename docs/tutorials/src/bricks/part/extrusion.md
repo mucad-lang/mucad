@@ -9,7 +9,7 @@ As a first example, let's take the cap of the brick and extrude it by `1.0mm` in
 ```mu,extrude_cap
 use Rect as Cap;
 
-width = 15.8mm;
+width  = 15.8mm;
 height = 31.8mm;
 
 Cap(width, height).extrude(1.0mm);

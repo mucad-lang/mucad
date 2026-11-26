@@ -11,7 +11,8 @@
 Simple basic shapes can be composed to create complex geometries which then can be rendered into STL
 or SVG files, e.g. for 3D printing or CNC milling.
 
-**Note**: This repo is a [fork of microcad](https://codeberg.org/microcad/microcad) to maintain an active release.
+**Note**: This repo is a [fork of microcad](https://codeberg.org/microcad/microcad) to maintain an
+active release.
 
 Feel free to [contribute](CONTRIBUTE.md) by opening issues or pull requests.
 
@@ -56,8 +57,8 @@ use std::math::*;
 use std::geo3d::*;
 
 part CsgCube(size: Length) {
-    body = Sphere(size / 1.5) & Cube(size);
-    holes = Cylinder(size, diameter = size / 1.5).orient([X,Y,Z]);
+    body  = Sphere(size / 1.5) & Cube(size);
+    holes = Cylinder(size, diameter = size / 1.5).orient([X, Y, Z]);
     body - holes;
 }
 
@@ -92,8 +93,9 @@ mucad export ./examples/planetary_gearbox.mu
 The file [`planetary_gearbox.mu`](examples/planetary_gearbox.mu) generates a file called
 `planetary_gearbox.stl`, which can be displayed e.g. with [fstl](https://github.com/fstl-app/fstl).
 
-The planetary gearbox has a sun gear, which drives four planet gears on needle bearings in a
-ring gear, inside a housing, which is open at the front to show the gears. It looks like this in the µcad viewer:
+The planetary gearbox has a sun gear, which drives four planet gears on needle bearings in a ring
+gear, inside a housing, which is open at the front to show the gears. It looks like this in the µcad
+viewer:
 
 ![Planetary gearbox](images/planetary_gearbox.png)
 
@@ -113,8 +115,9 @@ mucad-viewer ./examples/planetary_gearbox.mu
 
 ## Using the web viewer
 
-The web viewer that used for the [playground](https://play.mucad.org) is located in `editors/web-viewer`.
-Please read the [README.md](editors/web-viewer/README.md) in there in order to know how to set it up locally.
+The web viewer that used for the [playground](https://play.mucad.org) is located in
+`editors/web-viewer`. Please read the [README.md](editors/web-viewer/README.md) in there in order to
+know how to set it up locally.
 
 ## Documentation
 
@@ -136,7 +139,9 @@ If you like this project, you can help us spend more time on it by donating:
 
 ## 💚 Funded by
 
-Thanks to the [Prototype Fund](https://www.prototypefund.de/) and the [Federal Ministry of Research, Technology and Space](https://www.bmbf.de/EN/) for funding this project in 2025.
+Thanks to the [Prototype Fund](https://www.prototypefund.de/) and the
+[Federal Ministry of Research, Technology and Space](https://www.bmbf.de/EN/) for funding this
+project in 2025.
 
 ![https://prototypefund.de/en/](https://codeberg.org/mucad/mucad/raw/branch/main/images/Prototype_Fund_Logo_2025.svg)
 ![https://okfn.de/en/](https://codeberg.org/mucad/mucad/raw/branch/main/images/Open_Knowledge_Foundation_Deutschland_Logo.svg)

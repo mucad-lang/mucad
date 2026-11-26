@@ -3,7 +3,8 @@
 [![Crates.io](https://img.shields.io/crates/v/mucad-builtin-proc-macros.svg)](https://crates.io/crates/mucad-builtin-proc-macros)
 [![Documentation](https://docs.rs/mucad-builtin-proc-macros/badge.svg)](https://docs.rs/mucad-builtin-proc-macros/)
 
-This crate provides procedural macros used to simplify the creation of built-in symbols for the µcad language.
+This crate provides procedural macros used to simplify the creation of built-in symbols for the µcad
+language.
 
 ## Macros
 
@@ -19,7 +20,8 @@ The following derive macros are provided:
 
 ## Usage
 
-These macros are intended to be used within the `mucad-builtin` crate to define new built-in symbols.
+These macros are intended to be used within the `mucad-builtin` crate to define new built-in
+symbols.
 
 Here is an example of how to define a new 2D primitive:
 
@@ -33,7 +35,8 @@ struct MyCircle {
 }
 ```
 
-This will generate the necessary boilerplate to make `MyCircle` available as a built-in function in µcad, which can be called like `__builtin::geo2d::MyCircle(radius=5)`.
+This will generate the necessary boilerplate to make `MyCircle` available as a built-in function in
+µcad, which can be called like `__builtin::geo2d::MyCircle(radius=5)`.
 
 The macro automatically generates:
 

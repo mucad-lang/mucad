@@ -88,7 +88,10 @@ part Needles(angle: Angle) {
 
 /// A pin of the carrier, on which a planet turns.
 part Pin(angle: Angle) {
-    Circle(r = PIN).extrude(WIDTH + 8mm).translate(z = -8mm).planet_at(angle);
+    Circle(r = PIN)
+        .extrude(WIDTH + 8mm)
+        .translate(z = -8mm)
+        .planet_at(angle);
 }
 
 /// The planet carrier behind the planets, which holds their pins.
@@ -103,16 +106,22 @@ part SunGear() {
 
 /// The input shaft of the sun gear, with a bore at its front.
 part Shaft() {
-    (Circle(r = 11mm).extrude(WIDTH + 30mm) - Circle(r = 2.5mm).extrude(10mm).translate(z = WIDTH + 21mm))
-        .translate(z = -10mm);
+    (
+        Circle(r = 11mm).extrude(WIDTH + 30mm)
+            - Circle(r = 2.5mm).extrude(10mm).translate(z = WIDTH + 21mm)
+    ).translate(z = -10mm);
 }
 
 /// The ring gear, whose internal teeth are cut by an external gear with the backlash as
 /// negative backlash, and rotated by half a tooth, so that a tooth faces the gap of a planet
 /// on the x axis.
 part RingGear() {
-    cutter = InvoluteGearProfile(module = MODULE, teeth = RING, backlash = -BACKLASH, clearance = 0mm)
-        .rotate(180° / RING);
+    cutter = InvoluteGearProfile(
+        module    = MODULE,
+        teeth     = RING,
+        backlash  = -BACKLASH,
+        clearance = 0mm,
+    ).rotate(180° / RING);
     (Circle(r = RING_RADIUS) - cutter).extrude(WIDTH + 12mm).translate(z = -10mm);
 }
 
@@ -125,7 +134,10 @@ part Housing() {
         Ring(outer_radius = HOUSING_RADIUS, inner_radius = RING_RADIUS).extrude(WIDTH + DEPTH);
         Circle(r = HOUSING_RADIUS).extrude(6mm).translate(z = -6mm);
     }.union().translate(z = -DEPTH)
-        - hole.rotate(y = 90°).translate(z = WIDTH / 2).rotate([30°, 150°, 270°]);
+        - hole
+            .rotate(y = 90°)
+            .translate(z = WIDTH / 2)
+            .rotate([30°, 150°, 270°]);
 }
 
 /// The bright rim at the front of the housing.
@@ -155,7 +167,9 @@ planets = [1..PLANETS] / PLANETS * 360°;
 }.union();
 
 #[color = "#C8C8CA"]
-{ Pin(planets); }.union();
+{
+    Pin(planets);
+}.union();
 
 #[color = "#55575A"]
 Shaft();

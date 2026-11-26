@@ -14,6 +14,6 @@ If several initializers match the arguments, the one with the highest priority i
 ```mu,match_priorities
 use std::geo2d::*;
 
-Circle(r = 5mm);   // `radius`, not `diameter`
-Circle(d = 4mm);   // `diameter`
+Circle(r = 5mm); // `radius`, not `diameter`
+Circle(d = 4mm); // `diameter`
 ```

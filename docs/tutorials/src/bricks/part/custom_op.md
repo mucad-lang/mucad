@@ -10,11 +10,9 @@ use std::ops::*;
 
 const SPACING = 8mm;
 
-op grid(columns: Integer, rows: Integer) {
-    @input
-        .translate(x = [0..columns] * SPACING, y = [0..rows] * SPACING)
-        .center()
-}
+op grid(columns: Integer, rows: Integer) { @input
+    .translate(x = [0..columns] * SPACING, y = [0..rows] * SPACING)
+    .center() }
 ```
 
 The `grid` operation takes `rows` and `columns` as parameters.
@@ -33,17 +31,14 @@ use std::ops::*;
 
 const SPACING = 8mm;
 
-op grid(columns: Integer, rows: Integer) {
-    @input
-        .translate(x = [1..columns] * SPACING, y = [1..rows] * SPACING)
-        .center()
-}
+op grid(columns: Integer, rows: Integer) { @input
+    .translate(x = [1..columns] * SPACING, y = [1..rows] * SPACING)
+    .center() }
 
 sketch Base(columns: Integer, rows: Integer, width: Length, height: Length) {
     thickness = 1.2mm;
-    frame = Frame(width, height, thickness);
-    struts = Ring(outer_diameter = 6.51mm, inner_diameter = 4.8mm)
-        .grid(columns - 1, rows - 1);
+    frame     = Frame(width, height, thickness);
+    struts    = Ring(outer_diameter = 6.51mm, inner_diameter = 4.8mm).grid(columns - 1, rows - 1);
     frame | struts;
 }
 

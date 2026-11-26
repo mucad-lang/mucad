@@ -12,5 +12,5 @@ A file module is declared with `mod name;` and is defined in its own file.
 ## File module
 
 ```mu,file_module?mode=parse
-mod geometry;   // geometry.mu or geometry/mod.mu
+mod geometry; // geometry.mu or geometry/mod.mu
 ```

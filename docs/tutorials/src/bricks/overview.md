@@ -10,8 +10,8 @@ const SPACING = 8mm;
 
 sketch Base(width: Length, height: Length) {
     thickness = 1.2mm;
-    frame = Frame(width, height, thickness);
-    struts = Ring(outer_diameter = 6.51mm, inner_diameter = 4.8mm)
+    frame     = Frame(width, height, thickness);
+    struts    = Ring(outer_diameter = 6.51mm, inner_diameter = 4.8mm)
         .translate(x = [1..3] * SPACING)
         .center();
     frame | struts;
@@ -20,10 +20,7 @@ sketch Base(width: Length, height: Length) {
 use Rect as Cap;
 
 sketch Knobs() {
-    Circle(
-        diameter = 4.8mm,
-        center = (x = [1..4] * SPACING, y = [1..2] * SPACING),
-    ).center();
+    Circle(diameter = 4.8mm, center = (x = [1..4] * SPACING, y = [1..2] * SPACING)).center();
 }
 ```
 
@@ -33,9 +30,9 @@ sketch Knobs() {
 Across our Brick universe, a constant spacing of `8mm` is supposed to be used everywhere.
 To address this we can store it in a *constant* named `SPACING` using the `const` keyword.
 
-This makes `SPACING` available in all sketches within that file (or *module*).
-The name of a constant must be in capital letters.
-It can be used from within the current module/file and from all sketches and parts within that module.
+This makes `SPACING` available in all sketches within that file (or *module*). The name of a
+constant must be in capital letters. It can be used from within the current module/file and from all
+sketches and parts within that module.
 
 ## Intermission: An analogy to natural language
 
@@ -44,8 +41,10 @@ If we draw an analogy to natural language, we can summarize:
 
 * The workbenches `Base`, `Frame` and `Circle` act like a noun, the subject of the sentence –
   it's the geometry being described or manipulated.
-* The operation `translate` function like verbs, indicating operations being applied to the geometry.
-* The parameters `x = 20mm` and `45°` serve as adverbs, specifying how the operations are carried out.
+* The operation `translate` function like verbs, indicating operations being applied to the
+  geometry.
+* The parameters `x = 20mm` and `45°` serve as adverbs, specifying how the operations are carried
+  out.
 * Groups `{}` serve as subclauses.
 * Assignments `a = Rect(...)` are used to give things a unique name: *`a` is a rectangle*.
 

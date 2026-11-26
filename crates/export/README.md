@@ -3,14 +3,16 @@
 [![Crates.io](https://img.shields.io/crates/v/mucad-export.svg)](https://crates.io/crates/mucad-export)
 [![Documentation](https://docs.rs/mucad-export/badge.svg)](https://docs.rs/mucad-export/)
 
-This crate provides the µcad export Rust API which provides functionality to export mucad model trees into various file formats.
+This crate provides the µcad export Rust API which provides functionality to export mucad model
+trees into various file formats.
 
 The following exporters are implemented at the moment:
 
 * `svg`: Export a 2D model as SVG.
 * `stl`: Export a 3D model into an STL mesh.
 * `glb`: Export a 3D model into a binary glTF 2.0 scene.
-* `wkt`: Export a 2D model as Well-Known-Text (a simpler format than SVG to represent polygonal geometries).
+* `wkt`: Export a 2D model as Well-Known-Text (a simpler format than SVG to represent polygonal
+  geometries).
 
 ## ❤️ Support the project
 

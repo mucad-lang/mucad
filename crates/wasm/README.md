@@ -1,8 +1,8 @@
 # µcad for WebAssembly
 
-The µcad toolchain compiled to WebAssembly: compile µcad code, render its model and export it,
-e.g. in a browser. The standard library is embedded, there is no file system access.
-It also contains the camera navigation of the µcad viewers, see [Camera navigation](#camera-navigation).
+The µcad toolchain compiled to WebAssembly: compile µcad code, render its model and export it, e.g.
+in a browser. The standard library is embedded, there is no file system access. It also contains the
+camera navigation of the µcad viewers, see [Camera navigation](#camera-navigation).
 
 ## Build
 

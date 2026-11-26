@@ -1,6 +1,7 @@
 # Workbenches
 
-A workbench creates models from its parameters: a sketch creates 2D, a part 3D geometry, an operation transforms models.
+A workbench creates models from its parameters: a sketch creates 2D, a part 3D geometry, an
+operation transforms models.
 
 <!-- TODO: Write this section. -->
 

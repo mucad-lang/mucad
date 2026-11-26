@@ -1,6 +1,7 @@
 # Creating Rectangles
 
-For constructing a Frame, we have to construct a rectangle in µcad, we use a sketch with the name `Rect`.
+For constructing a Frame, we have to construct a rectangle in µcad, we use a sketch with the name
+`Rect`.
 
 Open the [playground](https://play.mucad.org) and enter the following code:
 
@@ -24,10 +25,7 @@ Like the outer frame, the inner frame is a `Rect` too:
 
 ```mu,inner
 thickness = 1.2mm;
-Rect(
-    width = 31.8mm - 2 * thickness,
-    height = 15.8mm - 2 * thickness,
-);
+Rect(width = 31.8mm - 2 * thickness, height = 15.8mm - 2 * thickness);
 ```
 
 We have defined a new value `thickness = 1.2mm` to store the frame's wall thickness.
@@ -40,8 +38,8 @@ values to shorten the code:
 
 ```mu,inner_outer
 thickness = 1.2mm;
-width = 31.8mm;
-height = 15.8mm;
+width     = 31.8mm;
+height    = 15.8mm;
 
 Rect(width, height);
 Rect(width = width - 2 * thickness, height = height - 2 * thickness);
@@ -52,7 +50,7 @@ names of it we do not need to write extra parameter names here.
 It prevents us from having to write the argument names twice:
 
 ```mu
-width = 31.8mm;
+width  = 31.8mm;
 height = 15.8mm;
 
 Rect(width = width, height = height);

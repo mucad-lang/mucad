@@ -19,7 +19,7 @@ Statements are the steps of a program, of a workbench or of a function, separate
 ```mu,statements
 use std::geo2d::*;
 
-const SIZE = 10mm;
+const SIZE   = 10mm;
 half: Length = SIZE / 2;
 Circle(r = half);
 ```
@@ -29,9 +29,9 @@ Circle(r = half);
 The value of an assignment, a property or a constant with a type must have the type.
 
 ```mu,typed_statements
-const A: Length = 5mm;
-const B: Scalar = 5;
-const C: Bool = 1mm > 2mm;
+const A   = 5mm;
+const B   = 5;
+const C   = 1mm > 2mm;
 x: Length = 1mm;
 y: Scalar = 1;
 
@@ -49,17 +49,38 @@ m: Model = P();
 ```
 
 ```mu,typed_statement_errors
-const A: Length = 5;                       // error: Type mismatch: Length != Integer
+const A = 5; // error: Type mismatch: Length != Integer
 const B = 1mm;
-const C: Bool = B;                         // error: Type mismatch: Bool != Length
-const D: Length = 1mm > 2mm;               // error: Type mismatch: Length != Bool
-x: Bool = 1mm;                             // error: Type mismatch: Bool != Length
-sketch E() { x: Length = true; x; }        // error: Type mismatch: Length != Bool
-sketch F() { prop x: Bool = 2mm; }         // error: Type mismatch: Bool != Length
-sketch G() { { y: Length = 1mm > 2mm; y; } } // error: Type mismatch: Length != Bool
-sketch H() { const X: Length = true; }     // error: Type mismatch: Length != Bool
-fn f() { x: Length = 1mm > 2mm; x }        // error: Type mismatch: Length != Bool
-fn g() { if true { y: Bool = 3; return y; } false } // error: Type mismatch: Bool != Integer
+const C = B;         // error: Type mismatch: Bool != Length
+const D = 1mm > 2mm; // error: Type mismatch: Length != Bool
+x: Bool = 1mm;       // error: Type mismatch: Bool != Length
+sketch E() {
+    x: Length = true;
+    x;
+} // error: Type mismatch: Length != Bool
+sketch F() {
+    prop x: Bool = 2mm;
+} // error: Type mismatch: Bool != Length
+sketch G() {
+    {
+        y: Length = 1mm > 2mm;
+        y;
+    }
+} // error: Type mismatch: Length != Bool
+sketch H() {
+    const X = true;
+} // error: Type mismatch: Length != Bool
+fn f() {
+    x: Length = 1mm > 2mm;
+    x
+} // error: Type mismatch: Length != Bool
+fn g() {
+    if true {
+        y: Bool = 3;
+        return y;
+    }
+    false
+} // error: Type mismatch: Bool != Integer
 sketch I() {}
-z: Length = I();                           // error: Type mismatch: Length != Model(2D)
+z: Length = I(); // error: Type mismatch: Length != Model(2D)
 ```

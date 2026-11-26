@@ -18,16 +18,16 @@ A list can have an optional unit suffix, e.g. `mm`.
 ## List operations
 
 ```mu,list_operations
-l = [1,2,3,4]mm;
+l = [1, 2, 3, 4]mm;
 
 // Access first and third element.
 assert_eq(l[0] + l[2], 4mm);
 
 // Multiplication of a list.
-assert_eq(2 * l, [2,4,6,8]mm);
+assert_eq(2 * l, [2, 4, 6, 8]mm);
 
 // Add a value to the list.
-assert_eq(l + 2mm, [3,4,5,6]mm); 
+assert_eq(l + 2mm, [3, 4, 5, 6]mm);
 
 // Get list count.
 assert_eq(std::list::count(l), 4);
@@ -38,7 +38,7 @@ assert_eq(std::list::count(l), 4);
 A range expression `[start..end]` constructs a list of the integers from `start` to `end`. 
 
 ```mu,ranges
-std::print("{[1..4]}");   // [1, 2, 3, 4]
+std::print("{[1..4]}"); // [1, 2, 3, 4]
 
-assert_eq([1..4]mm,  [1, 2, 3, 4]mm);
+assert_eq([1..4]mm, [1, 2, 3, 4]mm);
 ```

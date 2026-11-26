@@ -3,9 +3,11 @@
 [![Crates.io](https://img.shields.io/crates/v/mucad-lang-resolve.svg)](https://crates.io/crates/mucad-lang-resolve)
 [![Documentation](https://docs.rs/mucad-lang-resolve/badge.svg)](https://docs.rs/mucad-lang-resolve/)
 
-This crate contains the implementation for resolving intermediate representations into library symbols.
+This crate contains the implementation for resolving intermediate representations into library
+symbols.
 
-This crate provides the µcad library API which provides data structures for accessing and calling workbenches and functions.
+This crate provides the µcad library API which provides data structures for accessing and calling
+workbenches and functions.
 
 A library consists of:
 
