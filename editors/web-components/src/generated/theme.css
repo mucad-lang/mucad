@@ -5,11 +5,14 @@
 
 /* The colors of the µcad theme. */
 :root {
+  --advice: #4FA8D1;
   --bright: #82A8C4;
   --brighter: #E6F4FF;
   --complementary: #C5221F;
   --darker: #33556D;
+  --error: #E5534B;
   --guide: #00B4D8;
   --primary: #020D1A;
   --signal: #FF9F0A;
+  --warning: #D29922;
 }

@@ -12,4 +12,7 @@ export const theme = {
   complementary: "#C5221F",
   signal: "#FF9F0A",
   guide: "#00B4D8",
+  error: "#E5534B",
+  warning: "#D29922",
+  advice: "#4FA8D1",
 } as const;
