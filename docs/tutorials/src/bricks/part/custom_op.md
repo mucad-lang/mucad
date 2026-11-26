@@ -27,7 +27,7 @@ In our case that will be a knob or a strut sketch.
 We now can rewrite `Knobs` and `Frame` sketches by adding `rows` and `columns`
 as parameter and using the `grid` operation:
 
-```mu,custom_op
+```mu,custom_op#mode?editor_only
 use std::geo2d::*;
 use std::ops::*;
 
@@ -53,14 +53,7 @@ sketch Knobs(columns: Integer, rows: Integer) {
 
 use Rect as Cap;
 
-columns = 4;
-rows = 2;
-width = columns * SPACING - 0.2mm;
-height = rows * SPACING - 0.2mm;
-
-Base(rows, columns, width, height);
-Cap(width, height);
-Knobs(rows, columns);
+Brick();
 ```
 
 Additionally, to the `grid` operation, we compute the overall width and
