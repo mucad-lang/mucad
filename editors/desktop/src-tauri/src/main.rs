@@ -7,6 +7,8 @@
 // No additional console window on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod menu;
+
 use mucad_lang_base::{MUCAD_EXTENSIONS, Source};
 use percent_encoding::percent_decode_str;
 use std::path::{Path, PathBuf};
@@ -101,6 +103,8 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .menu(menu::menu)
+        .on_menu_event(menu::on_menu_event)
         .invoke_handler(tauri::generate_handler![
             open_file,
             read_file,

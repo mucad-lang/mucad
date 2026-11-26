@@ -1,21 +1,25 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { startDesktopApp } from "./app";
+import { listen } from "@tauri-apps/api/event";
+import { type DesktopApp, startDesktopApp } from "./app";
 import "./style.css";
 
 const app = await startDesktopApp(document.body);
 
-// The shortcuts of the file actions (Cmd on macOS).
-document.addEventListener("keydown", (event) => {
-  if (!event.ctrlKey && !event.metaKey) return;
-  const action = {
-    n: app.newFile,
-    o: app.open,
-    s: event.shiftKey ? app.saveAs : app.save,
-    e: app.exportModel,
-  }[event.key.toLowerCase()];
-  if (!action) return;
-  event.preventDefault();
-  void action();
-});
+/** The actions of the items of the menu by their IDs, see `src-tauri/src/menu.rs`. */
+const MENU: Record<string, () => unknown> = {
+  new: app.newFile,
+  open: app.open,
+  save: app.save,
+  save_as: app.saveAs,
+  export: app.exportModel,
+  quit: app.quit,
+  undo: app.undo,
+  redo: app.redo,
+  format: app.format,
+  compile: app.compile,
+  reset_camera: app.resetCamera,
+} satisfies Record<string, DesktopApp[keyof DesktopApp]>;
+
+void listen<string>("menu", (event) => void MENU[event.payload]?.());

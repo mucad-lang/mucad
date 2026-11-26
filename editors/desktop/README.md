@@ -8,18 +8,19 @@ Edit, display and export a µcad file in a native window: the code editor and th
 - The code is compiled after each change, its model and diagnostics are shown beside it
 - The window title shows the name of the file, `●` marks unsaved changes, which are not lost
   without asking, e.g. by opening another file or closing the app
-- Native dialogs to open and save files and to export models
+- Native dialogs to open and save files and to export models, links of Help in the browser
 
-| Shortcut | Action |
+The standard menu:
+
+| Menu | Items |
 |---|---|
-| Ctrl+N | New file |
-| Ctrl+O | Open a file |
-| Ctrl+S | Save |
-| Ctrl+Shift+S | Save as |
-| Ctrl+E | Export the model |
-| Ctrl+Enter | Compile |
+| File | New (Ctrl+N), Open… (Ctrl+O), Save (Ctrl+S), Save As… (Ctrl+Shift+S), Export… (Ctrl+E), Quit (Ctrl+Q) |
+| Edit | Undo (Ctrl+Z), Redo (Ctrl+Shift+Z), Cut, Copy, Paste, Select All, Format (Ctrl+Shift+F) |
+| Design | Compile (F5, also Ctrl+Enter in the code) |
+| View | Reset Camera |
+| Help | Documentation, Report a Bug, About µcad |
 
-On macOS, the shortcuts use Cmd instead of Ctrl.
+On macOS, the shortcuts use Cmd instead of Ctrl, About and Quit are in the menu of the app.
 
 ## Build
 
