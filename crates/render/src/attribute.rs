@@ -7,7 +7,8 @@ use mucad_core::{Color, Scalar};
 
 /// An attribute that can be used by any renderer.
 ///
-/// *Note: Render color is the only supported attribute for now.*
+/// > [!NOTE].
+/// > Render color is the only supported attribute for now.
 #[non_exhaustive]
 #[derive(Clone, Default, Debug)]
 pub struct RenderAttributes {

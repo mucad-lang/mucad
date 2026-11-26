@@ -8,7 +8,8 @@ use mucad_driver::prelude as mu; // Import all symbols with `mu` prefix
 use mu::traits::*; // Use all API traits 
 ```
 
-> Note: The driver API is a work in progress and subject to change.
+> [!NOTE]
+> The driver API is a work in progress and subject to change.
 
 ## ❤️ Support the project
 
