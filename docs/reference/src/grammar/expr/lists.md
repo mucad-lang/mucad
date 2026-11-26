@@ -1,7 +1,15 @@
 # Lists
 
-A list is an ordered sequence of values in square brackets.
+A *list* is an ordered sequence of values in square brackets `[]`.
 
+```mu,lists
+numbers = [1, 2, 3];
+lengths = [1, 2, 3]mm;
+range   = [1..4];       // [1, 2, 3, 4]
+first   = numbers[0]; // Element access
+```
+
+A list 
 <!-- TODO: Write this section. -->
 
 **To cover:**
@@ -12,20 +20,12 @@ A list is an ordered sequence of values in square brackets.
 - Element access `list[index]`, and what happens out of bounds
 - Lists as arguments, see [List Expansion](../../eval/argument_match/list_expansion.md)
 
-## Lists
-
-```mu,lists
-numbers = [1, 2, 3];
-lengths = [1, 2, 3]mm;
-range = [1..4];       // [1, 2, 3, 4]
-first = numbers[0];
-```
 
 ## Element access
 
 ```mu,list_access
 points = [(x = 1mm, y = 2mm), (x = 3mm, y = 4mm)];
-std::assert_eq(points[1].y, 4mm);
+assert_eq(points[1].y, 4mm);
 lengths = [1..3]mm;
-std::assert_eq(lengths[2], 3mm);
+assert_eq(lengths[2], 3mm);
 ```
