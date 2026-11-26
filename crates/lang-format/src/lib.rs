@@ -14,7 +14,7 @@ mod statement;
 mod ty;
 mod wrap;
 
-pub use markdown::{MarkdownFormatter, NO_FORMAT};
+pub use markdown::MarkdownFormatter;
 
 pub(crate) use crate::{
     layout::Column,

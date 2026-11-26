@@ -3,9 +3,8 @@
 
 //! The formatting of Markdown, e.g. of a documentation or of the comments of µcad code.
 //!
-//! The µcad code blocks are formatted, unless they have the flag `no_format`, e.g.
-//! ```` ```mu?no_format ````. Code, which cannot be parsed, is kept, e.g. an example of a syntax
-//! error.
+//! The µcad code blocks are formatted, code, which cannot be parsed, is kept, e.g. an example of
+//! a syntax error.
 //!
 //! The texts of paragraphs and list items are reflowed into the maximal width, if a line of a
 //! text is too long. Other blocks are kept as they are, e.g. other code blocks, headings,
@@ -19,9 +18,6 @@ use mucad_lang_markdown::{
 };
 
 use crate::{FormatConfig, FormatError, format};
-
-/// The flag of a µcad code block, which is not formatted, e.g. ```` ```mu?no_format ````.
-pub const NO_FORMAT: &str = "no_format";
 
 /// The formatter of Markdown.
 #[derive(Debug, Clone)]
@@ -75,7 +71,9 @@ impl MarkdownFormatter {
 
         for (event, range) in Parser::new_ext(md, Options::ENABLE_TABLES).into_offset_iter() {
             match event {
-                Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(info))) if formats(&info) => {
+                Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(info)))
+                    if CodeBlockHeader::is_mucad(&info) =>
+                {
                     block = Some((range, String::new()));
                 }
                 Event::Text(text) => {
@@ -169,15 +167,6 @@ impl MarkdownFormatter {
             .collect::<Vec<_>>()
             .join("\n")
     }
-}
-
-/// Whether a code block with the info string `info` is formatted: µcad code without the flag
-/// `no_format`.
-fn formats(info: &str) -> bool {
-    CodeBlockHeader::is_mucad(info)
-        && info
-            .parse::<CodeBlockHeader>()
-            .is_ok_and(|header| !header.has(NO_FORMAT))
 }
 
 /// The range of the code of a fenced code block between its fences, `None` without a closing
@@ -352,7 +341,7 @@ mod tests {
 
     #[test]
     fn kept_code_blocks() {
-        let md = "```mu?no_format\nx=1;\n```\n\n```mu\nx = = 1;\n```\n\n```rust\nlet x=1;\n```\n\n```mu\nx=1;\n";
+        let md = "```mu\nx = = 1;\n```\n\n```rust\nlet x=1;\n```\n\n```mu\nx=1;\n";
         assert_eq!(format_md(md, 100), md);
     }
 
