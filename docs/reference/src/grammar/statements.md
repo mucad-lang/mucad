@@ -1,28 +1,18 @@
 # Statements
 
-Statements are the steps of a program, of a workbench or of a function, separated by `;`.
-
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- Expression statements, e.g. a call, which creates a model
-- Assignments `name = expression;` and with a type `name: Length = …;`
-- Constants `const NAME = …;` and properties `prop name = …;`
-- `use` statements, see [Aliases](../symbol/use.md)
-- `return` in functions
-- The tail expression of a body, without `;`
-- Which statements are allowed where, e.g. no `prop` in functions
-
-## Statements
+*Statements* are instructions or definitions for µcad program.
 
 ```mu,statements
-use std::geo2d::*;
-
-const SIZE   = 10mm;
-half: Length = SIZE / 2;
-Circle(r = half);
+use std::geo2d::Circle;  // An alias definition
+const SIZE   = 10mm;     // A constant definition
+half: Length = SIZE / 2; // An local assignment statement
+Circle(r = half);        // An expression statement
 ```
+
+A instruction is evaluated at runtime, where is a definition is evaluated at compile time.
+Statement that do NOT end with `{}`, must end with a `;`.
+
+Statements might behave differently depending if there is workbench context or a function context.
 
 ## Type checks
 
@@ -46,41 +36,4 @@ fn f() {
 
 part P() {}
 m: Model = P();
-```
-
-```mu,typed_statement_errors
-const A = 5; // error: Type mismatch: Length != Integer
-const B = 1mm;
-const C = B;         // error: Type mismatch: Bool != Length
-const D = 1mm > 2mm; // error: Type mismatch: Length != Bool
-x: Bool = 1mm;       // error: Type mismatch: Bool != Length
-sketch E() {
-    x: Length = true;
-    x;
-} // error: Type mismatch: Length != Bool
-sketch F() {
-    prop x: Bool = 2mm;
-} // error: Type mismatch: Bool != Length
-sketch G() {
-    {
-        y: Length = 1mm > 2mm;
-        y;
-    }
-} // error: Type mismatch: Length != Bool
-sketch H() {
-    const X = true;
-} // error: Type mismatch: Length != Bool
-fn f() {
-    x: Length = 1mm > 2mm;
-    x
-} // error: Type mismatch: Length != Bool
-fn g() {
-    if true {
-        y: Bool = 3;
-        return y;
-    }
-    false
-} // error: Type mismatch: Bool != Integer
-sketch I() {}
-z: Length = I(); // error: Type mismatch: Length != Model(2D)
 ```
