@@ -242,7 +242,9 @@ impl Desugar<ast::FormatString> for ir::Call<ir::ConstantExpression> {
 
         Ok(Self {
             path: __mu!(core::format).into(),
-            args: ir::ArgumentList::from_iter(args_vec),
+            // The parts are positional, also a single identifier, e.g. `x` of `"{x}"`, which
+            // would be a named argument otherwise.
+            args: ir::ArgumentList::from_iter(args_vec.into_iter().map(ir::Argument::Unnamed)),
             src_ref: context.span_to_src_ref(&node.span),
         })
     }
