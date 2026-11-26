@@ -2,27 +2,40 @@
 
 Operations combine values with unary and binary operators.
 
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- Unary operators `-`, `+`, `!`
-- Arithmetic `+ - * /`, comparisons, `==`/`!=`, `~` (near), boolean `and`/`or`/`xor`
-- Operations on geometry: union `|`, intersection `&`, difference `-`
-- Precedence and associativity, e.g. `|` binds stronger than `*`
-- Operations on lists and tuples, see [List Operators](../../types/lists/operators.md) and
-  [Tuple Operators](../../types/tuples/operators.md)
-- Type errors, e.g. adding a length to an angle
-
-<!-- mucad:operator_precedence() -->
-
-## Operations
-
 ```mu,operations
-use std::geo2d::*;
+a    = 1 + 2 * 3; // Binary operations for arithmetics.
+ok   = -a < 7;    // Comparison, using the `==` operator.
+ring = Circle(5mm) - Circle(2mm); // difference `-` of two circles
+```
 
-a     = 1 + 2 * 3; // 7
-ring  = Circle(r = 5mm) - Circle(r = 2mm); // difference of two circles
-close = 1.0 ~ 1.0; // near
-both  = a == 7 and close;
+## Unary operations
+
+The `-` operator is used to negate a value.
+The `+` operator is used to signal a positive value, it has no semantic meaning besides that.
+The `!` operator is used negate a boolean value.
+
+<!-- TODO Add table Precedence here -->
+
+## Binary operators
+
+Binary operators fall into three categories:
+
+```mu,binary_op
+arithmetic = 1 + 2 * 3 / 4;
+comparison = true != false;
+boolean    = true and false;
+```
+
+<!-- TODO Add table Precedence here -->
+
+## Boolean operations on geometries
+
+```mu,boolean_op
+use std::ops::*;
+
+{
+    Rect(42mm) - Circle(r = 23mm); // Difference
+    Rect(42mm) | Circle(r = 23mm); // Union
+    Rect(42mm) & Circle(r = 23mm); // Intersection
+}.align(Y).center();
 ```

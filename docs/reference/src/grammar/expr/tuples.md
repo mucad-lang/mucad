@@ -1,6 +1,16 @@
 # Tuples
 
-A tuple groups values, which are named or positional, in round brackets.
+A *tuple expression* sets of named or unnamed values, in round
+brackets.
+
+```mu,tuples
+point = (x = 1mm, y = 2mm); // Named tuple
+pair  = (1mm, 2mm); // Unnamed tuple
+x     = point.x; // Tuple access by name
+```
+
+A tuple expression must contain at least one comma and two elements. 
+An expression like `(1)` is a *bracketed expression* and is no tuple.
 
 <!-- TODO: Write this section. -->
 
@@ -13,9 +23,3 @@ A tuple groups values, which are named or positional, in round brackets.
 - Tuple types, see [Tuples](../../types/tuples/README.md)
 
 ## Tuples
-
-```mu,tuples
-point = (x = 1mm, y = 2mm);
-x     = point.x;
-pair  = (1mm, 2mm);
-```
