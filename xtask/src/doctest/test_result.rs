@@ -93,6 +93,7 @@ impl TestResultList {
                     header: CodeBlockHeader {
                         lang: Some("text".into()),
                         name: None,
+                        flags: Vec::new(),
                         query: Default::default(),
                     },
                     code: result.log_output.trim_end().to_string(),

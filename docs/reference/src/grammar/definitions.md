@@ -1,6 +1,50 @@
 # Definitions
 
-Definitions create named symbols: functions, workbenches, modules and constants.
+Definitions are statements that create named symbols: functions, workbenches, modules and constants.
+Each definition will become a [Symbol](mu://ref/symbol).
+A definition must have a unique keyword (`fn`, `part`, `mod`), can have documentation (`///`) and qualifier (`pub`).
+
+```mu,definitions
+/// Function definition to calculate the area of a circle.
+fn area(r: Length) -> Area {
+    return r * r * std::math::PI;
+}
+
+/// Workbench defintion for a disc with a radius.
+pub sketch Disc(radius: Length) {
+    std::geo2d::Circle(radius);
+}
+
+/// A private module definition.
+mod shapes {
+    /// A public constant definition.
+    pub const SIZE = 10mm;
+}
+
+Disc(radius = shapes::SIZE);
+```
+
+## Constant definitions
+
+```mu
+
+```
+
+## Workbench definitions
+
+```
+
+```
+
+## Function definitions
+
+```
+
+```
+
+## Module definitions
+
+## 
 
 <!-- TODO: Write this section. -->
 
@@ -14,21 +58,3 @@ Definitions create named symbols: functions, workbenches, modules and constants.
 - Doc comments and attributes in front of definitions
 
 ## Definitions
-
-```mu,definitions
-/// The area of a circle.
-fn area(r: Length) -> Area {
-    return r * r * std::math::PI;
-}
-
-/// A disc with a radius.
-pub sketch Disc(radius: Length) {
-    std::geo2d::Circle(radius);
-}
-
-mod shapes {
-    pub const SIZE = 10mm;
-}
-
-Disc(radius = shapes::SIZE);
-```
