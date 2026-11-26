@@ -5254,8 +5254,8 @@ dependencies = [
 name = "mucad-desktop"
 version = "0.6.3"
 dependencies = [
+ "mucad-lang-base",
  "percent-encoding",
- "serde",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
