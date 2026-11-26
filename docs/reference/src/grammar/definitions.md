@@ -1,8 +1,8 @@
 # Definitions
 
 Definitions are statements that create named symbols: functions, workbenches, modules and constants.
-Each definition will become a [Symbol](mu://ref/symbol).
-A definition must have a unique keyword (`fn`, `part`, `mod`), can have documentation (`///`) and qualifier (`pub`).
+Each definition will become a [Symbol](mu://ref/symbol). A definition must have a unique keyword
+(`fn`, `part`, `mod`), can have documentation (`///`) and qualifier (`pub`).
 
 ```mu,definitions
 /// Function definition to calculate the area of a circle.
@@ -27,7 +27,6 @@ Disc(radius = shapes::SIZE);
 ## Constant definitions
 
 ```mu
-
 ```
 
 ## Workbench definitions

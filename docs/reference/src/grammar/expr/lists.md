@@ -1,26 +1,14 @@
-# Lists
+# List expression
 
-A *list* is an ordered sequence of values in square brackets `[]`.
+A *list expressions* are syntax expressions to express *lists*. A *list* is an ordered sequence of
+values, in *list expression* they expressed in square brackets `[]`.
 
 ```mu,lists
-numbers = [1, 2, 3];
-lengths = [1, 2, 3]mm;
-range   = [1..4];     // [1, 2, 3, 4]
-first   = numbers[0]; // Element access
+numbers = [1, 2, 3];   // A list of three integers.
+lengths = [1, 2, 3]mm; // A list of three lengths in `mm`
+range   = [1..4];      // A range expression will result into a list of `[1, 2, 3, 4]`
+first   = numbers[0];  // Access to the first alement of list.
 ```
-
-A list 
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- List expression `[a, b, c]`, trailing comma
-- A unit behind a list applies to all elements, e.g. `[1, 2, 3]mm`
-- Range expressions `[start..end]`, which include the end, see
-  [Range Lists](../../types/lists/range.md)
-- Element access `list[index]`, and what happens out of bounds
-- Lists as arguments, see [List Expansion](../../eval/argument_match/list_expansion.md)
-
 
 ## Element access
 
