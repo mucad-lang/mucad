@@ -7,6 +7,7 @@ import {
   type MucadEditor,
   type MucadViewer,
   errorMessage,
+  examples,
   wasmCompiler,
 } from "mucad-web-components";
 import { confirm, openFile, readFile, saveFile, saveFileAs, writeFile } from "./native";
@@ -49,9 +50,17 @@ export interface DesktopApp {
   resetCamera(): void;
 }
 
+/** The code of an open file, its path, unless it is new, and its name, e.g. of an example. */
+interface OpenFile {
+  path?: string;
+  name?: string;
+  code: string;
+}
+
 /**
  * Start the desktop app in `root`, e.g. `document.body`, which it fills: one µcad file in the
- * editor, its model in the viewer and its diagnostics, in a dock.
+ * editor, its model in the viewer and its diagnostics, in a dock. It starts with a random
+ * example of the repository as template of a new file.
  */
 export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   root.classList.add("mucad-app");
@@ -79,15 +88,15 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   exporter.save = saveFile;
   exporter.addEventListener("export-error", (event) => showError(event.detail.message));
 
-  /** The open file, without path, if it is new, and its saved code. */
-  let file: { path?: string; code: string } = { code: "" };
+  /** The open file and its saved code. */
+  let file: OpenFile = { code: "" };
   /** The pending compilation after an edit. */
   let timer: number | undefined;
   /** Whether the camera looks at the whole model after the next compilation, e.g. of a new file. */
   let fitView = false;
 
   /** The name of the file, e.g. `brick.mu`. */
-  const name = () => file.path?.split(/[\\/]/).pop() ?? UNTITLED;
+  const name = () => file.path?.split(/[\\/]/).pop() ?? file.name ?? UNTITLED;
   /** Whether the code has unsaved changes. */
   const modified = () => editor.value !== file.code;
 
@@ -124,7 +133,7 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   }
 
   /** Edit `opened`, compile it and look at its whole model. */
-  function show(opened: { path?: string; code: string }) {
+  function show(opened: OpenFile) {
     file = opened;
     editor.value = opened.code;
     updateTitle();
@@ -195,6 +204,6 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
     if (!(await discardChanges())) event.preventDefault();
   });
 
-  show({ code: "" });
+  show(examples[Math.floor(Math.random() * examples.length)] ?? { code: "" });
   return app;
 }

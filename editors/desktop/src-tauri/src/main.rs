@@ -7,20 +7,11 @@
 // No additional console window on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use mucad_lang_base::{MUCAD_EXTENSIONS, Source};
 use percent_encoding::percent_decode_str;
 use std::path::{Path, PathBuf};
 use tauri::ipc::{InvokeBody, Request};
 use tauri_plugin_dialog::{DialogExt, FilePath};
-
-/// The extension of µcad files, e.g. of the file filter of the dialogs.
-const MUCAD_EXTENSION: &str = "mu";
-
-/// A µcad file: its path and its code.
-#[derive(serde::Serialize)]
-struct File {
-    path: String,
-    code: String,
-}
 
 /// The path of a file of a dialog.
 fn path(path: FilePath) -> Result<PathBuf, String> {
@@ -29,30 +20,31 @@ fn path(path: FilePath) -> Result<PathBuf, String> {
 
 /// Read the µcad file `path`.
 #[tauri::command]
-fn read_file(path: String) -> Result<File, String> {
-    let code = std::fs::read_to_string(&path).map_err(|error| format!("{path}: {error}"))?;
-    Ok(File { path, code })
+fn read_file(path: PathBuf) -> Result<Source, String> {
+    Source::load(&path).map_err(|error| format!("{}: {error}", path.display()))
 }
 
 /// Write the µcad `code` into the file `path`.
 #[tauri::command]
-fn write_file(path: String, code: String) -> Result<(), String> {
-    std::fs::write(&path, code).map_err(|error| format!("{path}: {error}"))
+fn write_file(path: PathBuf, code: String) -> Result<(), String> {
+    Source::from(code.as_str())
+        .save(&path)
+        .map_err(|error| format!("{}: {error}", path.display()))
 }
 
 /// Read a µcad file, which the user chooses in an open dialog, `None` after canceling it.
 #[tauri::command]
-async fn open_file(app: tauri::AppHandle) -> Result<Option<File>, String> {
+async fn open_file(app: tauri::AppHandle) -> Result<Option<Source>, String> {
     // The dialog blocks this thread of the async runtime, not the main thread.
     let Some(file) = app
         .dialog()
         .file()
-        .add_filter("µcad", &[MUCAD_EXTENSION])
+        .add_filter("µcad", MUCAD_EXTENSIONS)
         .blocking_pick_file()
     else {
         return Ok(None);
     };
-    read_file(path(file)?.to_string_lossy().into_owned()).map(Some)
+    read_file(path(file)?).map(Some)
 }
 
 /// Write the µcad `code` into a file, which the user chooses in a save dialog with the
@@ -62,17 +54,17 @@ async fn save_file_as(
     app: tauri::AppHandle,
     name: String,
     code: String,
-) -> Result<Option<String>, String> {
+) -> Result<Option<PathBuf>, String> {
     let Some(file) = app
         .dialog()
         .file()
         .set_file_name(&name)
-        .add_filter("µcad", &[MUCAD_EXTENSION])
+        .add_filter("µcad", MUCAD_EXTENSIONS)
         .blocking_save_file()
     else {
         return Ok(None);
     };
-    let path = path(file)?.to_string_lossy().into_owned();
+    let path = path(file)?;
     write_file(path.clone(), code)?;
     Ok(Some(path))
 }

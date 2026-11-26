@@ -12,19 +12,31 @@ export interface File {
   code: string;
 }
 
+/** A `Source` of `mucad_lang_base` of a file, as serde serializes it. */
+interface Source {
+  location: { kind: { Path: string } };
+  code: { inner: string };
+}
+
+/** The file of a source. */
+function file({ location, code }: Source): File {
+  return { path: location.kind.Path, code: code.inner };
+}
+
 /** Ask the user with a native dialog. */
 export function confirm(message: string): Promise<boolean> {
   return ask(message, { title: "µcad", kind: "warning" });
 }
 
 /** Read a µcad file, which the user chooses in an open dialog, `null` after canceling it. */
-export function openFile(): Promise<File | null> {
-  return invoke("open_file");
+export async function openFile(): Promise<File | null> {
+  const source = await invoke<Source | null>("open_file");
+  return source && file(source);
 }
 
 /** Read the µcad file `path`, e.g. of a dropped file. */
-export function readFile(path: string): Promise<File> {
-  return invoke("read_file", { path });
+export async function readFile(path: string): Promise<File> {
+  return file(await invoke<Source>("read_file", { path }));
 }
 
 /** Write `code` into the µcad file `path`. */

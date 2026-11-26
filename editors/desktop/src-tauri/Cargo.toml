@@ -17,8 +17,8 @@ publish = false
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+mucad-lang-base = { workspace = true }
 percent-encoding = "2"
-serde = { version = "1", features = ["derive"] }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
