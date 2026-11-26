@@ -1,7 +1,7 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Diagnostic, Severity } from "../compiler/types";
+import { type Diagnostic, type Severity, errorDiagnostic } from "../compiler/types";
 import { MucadElement, defineElement } from "./element";
 
 /** The symbol and the name of each severity, e.g. for its tooltip. */
@@ -19,6 +19,10 @@ const STYLE = `
   background: var(--primary);
   color: var(--bright);
   font: 0.8rem system-ui, sans-serif;
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 table {
@@ -57,7 +61,7 @@ td {
 /**
  * `<mucad-diagnostics>`: the errors, warnings and advices of a build as table, each with a
  * symbol and a color of its severity, its position in the code as `line:column` and its
- * message.
+ * message. Errors without position are added with `addError`, e.g. of saving a file.
  *
  * ```ts
  * diagnostics.diagnostics = result.diagnostics;
@@ -84,6 +88,11 @@ export class MucadDiagnostics extends MucadElement {
     this.render();
   }
 
+  /** Add an error without position in front of the diagnostics, e.g. of saving a file. */
+  addError(message: string) {
+    this.diagnostics = [errorDiagnostic(message), ...this.items];
+  }
+
   /** Whether there are no diagnostics. */
   get empty(): boolean {
     return this.items.length === 0;
@@ -106,7 +115,8 @@ function row(diagnostic: Diagnostic): HTMLTableRowElement {
     return cell;
   };
   cell("symbol", symbol).title = name;
-  cell("position", `${diagnostic.startLineNo}:${diagnostic.startColumn}`);
+  const { startLineNo: line, startColumn: column } = diagnostic;
+  cell("position", line > 0 ? `${line}:${column}` : "");
   cell("message", diagnostic.message);
   return row;
 }

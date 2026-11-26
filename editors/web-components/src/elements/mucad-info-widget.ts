@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { MucadElement, defineElement } from "./element";
+import { type MucadButton } from "./mucad-button";
+import "./mucad-button";
 
 /** The styles in the shadow root, with the colors of the µcad theme. */
 const STYLE = `
@@ -14,7 +16,7 @@ const STYLE = `
   font-size: 0.8rem;
 }
 
-button {
+.button {
   min-width: 2.2rem;
   justify-content: center;
 }
@@ -46,7 +48,7 @@ button {
   font-weight: bold;
 }
 
-.header button {
+.header .button {
   --button-height: 1.6rem;
   font-weight: normal;
 }
@@ -87,8 +89,8 @@ export class MucadInfoWidget extends MucadElement {
 
   private panel?: HTMLElement;
   private content?: HTMLElement;
-  private toggleAll?: HTMLButtonElement;
-  private button?: HTMLButtonElement;
+  private toggleAll?: MucadButton;
+  private button?: MucadButton;
   /** Whether the help has all actions, not only the basic ones. */
   private all = false;
 
@@ -103,7 +105,7 @@ export class MucadInfoWidget extends MucadElement {
     header.className = "header";
     const title = document.createElement("span");
     title.textContent = "Controls";
-    this.toggleAll = document.createElement("button");
+    this.toggleAll = document.createElement("mucad-button");
     this.toggleAll.addEventListener("click", () => {
       this.all = !this.all;
       void this.update();
@@ -112,7 +114,7 @@ export class MucadInfoWidget extends MucadElement {
     this.content = document.createElement("div");
     this.panel.append(header, this.content);
 
-    this.button = document.createElement("button");
+    this.button = document.createElement("mucad-button");
     this.button.textContent = "?";
     this.button.title = "Show the controls";
     this.button.setAttribute("aria-controls", "help");

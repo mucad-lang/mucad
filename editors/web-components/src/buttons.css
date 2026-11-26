@@ -45,7 +45,8 @@ select {
   border-color: var(--signal);
 }
 
-button:disabled {
+button:disabled,
+.button[disabled] {
   border-color: var(--darker);
   color: var(--darker);
   cursor: default;

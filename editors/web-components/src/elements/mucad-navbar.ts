@@ -4,6 +4,7 @@
 import logo from "../assets/logo.svg";
 import type { Documents } from "../services/documents";
 import { MucadElement, defineElement, dropdown } from "./element";
+import "./mucad-button";
 import "./navbar.css";
 
 /** The navigation bar, the children of the app are moved into `.actions` and `.links`. */
@@ -21,24 +22,24 @@ const TEMPLATE = `
       spellcheck="false"
       autocomplete="off"
     />
-    <button class="document-list-button" title="Show the documents" aria-expanded="false">▾</button>
+    <mucad-button class="document-list-button" title="Show the documents" aria-expanded="false">▾</mucad-button>
     <div class="document-list dropdown-panel" role="listbox" hidden></div>
   </span>
   <span class="actions"></span>
   <span class="status"></span>
   <div class="menu">
-    <button class="save" title="Save, format and compile the code">
+    <mucad-button class="save" title="Save, format and compile the code">
       Save <kbd class="shortcut-key">S</kbd>
-    </button>
-    <button class="compile">Compile <kbd class="shortcut-key">Enter</kbd></button>
+    </mucad-button>
+    <mucad-button class="compile">Compile <kbd class="shortcut-key">Enter</kbd></mucad-button>
     <label class="toggle" title="Compile after each change">
       <input type="checkbox" class="auto-update" checked />
       Auto-update
     </label>
-    <button class="format">Format <kbd class="shortcut-key">F</kbd></button>
+    <mucad-button class="format">Format <kbd class="shortcut-key">F</kbd></mucad-button>
     <nav class="links"></nav>
   </div>
-  <button class="menu-button" title="Menu" aria-expanded="false">☰</button>
+  <mucad-button class="menu-button" title="Menu" aria-expanded="false">☰</mucad-button>
 </header>
 `;
 
@@ -127,10 +128,10 @@ export class MucadNavbar extends MucadElement {
 
   private listen() {
     const name = this.element<HTMLInputElement>(".document-name");
-    const listButton = this.element<HTMLButtonElement>(".document-list-button");
+    const listButton = this.element<HTMLElement>(".document-list-button");
     const list = this.element<HTMLElement>(".document-list");
     const menu = this.element<HTMLElement>(".menu");
-    const menuButton = this.element<HTMLButtonElement>(".menu-button");
+    const menuButton = this.element<HTMLElement>(".menu-button");
 
     this.element(".save").addEventListener("click", () => this.emit("save"));
     this.element(".compile").addEventListener("click", () => this.emit("compile"));
@@ -158,7 +159,7 @@ export class MucadNavbar extends MucadElement {
     );
     // The menu is hidden after an action or link, but not after switching auto-update.
     menu.addEventListener("click", (event) => {
-      if ((event.target as Element).closest("button, a")) this.showMenu(false);
+      if ((event.target as Element).closest(".button, a")) this.showMenu(false);
     });
   }
 
@@ -183,7 +184,7 @@ export class MucadNavbar extends MucadElement {
         const shown = documents.get(key);
         const row = document.createElement("div");
         row.className = "document-row";
-        const button = document.createElement("button");
+        const button = document.createElement("mucad-button");
         button.setAttribute("role", "option");
         button.setAttribute("aria-selected", String(key === documents.shown));
         button.textContent = documents.isModified(shown) ? `${shown.name} ●` : shown.name;
@@ -193,7 +194,7 @@ export class MucadNavbar extends MucadElement {
         });
         row.append(button);
         if (shown.kind === "own") {
-          const remove = document.createElement("button");
+          const remove = document.createElement("mucad-button");
           remove.className = "document-delete";
           remove.title = `Delete ${shown.name}`;
           remove.textContent = "✕";

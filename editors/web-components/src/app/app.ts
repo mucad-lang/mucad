@@ -4,11 +4,15 @@
 import { errorMessage } from "../compiler/types";
 import { wasmCompiler } from "../compiler/wasm";
 import { Dock } from "../dock";
+import type { MucadConsole } from "../elements/mucad-console";
+import type { MucadDiagnostics } from "../elements/mucad-diagnostics";
 import type { MucadEditor } from "../elements/mucad-editor";
 import type { MucadExportButton } from "../elements/mucad-export-button";
 import type { MucadNavbar } from "../elements/mucad-navbar";
 import type { MucadShareMenu } from "../elements/mucad-share-menu";
 import type { MucadViewer } from "../elements/mucad-viewer";
+import "../elements/mucad-console";
+import "../elements/mucad-diagnostics";
 import "../elements/mucad-editor";
 import "../elements/mucad-export-button";
 import "../elements/mucad-navbar";
@@ -41,7 +45,8 @@ export interface AppOptions {
 
 /**
  * Start the µcad editor app in `root`, e.g. `document.body`, which it fills: the navigation bar
- * with the share menu above the dock with the code, the view and the diagnostics.
+ * with the share menu above the dock with the code, the view, the diagnostics and the console,
+ * which are hidden while they are empty.
  *
  * The elements have IDs, e.g. `editor`, so there is one app in a page.
  */
@@ -54,19 +59,28 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
   const navbar = root.querySelector("mucad-navbar") as MucadNavbar;
   const editor = element<MucadEditor>("editor");
   const viewer = element<MucadViewer>("view");
-  const diagnostics = element<HTMLPreElement>("diagnostics");
+  const diagnostics = element<MucadDiagnostics>("diagnostics");
+  const output = element<MucadConsole>("console");
   const exportButton = element<MucadExportButton>("export");
   const shareMenu = element<MucadShareMenu>("share");
 
-  new Dock(
+  const dock = new Dock(
     element("dock"),
     [
       { id: "editor", title: "Code", element: editor },
       { id: "view", title: "View", element: viewer },
       { id: "diagnostics", title: "Diagnostics", element: diagnostics },
+      { id: "console", title: "Console", element: output },
     ],
     "view",
   );
+
+  /** Hide the diagnostics and the console while they are empty. */
+  function updatePanels() {
+    dock.setVisible("diagnostics", !diagnostics.empty);
+    dock.setVisible("console", !output.empty);
+  }
+  updatePanels();
 
   const compiler = await wasmCompiler();
   const session = compiler.session();
@@ -104,9 +118,10 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
     setCompileModified(false);
     const result = await session.build(code);
     if (!result) return;
-    diagnostics.textContent = result.report;
+    diagnostics.diagnostics = result.diagnostics;
+    output.lines = result.output;
+    updatePanels();
     editor.setDiagnostics(result.diagnostics);
-    diagnostics.classList.toggle("error", !result.success);
     viewer.show(result.geometry);
     const modelType = result.geometry.kind === "none" ? undefined : result.geometry.kind;
 
@@ -202,8 +217,8 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
 
   /** Show an error, e.g. of a shared link, in front of the diagnostics of the shown code. */
   function showError(error: string) {
-    diagnostics.textContent = `${error}\n\n${diagnostics.textContent}`;
-    diagnostics.classList.add("error");
+    diagnostics.addError(error);
+    updatePanels();
   }
 
   /** Show the error of a shared link in front of the diagnostics of the shown code. */

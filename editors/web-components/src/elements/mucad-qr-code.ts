@@ -4,6 +4,7 @@
 import type { Compiler } from "../compiler/types";
 import { download } from "../platform";
 import { MucadElement, defineElement } from "./element";
+import "./mucad-button";
 
 /** The number of modules of the quiet zone around a QR code. */
 const QR_QUIET_ZONE = 4;
@@ -54,7 +55,7 @@ export class MucadQrCode extends MucadElement {
 
   protected create() {
     this.canvas = document.createElement("canvas");
-    const button = document.createElement("button");
+    const button = document.createElement("mucad-button");
     button.textContent = "Download QR code as PNG";
     button.addEventListener("click", () => this.saveImage());
     this.append(this.canvas, button);

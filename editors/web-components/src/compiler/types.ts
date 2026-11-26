@@ -67,6 +67,12 @@ export interface Diagnostic {
   deprecated: boolean;
 }
 
+/** An error without position in the code, e.g. of rendering a model or of saving a file. */
+export function errorDiagnostic(message: string): Diagnostic {
+  const position = { startLineNo: 0, startColumn: 0, endLineNo: 0, endColumn: 0 };
+  return { message, severity: "error", ...position, deprecated: false };
+}
+
 /** The result of building code: its diagnostics and the geometry of its model. */
 export interface BuildResult {
   /** Whether the code was compiled and rendered without errors. */

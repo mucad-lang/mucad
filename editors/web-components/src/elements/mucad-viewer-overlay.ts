@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { MucadElement, defineElement } from "./element";
+import { type MucadButton } from "./mucad-button";
+import "./mucad-button";
 
 /** The corners of the overlay, whose slots hold its widgets. */
 export const CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
@@ -77,8 +79,8 @@ export class MucadViewerOverlay extends MucadElement {
   }
 
   /** The button, which resets the camera. */
-  private resetButton(): HTMLButtonElement {
-    const button = document.createElement("button");
+  private resetButton(): MucadButton {
+    const button = document.createElement("mucad-button");
     button.textContent = "Reset camera";
     button.title = "Look at the whole model";
     button.addEventListener("click", () => this.emit("reset-camera"));

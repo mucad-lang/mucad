@@ -22,18 +22,6 @@
   height: 100%;
 }
 
-.mucad-app #diagnostics {
-  margin: 0;
-  padding: 0.5rem 1rem;
-  overflow: auto;
-  color: var(--brighter);
-  font-size: 0.8rem;
-}
-
-.mucad-app #diagnostics.error {
-  color: var(--complementary);
-}
-
 .mucad-app .codeberg-icon,
 .mucad-app .rustservices-icon {
   display: inline-block;

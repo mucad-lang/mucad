@@ -4,7 +4,8 @@
 import type { BuildResult, CompilerSession, ExportFormat } from "../compiler/types";
 import { errorMessage } from "../compiler/types";
 import { download } from "../platform";
-import { MucadElement, defineElement } from "./element";
+import { defineElement } from "./element";
+import { MucadButton } from "./mucad-button";
 
 /** The caption, the description and the MIME type of the files of each export format. */
 const FORMATS: Record<ExportFormat, { caption: string; title: string; type: string }> = {
@@ -35,11 +36,9 @@ export function exportFormat(result: BuildResult): ExportFormat | undefined {
 }
 
 /**
- * `<mucad-export-button>`: a button, which exports the model of the last build of a compiler
- * session in its format, see `exportFormat`, e.g. `Export STL`. It is disabled without model.
- *
- * The button is in the light DOM, so that it is styled like the other buttons of its page. The
- * content of the element follows the caption in the button, e.g. a shortcut key.
+ * `<mucad-export-button>`: a `<mucad-button>`, which exports the model of the last build of a
+ * compiler session in its format, see `exportFormat`, e.g. `Export STL`. It is disabled without
+ * model. The content of the element follows the caption, e.g. a shortcut key.
  *
  * Events: `export-error` with the message as `detail.message`, e.g. of a render error.
  *
@@ -49,7 +48,7 @@ export function exportFormat(result: BuildResult): ExportFormat | undefined {
  * button.update(await session.build(code));
  * ```
  */
-export class MucadExportButton extends MucadElement {
+export class MucadExportButton extends MucadButton {
   /** The session, whose model is exported. */
   session?: CompilerSession;
   /** The name of the exported file without extension, e.g. of the document. */
@@ -57,22 +56,15 @@ export class MucadExportButton extends MucadElement {
   /** Saves an exported file, by default with a download. */
   save: (name: string, data: Blob) => Promise<void> = download;
 
-  private button?: HTMLButtonElement;
   private caption?: HTMLSpanElement;
   private format?: ExportFormat;
 
   protected create() {
-    this.button = document.createElement("button");
+    super.create();
     this.caption = document.createElement("span");
-    this.button.append(this.caption, ...this.childNodes);
-    this.button.addEventListener("click", () => void this.export());
-    this.append(this.button);
+    this.prepend(this.caption);
+    this.addEventListener("click", () => void this.export());
     this.show();
-  }
-
-  /** Whether there is no model to export. */
-  get disabled(): boolean {
-    return !this.format;
   }
 
   /** Show the export format of the model of a build of the session. */
@@ -94,12 +86,12 @@ export class MucadExportButton extends MucadElement {
     }
   }
 
+  /** Show the caption of the format, the button is disabled without model. */
   private show() {
-    if (!this.button || !this.caption) return;
     const format = this.format && FORMATS[this.format];
-    this.caption.textContent = format?.caption ?? "Export";
-    this.button.title = format?.title ?? "There is no model to export";
-    this.button.disabled = !format;
+    if (this.caption) this.caption.textContent = format?.caption ?? "Export";
+    this.title = format?.title ?? "There is no model to export";
+    this.disabled = !format;
   }
 }
 

@@ -54,12 +54,7 @@ mucad-navbar {
   display: none;
 }
 
-.dropdown-panel mucad-export-button {
-  display: block;
-  width: 100%;
-}
-
-.dropdown-panel button {
+.dropdown-panel .button {
   width: 100%;
   margin-left: 0;
   justify-content: center;
