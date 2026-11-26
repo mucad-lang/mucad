@@ -42,6 +42,12 @@ export interface DesktopApp {
   saveAs(): Promise<void>;
   /** Export the model, e.g. as STL. */
   exportModel(): Promise<void>;
+  /** Close the window, after asking to discard the unsaved changes. */
+  quit(): Promise<void>;
+  /** Undo the last edit of the code. */
+  undo(): void;
+  /** Redo the last undone edit of the code. */
+  redo(): void;
   /** Compile the code at once. */
   compile(): void;
   /** Format the code. */
@@ -184,6 +190,9 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
       updateTitle();
     }),
     exportModel: () => exporter.export(),
+    quit: () => getCurrentWindow().close(),
+    undo: () => editor.editor.trigger("menu", "undo", null),
+    redo: () => editor.editor.trigger("menu", "redo", null),
     compile: compileNow,
     format: () => editor.format(),
     resetCamera: () => viewer.resetCamera(),

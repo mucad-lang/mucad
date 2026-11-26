@@ -1,10 +1,11 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The permissions of the main window: native dialogs, its title and asking before closing",
+  "description": "The permissions of the main window: native dialogs, its title, the events of the menu and asking before closing",
   "windows": ["main"],
   "permissions": [
     "core:default",
+    "core:window:allow-close",
     "core:window:allow-destroy",
     "core:window:allow-set-title",
     "dialog:allow-ask"

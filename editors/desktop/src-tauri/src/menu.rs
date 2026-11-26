@@ -1,0 +1,141 @@
+// Copyright © 2026 The µcad authors <info@mucad.org>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! The standard menu of the desktop app, like in OpenSCAD: File, Edit, Design, View and Help.
+//! On macOS, About and Quit are in the menu of the app in front of them.
+//!
+//! The items of the actions of the app are sent as event `menu` with their ID to the frontend,
+//! e.g. `save`. Cut, copy, paste and select all are native, the links of Help are opened in the
+//! browser.
+
+use tauri::{
+    AppHandle, Emitter, Runtime,
+    menu::{AboutMetadata, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu},
+};
+use tauri_plugin_opener::OpenerExt;
+
+/// The documentation of µcad, opened by Help.
+const DOCUMENTATION_URL: &str = "https://docs.mucad.org/latest/tutorials";
+
+/// The issues of µcad, opened by Help to report a bug.
+const ISSUES_URL: &str = "https://codeberg.org/mucad/mucad/issues";
+
+/// The menu of the app.
+pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
+    let item = |id: &str, text: &str, accelerator: Option<&str>| {
+        MenuItem::with_id(app, id, text, true, accelerator)
+    };
+    let separator = || PredefinedMenuItem::separator(app);
+    let about = PredefinedMenuItem::about(
+        app,
+        Some("About µcad"),
+        Some(AboutMetadata {
+            name: Some("µcad".into()),
+            version: Some(app.package_info().version.to_string()),
+            comments: Some("A CAD programming language for everybody".into()),
+            website: Some("https://mucad.org".into()),
+            license: Some("AGPL-3.0-or-later".into()),
+            ..Default::default()
+        }),
+    )?;
+
+    let quit = item("quit", "Quit", Some("CmdOrCtrl+Q"))?;
+    // macOS shows About and Quit in the menu of the app.
+    let mac = cfg!(target_os = "macos");
+
+    let mut file_items: Vec<&dyn IsMenuItem<R>> = Vec::new();
+    let (new, open) = (
+        item("new", "New", Some("CmdOrCtrl+N"))?,
+        item("open", "Open…", Some("CmdOrCtrl+O"))?,
+    );
+    let (save, save_as) = (
+        item("save", "Save", Some("CmdOrCtrl+S"))?,
+        item("save_as", "Save As…", Some("CmdOrCtrl+Shift+S"))?,
+    );
+    let export = item("export", "Export…", Some("CmdOrCtrl+E"))?;
+    let separators = [separator()?, separator()?, separator()?];
+    file_items.extend([
+        &new as &dyn IsMenuItem<R>,
+        &open,
+        &separators[0],
+        &save,
+        &save_as,
+    ]);
+    file_items.extend([&separators[1] as &dyn IsMenuItem<R>, &export]);
+    if !mac {
+        file_items.extend([&separators[2] as &dyn IsMenuItem<R>, &quit]);
+    }
+    let file = Submenu::with_items(app, "File", true, &file_items)?;
+    let edit = Submenu::with_items(
+        app,
+        "Edit",
+        true,
+        &[
+            &item("undo", "Undo", Some("CmdOrCtrl+Z"))?,
+            &item("redo", "Redo", Some("CmdOrCtrl+Shift+Z"))?,
+            &separator()?,
+            &PredefinedMenuItem::cut(app, None)?,
+            &PredefinedMenuItem::copy(app, None)?,
+            &PredefinedMenuItem::paste(app, None)?,
+            &PredefinedMenuItem::select_all(app, None)?,
+            &separator()?,
+            &item("format", "Format", Some("CmdOrCtrl+Shift+F"))?,
+        ],
+    )?;
+    let design = Submenu::with_items(
+        app,
+        "Design",
+        true,
+        &[&item("compile", "Compile", Some("F5"))?],
+    )?;
+    let view = Submenu::with_items(
+        app,
+        "View",
+        true,
+        &[&item("reset_camera", "Reset Camera", None)?],
+    )?;
+    let (documentation, report_bug, help_separator) = (
+        item("documentation", "Documentation", None)?,
+        item("report_bug", "Report a Bug", None)?,
+        separator()?,
+    );
+    let mut help_items: Vec<&dyn IsMenuItem<R>> = vec![&documentation, &report_bug];
+    if !mac {
+        help_items.extend([&help_separator as &dyn IsMenuItem<R>, &about]);
+    }
+    let help = Submenu::with_items(app, "Help", true, &help_items)?;
+
+    let app_separator = separator()?;
+    let app_menu = match mac {
+        true => Some(Submenu::with_items(
+            app,
+            "µcad",
+            true,
+            &[&about, &app_separator, &quit],
+        )?),
+        false => None,
+    };
+    let mut menus: Vec<&dyn IsMenuItem<R>> = Vec::new();
+    if let Some(app_menu) = &app_menu {
+        menus.push(app_menu);
+    }
+    menus.extend([&file as &dyn IsMenuItem<R>, &edit, &design, &view, &help]);
+    Menu::with_items(app, &menus)
+}
+
+/// Open the links of Help in the browser, send the other items to the frontend.
+pub fn on_menu_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
+    let url = match event.id().as_ref() {
+        "documentation" => DOCUMENTATION_URL,
+        "report_bug" => ISSUES_URL,
+        id => {
+            if let Err(error) = app.emit("menu", id) {
+                eprintln!("Cannot send the menu item {id}: {error}");
+            }
+            return;
+        }
+    };
+    if let Err(error) = app.opener().open_url(url, None::<&str>) {
+        eprintln!("Cannot open {url}: {error}");
+    }
+}
