@@ -36,6 +36,15 @@ pub struct Theme {
     /// The color of guides, e.g. inference lines.
     #[serde(with = "hex")]
     pub guide: Color,
+    /// The color of errors, e.g. in a list of diagnostics.
+    #[serde(with = "hex")]
+    pub error: Color,
+    /// The color of warnings, e.g. in a list of diagnostics.
+    #[serde(with = "hex")]
+    pub warning: Color,
+    /// The color of advices, e.g. in a list of diagnostics.
+    #[serde(with = "hex")]
+    pub advice: Color,
 }
 
 impl Default for Theme {
@@ -50,6 +59,9 @@ impl Default for Theme {
             complementary: hex("#C5221F"),
             signal: hex("#FF9F0A"),
             guide: hex("#00B4D8"),
+            error: hex("#E5534B"),
+            warning: hex("#D29922"),
+            advice: hex("#4FA8D1"),
         }
     }
 }

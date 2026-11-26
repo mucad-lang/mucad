@@ -1,0 +1,120 @@
+// Copyright © 2026 The µcad authors <info@mucad.org>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import type { Diagnostic, Severity } from "../compiler/types";
+import { MucadElement, defineElement } from "./element";
+
+/** The symbol and the name of each severity, e.g. for its tooltip. */
+const SEVERITIES: Record<Severity, { symbol: string; name: string }> = {
+  error: { symbol: "✖", name: "Error" },
+  warning: { symbol: "▲", name: "Warning" },
+  advice: { symbol: "●", name: "Advice" },
+};
+
+/** The styles in the shadow root, with the colors of the severities of the theme. */
+const STYLE = `
+:host {
+  display: block;
+  overflow: auto;
+  background: var(--primary);
+  color: var(--bright);
+  font: 0.8rem system-ui, sans-serif;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+td {
+  padding: 0.2rem 0.5rem;
+  vertical-align: top;
+  border-bottom: 1px solid color-mix(in srgb, var(--darker) 40%, transparent);
+}
+
+.symbol {
+  width: 1rem;
+  text-align: center;
+}
+
+.position {
+  width: 1%;
+  white-space: nowrap;
+  font-family: monospace;
+  color: var(--bright);
+}
+
+.message {
+  white-space: pre-wrap;
+  color: var(--brighter);
+}
+
+.error .symbol { color: var(--error); }
+.warning .symbol { color: var(--warning); }
+.advice .symbol { color: var(--advice); }
+`;
+
+/**
+ * `<mucad-diagnostics>`: the errors, warnings and advices of a build as table, each with a
+ * symbol and a color of its severity, its position in the code as `line:column` and its
+ * message.
+ *
+ * ```ts
+ * diagnostics.diagnostics = result.diagnostics;
+ * ```
+ */
+export class MucadDiagnostics extends MucadElement {
+  private items: Diagnostic[] = [];
+  private body?: HTMLTableSectionElement;
+
+  protected create() {
+    const table = document.createElement("table");
+    this.body = table.createTBody();
+    this.createShadow(STYLE).append(table);
+    this.render();
+  }
+
+  /** The shown diagnostics. */
+  get diagnostics(): Diagnostic[] {
+    return this.items;
+  }
+
+  set diagnostics(diagnostics: Diagnostic[]) {
+    this.items = diagnostics;
+    this.render();
+  }
+
+  /** Whether there are no diagnostics. */
+  get empty(): boolean {
+    return this.items.length === 0;
+  }
+
+  private render() {
+    this.body?.replaceChildren(...this.items.map(row));
+  }
+}
+
+/** The row of a diagnostic. */
+function row(diagnostic: Diagnostic): HTMLTableRowElement {
+  const { symbol, name } = SEVERITIES[diagnostic.severity];
+  const row = document.createElement("tr");
+  row.className = diagnostic.severity;
+  const cell = (className: string, text: string) => {
+    const cell = row.insertCell();
+    cell.className = className;
+    cell.textContent = text;
+    return cell;
+  };
+  cell("symbol", symbol).title = name;
+  cell("position", `${diagnostic.startLineNo}:${diagnostic.startColumn}`);
+  cell("message", diagnostic.message);
+  return row;
+}
+
+defineElement("mucad-diagnostics", MucadDiagnostics);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "mucad-diagnostics": MucadDiagnostics;
+  }
+}
