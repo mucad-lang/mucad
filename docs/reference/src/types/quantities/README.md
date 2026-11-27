@@ -12,7 +12,7 @@ unit.
 - Units of a quantity and their conversion, e.g. `1in` is `25.4mm`
 - Scalars without a unit and percentages
 
-<!-- mucad:units() -->
+<!-- mucad:units -->
 
 ## Quantities
 

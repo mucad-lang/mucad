@@ -13,7 +13,7 @@ A call fails, if its arguments do not match the parameters.
 
 ## Unexpected argument
 
-```mu,unexpected_argument&result=fail
+```mu,unexpected_argument
 use std::geo2d::*;
 
 Circle(5mm, foo = 1);

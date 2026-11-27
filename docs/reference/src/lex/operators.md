@@ -4,8 +4,8 @@ Operators combine values, e.g. arithmetic on quantities and boolean operations o
 
 ## Binary operators
 
-<!-- mucad:binary_operators() -->
+<!-- mucad:binary_operators -->
 
 ## Unary operators
 
-<!-- mucad:unary_operators() -->
+<!-- mucad:unary_operators -->

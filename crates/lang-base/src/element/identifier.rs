@@ -74,15 +74,11 @@ impl Identifier {
 
     /// Check if this is a valid identifier (contains only `A`-`Z`, `a`-`z` or `_`).
     pub fn is_valid(&self) -> bool {
-        let str = self.0.as_str();
-
-        // Check if is empty.
-        let Some(start) = str.chars().next() else {
-            return false;
-        };
-
-        (start == '_' || start.is_ascii_alphabetic())
-            && str.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+        let mut chars = self.0.as_str().chars();
+        chars
+            .next()
+            .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+            && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
     }
 
     /// Returns if the identifier is written in `case`, e.g. `MY_VALUE` in `UPPER_SNAKE_CASE`.

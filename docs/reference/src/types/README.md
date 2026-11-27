@@ -12,4 +12,4 @@ Every value has a type, which is checked, e.g. when arguments are matched to par
 - The `Any` type
 - Type errors and how they are reported
 
-<!-- mucad:types() -->
+<!-- mucad:types -->

@@ -29,11 +29,9 @@ Disc(5mm);
 ```mu,invalid_model_attributes
 #[color = 42] // error: Invalid value of attribute `color`: Cannot convert value 42 to Color
 a = std::geo2d::Circle(radius = 1mm);
-#[color = "no color"] // error: Invalid value of attribute `color`: Cannot convert to color: Unknown
-                      // color name: no color
+#[color = "no color"] // error
 b = std::geo2d::Circle(radius = 1mm);
-#[resolution = 10°] // error: Invalid value of attribute `resolution`: Cannot convert value 10° to
-                    // Length or Scalar
+#[resolution = 10°] // error
 c = std::geo2d::Circle(radius = 1mm);
 #[color = "red"] // error: Attributes can only be attached to models, not to `42`
 x = 42;
