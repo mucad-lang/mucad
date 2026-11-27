@@ -30,6 +30,16 @@ table {
   border-collapse: collapse;
 }
 
+tr.link {
+  cursor: pointer;
+}
+
+tr.link:hover,
+tr.link:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--darker) 35%, transparent);
+}
+
 td {
   padding: 0.2rem 0.5rem;
   vertical-align: top;
@@ -62,6 +72,9 @@ td {
  * `<mucad-diagnostics>`: the errors, warnings and advices of a build as table, each with a
  * symbol and a color of its severity, its position in the code as `line:column` and its
  * message. Errors without position are added with `addError`, e.g. of saving a file.
+ *
+ * Events: `select-diagnostic` with the diagnostic as `detail`, when an entry with a position is
+ * clicked or activated with Enter, e.g. to select its code in the editor.
  *
  * ```ts
  * diagnostics.diagnostics = result.diagnostics;
@@ -99,7 +112,22 @@ export class MucadDiagnostics extends MucadElement {
   }
 
   private render() {
-    this.body?.replaceChildren(...this.items.map(row));
+    this.body?.replaceChildren(...this.items.map((diagnostic) => this.row(diagnostic)));
+  }
+
+  /** The row of a diagnostic, which selects it, if it has a position. */
+  private row(diagnostic: Diagnostic): HTMLTableRowElement {
+    const element = row(diagnostic);
+    if (diagnostic.startLineNo > 0) {
+      element.className += " link";
+      element.tabIndex = 0;
+      element.title = "Show in the code";
+      element.addEventListener("click", () => this.emit("select-diagnostic", diagnostic));
+      element.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") this.emit("select-diagnostic", diagnostic);
+      });
+    }
+    return element;
   }
 }
 
@@ -126,5 +154,8 @@ defineElement("mucad-diagnostics", MucadDiagnostics);
 declare global {
   interface HTMLElementTagNameMap {
     "mucad-diagnostics": MucadDiagnostics;
+  }
+  interface HTMLElementEventMap {
+    "select-diagnostic": CustomEvent<Diagnostic>;
   }
 }
