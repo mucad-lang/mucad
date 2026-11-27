@@ -15,7 +15,7 @@ pub mod ast;
 pub mod token;
 
 mod keyword;
-pub use keyword::Keyword;
+pub use keyword::{Keyword, KeywordInfo};
 
 #[cfg(feature = "parser")]
 use mucad_lang_base::{IssueList, ToHash};

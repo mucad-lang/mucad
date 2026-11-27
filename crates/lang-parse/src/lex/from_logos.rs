@@ -46,7 +46,7 @@ fn map_token(token: Spanned<LogosToken>) -> impl Iterator<Item = Spanned<Token>>
             token.span,
             match i.parse::<Keyword>() {
                 Ok(keyword) => Token::Keyword(keyword),
-                Err(()) => Token::Identifier(i),
+                Err(_) => Token::Identifier(i),
             },
         ))),
         LogosToken::Unit(u) => Either::Left(once(Spanned::new(token.span, Token::Unit(u)))),
