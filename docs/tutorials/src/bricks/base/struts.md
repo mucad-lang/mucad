@@ -16,7 +16,7 @@ Circle(diameter = 6.51mm) - Circle(diameter = 4.8mm);
 We can also abbreviate `diameter` by simply writing `d`. Moreover, we can improve it slightly by
 storing the expression `Circle(d = 6.51mm) - Circle(d = 4.8mm)` in a value, say `strut`.
 
-```mu,circle
+```mu,circle_named
 strut = Circle(d = 6.51mm) - Circle(d = 4.8mm);
 ```
 

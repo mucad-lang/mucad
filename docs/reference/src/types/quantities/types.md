@@ -9,4 +9,4 @@ The quantity types are `Scalar`, `Length`, `Area`, `Volume`, `Angle`, `Weight` a
 - Each quantity type with its base unit and its units
 - Results of multiplications and divisions, e.g. `Length * Length` is `Area`
 
-<!-- mucad:quantity_types() -->
+<!-- mucad:quantity_types -->

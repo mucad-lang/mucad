@@ -112,7 +112,7 @@ std::geo2d::Frame(width, height, thickness);
 Instead of writing `std::geo2d::Frame`, we can use a `use` statement to *import* the `Frame` sketch
 from the standard library:
 
-```mu,frame
+```mu,frame_use
 use std::geo2d::Frame;
 
 thickness = 1.2mm;

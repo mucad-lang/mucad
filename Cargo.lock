@@ -5051,6 +5051,7 @@ name = "mdbook-mucad"
 version = "0.6.3"
 dependencies = [
  "mdbook-preprocessor",
+ "mucad-docgen",
  "mucad-lang-markdown",
  "serde_json",
 ]
@@ -5271,7 +5272,10 @@ dependencies = [
  "mucad-builtin",
  "mucad-lang-base",
  "mucad-lang-markdown",
+ "mucad-lang-parse",
  "mucad-lang-resolve",
+ "mucad-lang-types",
+ "strum",
 ]
 
 [[package]]
@@ -5443,6 +5447,7 @@ dependencies = [
  "mucad-lang-base",
  "mucad-macros",
  "serde",
+ "strum",
  "test-case",
  "thiserror 2.0.21",
 ]

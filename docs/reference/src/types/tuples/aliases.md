@@ -9,7 +9,7 @@ Tuple aliases are names for common tuple types, e.g. `Vec2` for `(x: Scalar, y: 
 - The builtin aliases, e.g. `Vec2`, `Vec3`, `Size2`, `Color`
 - Where aliases are used, e.g. in the parameters of the standard library
 
-<!-- mucad:tuple_aliases() -->
+<!-- mucad:tuple_aliases -->
 
 ## Tuple aliases
 
