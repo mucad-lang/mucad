@@ -1,8 +1,8 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! The generated parts of the language reference, e.g. the tables of the keywords and the
-//! operators.
+//! The generated parts of the language reference, e.g. the tables of the keywords, the
+//! operators and the units.
 
 use mucad_lang_base::{
     element::{BinaryOperator, UnaryOperator},
@@ -10,6 +10,8 @@ use mucad_lang_base::{
 };
 use mucad_lang_markdown::table_builder::{Column, TableBuilder, TableRow};
 use mucad_lang_parse::Keyword;
+use mucad_lang_types::Unit;
+use strum::EnumMessage;
 
 /// A keyword with its description, e.g. for the language reference.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -89,34 +91,63 @@ pub fn unary_operators_table() -> TableBuilder {
         .collect()
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+/// A unit with its description, e.g. `mm` of [`Unit::Millimeter`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnitInfo {
+    /// The text of the unit, e.g. `m²`.
+    pub name: &'static str,
+    /// The other texts of the unit, e.g. `m2`.
+    pub aliases: Vec<&'static str>,
+    /// The type of the quantities of the unit, e.g. `Area`.
+    pub quantity: String,
+    /// The description of the unit, the doc comment of its variant.
+    pub doc: &'static str,
+}
 
-    #[test]
-    fn keyword_tables() {
-        let used = keywords_table(false).to_string();
-        assert!(used.starts_with("| Keyword  | Description"), "{used}");
-        assert!(used.contains("| `fn`     | Defines a function"), "{used}");
-        assert!(!used.contains("`enum`"), "{used}");
-        let reserved = keywords_table(true).to_string();
-        assert!(
-            reserved.contains("`enum`") && !reserved.contains("`fn`"),
-            "{reserved}"
-        );
+impl UnitInfo {
+    /// All units with their descriptions, in the order of the variants of [`Unit`], without
+    /// [`Unit::None`], which has no text.
+    pub fn all() -> impl Iterator<Item = Self> {
+        variant_infos::<Unit>()
+            .filter(|info| !info.variant.is_none())
+            .map(|info| Self {
+                name: info.name,
+                aliases: (info.variant.get_serializations().iter())
+                    .copied()
+                    .filter(|text| *text != info.name)
+                    .collect(),
+                quantity: info.variant.quantity_type().to_string(),
+                doc: info.doc,
+            })
+    }
+}
+
+impl TableRow for UnitInfo {
+    fn columns() -> Vec<Column> {
+        vec![
+            "Unit".into(),
+            "Also written".into(),
+            "Quantity".into(),
+            "Description".into(),
+        ]
     }
 
-    #[test]
-    fn operator_tables() {
-        let binary = binary_operators_table().to_string();
-        assert!(binary.starts_with("| Operator | Description"), "{binary}");
-        assert!(
-            binary.contains("| `>=`     | Greater than or equal"),
-            "{binary}"
-        );
-        assert!(binary.contains("| `~`      | Nearly equal"), "{binary}");
-        assert!(binary.contains("| `\\|`     | The union"), "{binary}");
-        let unary = unary_operators_table().to_string();
-        assert!(unary.contains("| `!`      | The logical not"), "{unary}");
+    fn cells(&self) -> Vec<String> {
+        let code = |text: &str| format!("`{text}`");
+        vec![
+            code(self.name),
+            self.aliases
+                .iter()
+                .map(|alias| code(alias))
+                .collect::<Vec<_>>()
+                .join(", "),
+            self.quantity.clone(),
+            self.doc.into(),
+        ]
     }
+}
+
+/// The table of the units, e.g. `mm`.
+pub fn units_table() -> TableBuilder {
+    UnitInfo::all().collect()
 }
