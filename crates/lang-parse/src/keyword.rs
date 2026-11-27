@@ -3,12 +3,12 @@
 
 //! Keywords in the µcad languages. Keywords cannot be used as identifiers.
 
-use strum::{EnumMessage, EnumProperty, IntoEnumIterator};
+use strum::EnumProperty;
 
 /// A keyword, e.g. `fn`, which cannot be used as an identifier.
 ///
 /// The doc comment of a variant describes the keyword, e.g. in the language reference, see
-/// [`Keyword::infos`]. Reserved keywords have the property `reserved`.
+/// `mucad_lang_base::variant_infos`. Reserved keywords have the property `reserved`.
 #[derive(
     Debug,
     Clone,
@@ -113,17 +113,6 @@ pub enum Keyword {
     Unit,
 }
 
-/// A keyword with its description, e.g. for the language reference.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct KeywordInfo {
-    /// The text of the keyword, e.g. `fn`.
-    pub name: &'static str,
-    /// The description of the keyword, the doc comment of its variant.
-    pub doc: &'static str,
-    /// Whether the keyword is reserved for the future, see [`Keyword::is_reserved`].
-    pub reserved: bool,
-}
-
 impl Keyword {
     /// The text of the keyword, e.g. `fn`.
     pub fn as_str(self) -> &'static str {
@@ -134,20 +123,6 @@ impl Keyword {
     /// it has no meaning yet, but cannot be used as an identifier.
     pub fn is_reserved(self) -> bool {
         self.get_bool("reserved").unwrap_or(false)
-    }
-
-    /// The keyword with its description.
-    pub fn info(self) -> KeywordInfo {
-        KeywordInfo {
-            name: self.as_str(),
-            doc: self.get_documentation().unwrap_or_default(),
-            reserved: self.is_reserved(),
-        }
-    }
-
-    /// All keywords with their descriptions, in the order of the variants.
-    pub fn infos() -> impl Iterator<Item = KeywordInfo> {
-        Self::iter().map(Self::info)
     }
 }
 
@@ -170,13 +145,21 @@ mod tests {
 
     /// Every keyword has a description, reserved keywords are marked.
     #[test]
-    fn keyword_infos() {
-        assert!(Keyword::infos().all(|info| !info.doc.is_empty()));
-        let info = Keyword::Fn.info();
-        assert_eq!(info.name, "fn");
-        assert!(info.doc.starts_with("Defines a function"), "{}", info.doc);
-        assert!(!info.reserved);
-        assert!(Keyword::Enum.info().reserved);
-        assert_eq!(Keyword::infos().filter(|info| info.reserved).count(), 14);
+    fn keyword_docs() {
+        let infos: Vec<_> = mucad_lang_base::variant_infos::<Keyword>().collect();
+        assert!(infos.iter().all(|info| !info.doc.is_empty()));
+        assert!(
+            infos[3].doc.starts_with("Defines a function"),
+            "{}",
+            infos[3].doc
+        );
+        assert!(!Keyword::Fn.is_reserved());
+        assert!(Keyword::Enum.is_reserved());
+        assert_eq!(
+            Keyword::iter()
+                .filter(|keyword| keyword.is_reserved())
+                .count(),
+            14
+        );
     }
 }
