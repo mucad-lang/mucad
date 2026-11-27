@@ -130,9 +130,15 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
     exportButton.update(result);
   }
 
-  /** Name the exported files after the shown document. */
+  /** Name the exported files after the shown document, e.g. `brick.stl` of `brick.mu`. */
   function showModelName() {
-    exportButton.name = shareMenu.name = documents.modelName;
+    exportButton.name = shareMenu.name = documents.modelName.replace(/\.mu$/, "");
+  }
+
+  /** Save the code of the editor as µcad file named after the shown document. */
+  function downloadCode() {
+    const name = documents.modelName.replace(/(\.mu)?$/, ".mu");
+    void saveFile(name, new Blob([editor.value], { type: "text/plain" }));
   }
 
   /** Show the document `key` in the editor with its unsaved changes. */
@@ -322,6 +328,7 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
   });
 
   exportButton.addEventListener("export-error", (event) => showError(event.detail.message));
+  element("download").addEventListener("click", downloadCode);
   // A clicked diagnostic is selected in the code.
   diagnostics.addEventListener("select-diagnostic", (event) => {
     dock.show("editor");
