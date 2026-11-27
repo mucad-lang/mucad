@@ -18,6 +18,7 @@ either = "1.15.0"
 logos = "0.16.0"
 miette = "7.6.0"
 serde = { version = "1.0", features = ["derive"] }
+strum = { version = "0.28", features = ["derive"] }
 thiserror = "2.0.17"
 
 mucad-lang-base = { workspace = true }
