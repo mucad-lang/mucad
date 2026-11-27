@@ -18,6 +18,7 @@ mod shared;
 mod source;
 mod src_ref;
 pub mod tree;
+mod variant;
 mod version;
 
 pub use compact_str::{CompactString, ToCompactString};
@@ -50,6 +51,7 @@ pub use shared::{Shared, SharedMut};
 pub use source::{Source, SourceKind, SourceLocation, SourceMap, TextEdit};
 pub use src_ref::{LineCol, LineIndex, Refer, Span, SpanToSrcRef, Spanned, SrcRef, SrcReferrer};
 pub use tree::{TreeDisplay, TreeState};
+pub use variant::{VariantInfo, variant_infos};
 pub use version::{LanguageVersion, MUCAD_VERSION, Stability, Version, VersionAnnotation};
 
 impl SourceCode for Source {
