@@ -61,56 +61,102 @@ impl std::fmt::Display for Visibility {
     }
 }
 
-/// The type of the operator for binary operations
-#[derive(Debug, PartialEq, Hash, Clone, Copy, EnumString, Display, Serialize, Deserialize)]
+/// The type of the operator for binary operations.
+///
+/// The doc comment of a variant describes the operator, e.g. in the language reference.
+#[derive(
+    Debug,
+    PartialEq,
+    Hash,
+    Clone,
+    Copy,
+    EnumString,
+    Display,
+    Serialize,
+    Deserialize,
+    strum::EnumIter,
+    strum::EnumMessage,
+    strum::IntoStaticStr,
+)]
 pub enum BinaryOperator {
+    /// Adds numbers and quantities, concatenates strings and lists, e.g. `1mm + 2mm`.
     #[strum(serialize = "+")]
     Add,
+    /// Subtracts numbers and quantities, or a model from another one, e.g. `a - b`.
     #[strum(serialize = "-")]
     Subtract,
+    /// Multiplies numbers and quantities, e.g. `2 * 3mm`.
     #[strum(serialize = "*")]
     Multiply,
+    /// Divides numbers and quantities, e.g. `10mm / 2`.
     #[strum(serialize = "/")]
     Divide,
+    /// The union of models, or the logical or of booleans, e.g. `a | b`.
     #[strum(serialize = "|")]
     Union,
+    /// The intersection of models, or the logical and of booleans, e.g. `a & b`.
     #[strum(serialize = "&")]
     Intersect,
+    /// The exclusive or of booleans like `xor`, e.g. `a ^ b`.
     #[strum(serialize = "^")]
     PowerXor,
+    /// Greater than, e.g. `x > 0`.
     #[strum(serialize = ">")]
     GreaterThan,
+    /// Less than, e.g. `x < 0`.
     #[strum(serialize = "<")]
     LessThan,
-    /// Written `>=`, which is also parsed from `≥`.
+    /// Greater than or equal, e.g. `x >= 0`.
     #[strum(to_string = ">=", serialize = "≥")]
     GreaterEqual,
-    /// Written `<=`, which is also parsed from `≤`.
+    /// Less than or equal, e.g. `x <= 1`.
     #[strum(to_string = "<=", serialize = "≤")]
     LessEqual,
+    /// Equal, e.g. `x == 1`.
     #[strum(serialize = "==")]
     Equal,
-    /// Written `~` like the lexer reads it, which is also parsed from `~=`.
+    /// Nearly equal, e.g. of quantities with rounding errors: `a ~ b`.
     #[strum(to_string = "~", serialize = "~=")]
     Near,
+    /// Not equal, e.g. `x != 1`.
     #[strum(serialize = "!=")]
     NotEqual,
+    /// The logical and of booleans, e.g. `a and b`.
     #[strum(serialize = "and")]
     And,
+    /// The logical or of booleans, e.g. `a or b`.
     #[strum(serialize = "or")]
     Or,
+    /// The exclusive or of booleans, e.g. `a xor b`.
     #[strum(serialize = "xor")]
     Xor,
 }
 
-/// The type of the operator for unary operations
-#[derive(Debug, PartialEq, Hash, Clone, Copy, Display, EnumString, Serialize, Deserialize)]
-#[allow(missing_docs)]
+/// The type of the operator for unary operations.
+///
+/// The doc comment of a variant describes the operator, e.g. in the language reference.
+#[derive(
+    Debug,
+    PartialEq,
+    Hash,
+    Clone,
+    Copy,
+    Display,
+    EnumString,
+    Serialize,
+    Deserialize,
+    strum::EnumIter,
+    strum::EnumMessage,
+    strum::IntoStaticStr,
+)]
 pub enum UnaryOperator {
+    /// Negates a number or a quantity, e.g. `-x`.
     #[strum(serialize = "-")]
     Minus,
+    /// Keeps a number or a quantity, e.g. `+x`.
     #[strum(serialize = "+")]
     Plus,
+    /// The logical not of a boolean, e.g. `!done`.
     #[strum(serialize = "!")]
     Not,
 }
