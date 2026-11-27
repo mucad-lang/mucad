@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{QuantityType, Scalar, Ty, Type, TypeError};
+use crate::{QuantityType, Scalar, Ty, Type};
 
 /// A fixed-point number with more fractional bits than a [`Scalar`] for the factors of units.
 ///
@@ -13,158 +13,151 @@ use crate::{QuantityType, Scalar, Ty, Type, TypeError};
 type Factor = fixed::FixedI128<fixed::types::extra::U96>;
 
 /// Definition of type & scale of numbers.
+///
+/// The text of a unit is written behind a number, e.g. `mm` of `10mm`, also in other ways, e.g.
+/// `m2` for `m²`. The doc comment of a variant describes the unit, e.g. in the language
+/// reference.
 #[derive(
-    Default, Clone, Debug, Copy, Hash, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize,
+    Default,
+    Clone,
+    Debug,
+    Copy,
+    Hash,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Serialize,
+    Deserialize,
+    strum::Display,
+    strum::EnumIter,
+    strum::EnumMessage,
+    strum::EnumString,
+    strum::IntoStaticStr,
 )]
 pub enum Unit {
     // Scalar
-    /// No unit was given.
+    /// No unit, e.g. of a scalar `2`.
     #[default]
+    #[strum(to_string = "")]
     None,
-    /// Percents
+    /// Percent of a scalar, e.g. `50%` is `0.5`.
+    #[strum(to_string = "%")]
     Percent,
-
     // Length
-    /// Meters
+    /// Meters.
+    #[strum(to_string = "m")]
     Meter,
-    /// Centimeters
+    /// Centimeters.
+    #[strum(to_string = "cm")]
     Centimeter,
-    /// Millimeters
+    /// Millimeters, the base unit of lengths.
+    #[strum(to_string = "mm")]
     Millimeter,
-    /// Micrometers
+    /// Micrometers.
+    #[strum(to_string = "µm")]
     Micrometer,
-    /// Inches
+    /// Inches.
+    #[strum(to_string = "in", serialize = "\"")]
     Inch,
-    /// Feet
+    /// Feet.
+    #[strum(to_string = "ft", serialize = "'")]
     Foot,
-    /// Yards
+    /// Yards.
+    #[strum(to_string = "yd")]
     Yard,
-
     // Angle
-    /// Degree
+    /// Degrees.
+    #[strum(to_string = "deg")]
     Deg,
-    /// Degree
+    /// Degrees.
+    #[strum(to_string = "°")]
     DegS,
-    /// Gradient
+    /// Gradians.
+    #[strum(to_string = "grad")]
     Grad,
-    /// Turns
+    /// Turns.
+    #[strum(to_string = "turns")]
     Turns,
-    /// Radians
+    /// Radians, the base unit of angles.
+    #[strum(to_string = "rad")]
     Rad,
-
     // Weight
-    /// Grams
+    /// Grams, the base unit of weights.
+    #[strum(to_string = "g")]
     Gram,
-    /// Kilograms
+    /// Kilograms.
+    #[strum(to_string = "kg")]
     Kilogram,
-    /// Pounds
+    /// Pounds.
+    #[strum(to_string = "lb")]
     Pound,
-    /// Ounces
+    /// Ounces.
+    #[strum(to_string = "oz")]
     Ounce,
-
     // Areas
-    /// Square Meters
+    /// Square meters.
+    #[strum(to_string = "m²", serialize = "m2")]
     Meter2,
-    /// Square Centimeters
+    /// Square centimeters.
+    #[strum(to_string = "cm²", serialize = "cm2")]
     Centimeter2,
-    /// Square Millimeters
+    /// Square millimeters, the base unit of areas.
+    #[strum(to_string = "mm²", serialize = "mm2")]
     Millimeter2,
-    /// Square Micrometers
+    /// Square micrometers.
+    #[strum(to_string = "µm²", serialize = "µm2")]
     Micrometer2,
-    /// Square Inches
+    /// Square inches.
+    #[strum(to_string = "in²", serialize = "in2")]
     Inch2,
-    /// Square Foot
+    /// Square feet.
+    #[strum(to_string = "ft²", serialize = "ft2")]
     Foot2,
-    /// Square Yard
+    /// Square yards.
+    #[strum(to_string = "yd²", serialize = "yd2")]
     Yard2,
-
     // Volumes
-    /// Cubic Meters
+    /// Cubic meters.
+    #[strum(to_string = "m³", serialize = "m3")]
     Meter3,
-    /// Cubic Centimeters
+    /// Cubic centimeters.
+    #[strum(to_string = "cm³", serialize = "cm3")]
     Centimeter3,
-    /// Cubic Millimeters
+    /// Cubic millimeters, the base unit of volumes.
+    #[strum(to_string = "mm³", serialize = "mm3")]
     Millimeter3,
-    /// Cubic Micrometers
+    /// Cubic micrometers.
+    #[strum(to_string = "µm³", serialize = "µm3")]
     Micrometer3,
-    /// Cubic Inches
+    /// Cubic inches.
+    #[strum(to_string = "in³", serialize = "in3")]
     Inch3,
-    /// Cubic Foot
+    /// Cubic feet.
+    #[strum(to_string = "ft³", serialize = "ft3")]
     Foot3,
-    /// Cubic Yard
+    /// Cubic yards.
+    #[strum(to_string = "yd³", serialize = "yd3")]
     Yard3,
-    /// Liters
+    /// Liters.
+    #[strum(to_string = "l")]
     Liter,
-    /// Centiliter
+    /// Centiliters.
+    #[strum(to_string = "cl")]
     Centiliter,
-    ///Milliliter
+    /// Milliliters.
+    #[strum(to_string = "ml")]
     Milliliter,
-    /// Microliter
+    /// Microliters.
+    #[strum(to_string = "µl")]
     Microliter,
-
-    /// Density
+    // Density
+    /// Grams per cubic meter.
+    #[strum(to_string = "g/m³")]
     GramPerMeter3,
-    /// Density
+    /// Grams per cubic millimeter.
+    #[strum(to_string = "g/mm³")]
     GramPerMillimeter3,
-}
-
-impl std::fmt::Display for Unit {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        match self {
-            // Scalars
-            Self::None => write!(f, ""),
-            Self::Percent => write!(f, "%"),
-
-            // Lengths
-            Self::Meter => write!(f, "m"),
-            Self::Centimeter => write!(f, "cm"),
-            Self::Millimeter => write!(f, "mm"),
-            Self::Micrometer => write!(f, "µm"),
-            Self::Inch => write!(f, "in"),
-            Self::Foot => write!(f, "ft"),
-            Self::Yard => write!(f, "yd"),
-
-            // Angles
-            Self::Deg => write!(f, "deg"),
-            Self::DegS => write!(f, "°"),
-            Self::Grad => write!(f, "grad"),
-            Self::Turns => write!(f, "turns"),
-            Self::Rad => write!(f, "rad"),
-
-            // Weights
-            Self::Gram => write!(f, "g"),
-            Self::Kilogram => write!(f, "kg"),
-            Self::Pound => write!(f, "lb"),
-            Self::Ounce => write!(f, "oz"),
-
-            // Areas
-            Self::Meter2 => write!(f, "m³"),
-            Self::Centimeter2 => write!(f, "cm²"),
-            Self::Millimeter2 => write!(f, "mm²"),
-            Self::Micrometer2 => write!(f, "µm²"),
-            Self::Inch2 => write!(f, "in²"),
-            Self::Foot2 => write!(f, "ft²"),
-            Self::Yard2 => write!(f, "yd²"),
-
-            // Volumes
-            Self::Meter3 => write!(f, "m³"),
-            Self::Centimeter3 => write!(f, "cm³"),
-            Self::Millimeter3 => write!(f, "mm³"),
-            Self::Micrometer3 => write!(f, "µm³"),
-            Self::Inch3 => write!(f, "in³"),
-            Self::Foot3 => write!(f, "ft³"),
-            Self::Yard3 => write!(f, "yd³"),
-
-            Self::Milliliter => write!(f, "ml"),
-            Self::Centiliter => write!(f, "cl"),
-            Self::Liter => write!(f, "l"),
-            Self::Microliter => write!(f, "µl"),
-
-            // Density
-            Self::GramPerMeter3 => write!(f, "g/m³"),
-            Self::GramPerMillimeter3 => write!(f, "g/mm³"),
-        }
-    }
 }
 
 impl Ty for Unit {
@@ -284,66 +277,23 @@ impl Unit {
     }
 }
 
-impl std::str::FromStr for Unit {
-    type Err = TypeError;
+#[cfg(test)]
+mod tests {
+    use super::Unit;
+    use strum::{EnumMessage, IntoEnumIterator};
 
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s {
-            // Scalars
-            "" => Ok(Self::None),
-            "%" => Ok(Self::Percent),
-
-            // Lengths
-            "m" => Ok(Self::Meter),
-            "cm" => Ok(Self::Centimeter),
-            "mm" => Ok(Self::Millimeter),
-            "µm" => Ok(Self::Micrometer),
-            "in" => Ok(Self::Inch),
-            "\"" => Ok(Self::Inch),
-            "ft" => Ok(Self::Foot),
-            "\'" => Ok(Self::Foot),
-            "yd" => Ok(Self::Yard),
-
-            // Angles
-            "deg" => Ok(Self::Deg),
-            "°" => Ok(Self::DegS),
-            "grad" => Ok(Self::Grad),
-            "turns" => Ok(Self::Turns),
-            "rad" => Ok(Self::Rad),
-
-            // Weights
-            "g" => Ok(Self::Gram),
-            "kg" => Ok(Self::Kilogram),
-            "lb" => Ok(Self::Pound),
-            "oz" => Ok(Self::Ounce),
-
-            // Areas
-            "m²" | "m2" => Ok(Self::Meter2),
-            "cm²" | "cm2" => Ok(Self::Centimeter2),
-            "mm²" | "mm2" => Ok(Self::Millimeter2),
-            "µm²" | "µm2" => Ok(Self::Micrometer2),
-            "in²" | "in2" => Ok(Self::Inch2),
-            "ft²" | "ft2" => Ok(Self::Foot2),
-            "yd²" | "yd2" => Ok(Self::Yard2),
-
-            // Volumes
-            "m³" | "m3" => Ok(Self::Meter3),
-            "cm³" | "cm3" => Ok(Self::Centimeter3),
-            "mm³" | "mm3" => Ok(Self::Millimeter3),
-            "µm³" | "µm3" => Ok(Self::Micrometer3),
-            "in³" | "in3" => Ok(Self::Inch3),
-            "ft³" | "ft3" => Ok(Self::Foot3),
-            "yd³" | "yd3" => Ok(Self::Yard3),
-            "ml" => Ok(Self::Milliliter),
-            "cl" => Ok(Self::Centiliter),
-            "l" => Ok(Self::Liter),
-            "µl" => Ok(Self::Microliter),
-
-            "g/mm³" => Ok(Self::GramPerMillimeter3),
-            "g/m³" => Ok(Self::GramPerMeter3),
-
-            // Unknown
-            _ => Err(TypeError::UnknownUnit(s.into())),
+    /// Every spelling of a unit is parsed into it, a unit is written in its first spelling.
+    #[test]
+    fn unit_texts() {
+        for unit in Unit::iter() {
+            for text in unit.get_serializations() {
+                assert_eq!(text.parse(), Ok(unit), "{text}");
+            }
+            assert_eq!(unit.to_string(), <&str>::from(unit));
         }
+        assert_eq!(Unit::Meter2.to_string(), "m²");
+        assert_eq!("m2".parse(), Ok(Unit::Meter2));
+        assert_eq!("\"".parse(), Ok(Unit::Inch));
+        assert!("parsec".parse::<Unit>().is_err());
     }
 }
