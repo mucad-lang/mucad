@@ -123,12 +123,12 @@ impl TableBuilder {
         let mut widths = vec![3; num_cols];
 
         for (i, col) in self.columns.iter().enumerate() {
-            widths[i] = widths[i].max(col.title.len());
+            widths[i] = widths[i].max(col.title.chars().count());
         }
 
         for row in &self.rows {
             for (i, cell) in row.iter().enumerate().take(num_cols) {
-                widths[i] = widths[i].max(cell.len());
+                widths[i] = widths[i].max(cell.chars().count());
             }
         }
 
@@ -179,6 +179,51 @@ impl std::fmt::Display for TableBuilder {
         }
 
         Ok(())
+    }
+}
+
+/// An item, which is a row of a Markdown table, e.g. a keyword with its description.
+///
+/// An iterator of rows is collected into a table with their columns:
+///
+/// ```
+/// use mucad_lang_markdown::table_builder::{Column, TableBuilder, TableRow};
+///
+/// struct Unit(&'static str, &'static str);
+///
+/// impl TableRow for Unit {
+///     fn columns() -> Vec<Column> {
+///         vec!["Unit".into(), "Quantity".into()]
+///     }
+///
+///     fn cells(&self) -> Vec<String> {
+///         vec![format!("`{}`", self.0), self.1.into()]
+///     }
+/// }
+///
+/// let table: TableBuilder = [Unit("mm", "Length"), Unit("deg", "Angle")].into_iter().collect();
+/// assert_eq!(
+///     table.to_string(),
+///     "| Unit  | Quantity |\n\
+///      | :---- | :------- |\n\
+///      | `mm`  | Length   |\n\
+///      | `deg` | Angle    |\n"
+/// );
+/// ```
+pub trait TableRow {
+    /// The columns of the table of the items.
+    fn columns() -> Vec<Column>;
+    /// The cells of the row of the item, one for each column.
+    fn cells(&self) -> Vec<String>;
+}
+
+impl<T: TableRow> FromIterator<T> for TableBuilder {
+    fn from_iter<I: IntoIterator<Item = T>>(items: I) -> Self {
+        items
+            .into_iter()
+            .fold(Self::new().columns(T::columns()), |table, item| {
+                table.row(item.cells())
+            })
     }
 }
 
