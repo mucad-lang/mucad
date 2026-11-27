@@ -252,6 +252,10 @@ export class MucadCodeSnippet extends MucadElement {
     this.log.className = "log";
     this.diagnostics = document.createElement("mucad-diagnostics");
     this.output = document.createElement("mucad-console");
+    // A clicked diagnostic is selected in the code.
+    this.diagnostics.addEventListener("select-diagnostic", (event) => {
+      this.editor?.selectDiagnostic(event.detail);
+    });
     this.log.append(this.diagnostics, this.output);
     this.showLog();
     this.snippet.append(code, this.log);

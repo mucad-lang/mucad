@@ -86,6 +86,12 @@ export class Dock {
     }
   }
 
+  /** Bring the panel `id` to the front, e.g. the code to show a position in it. */
+  show(id: string) {
+    this.api?.getPanel(id)?.api.setActive();
+    this.stack?.getPanel(id)?.api.setExpanded(true);
+  }
+
   /**
    * Show or hide the panel `id`, e.g. an empty one. A group of the dock is hidden, when all of
    * its panels are hidden.

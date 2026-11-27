@@ -10,6 +10,7 @@ import {
   addSaveShortcut,
   createEditor,
   replaceCode,
+  selectDiagnostic,
   setDiagnostics,
 } from "../editor";
 import { MucadElement, defineElement } from "./element";
@@ -60,6 +61,11 @@ export class MucadEditor extends MucadElement {
   /** Show diagnostics as markers, e.g. squiggles below errors. */
   setDiagnostics(diagnostics: Diagnostic[]) {
     setDiagnostics(this.editor, diagnostics);
+  }
+
+  /** Select the code of a diagnostic, e.g. a clicked one, and focus the editor. */
+  selectDiagnostic(diagnostic: Diagnostic) {
+    selectDiagnostic(this.editor, diagnostic);
   }
 
   /**

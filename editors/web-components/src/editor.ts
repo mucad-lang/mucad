@@ -105,6 +105,15 @@ export function setDiagnostics(editor: CodeEditor, diagnostics: Diagnostic[]) {
   monaco.editor.setModelMarkers(model, MARKER_OWNER, diagnostics.map(marker));
 }
 
+/** Select the range of a diagnostic in the code, scroll to it and focus the editor. */
+export function selectDiagnostic(editor: CodeEditor, diagnostic: Diagnostic) {
+  const { startLineNo, startColumn, endLineNo, endColumn } = diagnostic;
+  const range = new monaco.Range(startLineNo, startColumn, endLineNo, endColumn);
+  editor.setSelection(range);
+  editor.revealRangeInCenterIfOutsideViewport(range);
+  editor.focus();
+}
+
 /** The Monaco severities of the severities of diagnostics. */
 const MARKER_SEVERITIES: Record<Severity, monaco.MarkerSeverity> = {
   error: monaco.MarkerSeverity.Error,

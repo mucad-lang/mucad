@@ -322,6 +322,11 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
   });
 
   exportButton.addEventListener("export-error", (event) => showError(event.detail.message));
+  // A clicked diagnostic is selected in the code.
+  diagnostics.addEventListener("select-diagnostic", (event) => {
+    dock.show("editor");
+    editor.selectDiagnostic(event.detail);
+  });
 
   // The own documents, with `urlLinks` the code of a shared link, otherwise the first example
   // or the one given by the URL, e.g. `?example=1`.

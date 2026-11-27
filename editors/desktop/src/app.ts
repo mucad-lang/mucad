@@ -105,6 +105,11 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   exporter.session = session;
   exporter.save = saveFile;
   exporter.addEventListener("export-error", (event) => showError(event.detail.message));
+  // A clicked diagnostic is selected in the code.
+  diagnostics.addEventListener("select-diagnostic", (event) => {
+    dock.show("editor");
+    editor.selectDiagnostic(event.detail);
+  });
 
   /** The open file and its saved code. */
   let file: OpenFile = { code: "" };
