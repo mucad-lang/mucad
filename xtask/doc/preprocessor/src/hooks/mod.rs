@@ -4,11 +4,11 @@
 //! The hooks of the preprocessor, which change the Markdown of the chapters.
 
 mod code_snippets;
-mod keywords;
+mod language;
 mod markers;
 
 pub use code_snippets::CodeSnippets;
-pub use keywords::keyword_hooks;
+pub use language::language_hooks;
 pub use markers::{Markers, NamedHook};
 
 use mdbook_preprocessor::errors::Result;

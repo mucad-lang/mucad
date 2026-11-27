@@ -1,9 +1,13 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! The generated parts of the language reference, e.g. the tables of the keywords.
+//! The generated parts of the language reference, e.g. the tables of the keywords and the
+//! operators.
 
-use mucad_lang_base::variant_infos;
+use mucad_lang_base::{
+    element::{BinaryOperator, UnaryOperator},
+    variant_infos,
+};
 use mucad_lang_markdown::table_builder::{Column, TableBuilder, TableRow};
 use mucad_lang_parse::Keyword;
 
@@ -46,6 +50,45 @@ pub fn keywords_table(reserved: bool) -> TableBuilder {
         .collect()
 }
 
+/// An operator with its description, e.g. `+` of [`BinaryOperator::Add`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct OperatorInfo {
+    /// The text of the operator, e.g. `+`.
+    pub name: &'static str,
+    /// The description of the operator, the doc comment of its variant.
+    pub doc: &'static str,
+}
+
+impl TableRow for OperatorInfo {
+    fn columns() -> Vec<Column> {
+        vec!["Operator".into(), "Description".into()]
+    }
+
+    fn cells(&self) -> Vec<String> {
+        vec![format!("`{}`", self.name), self.doc.into()]
+    }
+}
+
+/// The table of the binary operators, e.g. `+`.
+pub fn binary_operators_table() -> TableBuilder {
+    variant_infos::<BinaryOperator>()
+        .map(|info| OperatorInfo {
+            name: info.name,
+            doc: info.doc,
+        })
+        .collect()
+}
+
+/// The table of the unary operators, e.g. `!`.
+pub fn unary_operators_table() -> TableBuilder {
+    variant_infos::<UnaryOperator>()
+        .map(|info| OperatorInfo {
+            name: info.name,
+            doc: info.doc,
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -61,5 +104,19 @@ mod tests {
             reserved.contains("`enum`") && !reserved.contains("`fn`"),
             "{reserved}"
         );
+    }
+
+    #[test]
+    fn operator_tables() {
+        let binary = binary_operators_table().to_string();
+        assert!(binary.starts_with("| Operator | Description"), "{binary}");
+        assert!(
+            binary.contains("| `>=`     | Greater than or equal"),
+            "{binary}"
+        );
+        assert!(binary.contains("| `~`      | Nearly equal"), "{binary}");
+        assert!(binary.contains("| `\\|`     | The union"), "{binary}");
+        let unary = unary_operators_table().to_string();
+        assert!(unary.contains("| `!`      | The logical not"), "{unary}");
     }
 }
