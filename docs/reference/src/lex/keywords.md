@@ -2,7 +2,7 @@
 
 Keywords are reserved identifiers, which cannot be used as names of symbols.
 
-## Use keywords
+## Used keywords
 
 <!-- mucad:keywords() -->
 

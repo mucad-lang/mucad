@@ -19,7 +19,11 @@ impl Default for Mucad {
     /// The preprocessor with all hooks.
     fn default() -> Self {
         Self {
-            hooks: vec![Box::new(CodeSnippets)],
+            // The markers first, whose Markdown may contain code blocks.
+            hooks: vec![
+                Box::new(Markers(keyword_hooks().into())),
+                Box::new(CodeSnippets),
+            ],
         }
     }
 }
