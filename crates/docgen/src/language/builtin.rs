@@ -47,9 +47,28 @@ impl ToMd for BuiltinConstant {
         ));
         Markdown::page(
             format!("`{}`", self.info.item_name()),
-            std::iter::once(value).chain(doc_block(self.info.doc)),
+            std::iter::once(value).chain(item_doc(self.info.doc)),
         )
     }
+}
+
+/// The documentation of an item, whose headings, e.g. `## Parameters`, are one level deeper,
+/// below the heading of the item in the page of its module.
+fn item_doc(doc: Option<&str>) -> Option<Block> {
+    let mut code = false;
+    let doc = doc.map(|doc| {
+        doc.lines()
+            .map(|line| {
+                code ^= line.trim_start().starts_with("```");
+                match !code && line.starts_with('#') {
+                    true => format!("#{line}"),
+                    false => line.to_string(),
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    });
+    doc_block(doc.as_deref())
 }
 
 /// The page of a builtin with a signature, e.g. `> \`__mu::geo2d::Circle(radius: Length)\``.
@@ -57,7 +76,7 @@ fn signature_page(info: &mucad_lang_base::BuiltinInfo, ty: impl std::fmt::Displa
     let signature = Block::BlockQuote(std::iter::once(format!("> `{}{ty}`", info.name)).collect());
     Markdown::page(
         format!("`{}`", info.item_name()),
-        std::iter::once(signature).chain(doc_block(info.doc)),
+        std::iter::once(signature).chain(item_doc(info.doc)),
     )
 }
 

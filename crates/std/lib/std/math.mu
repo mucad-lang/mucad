@@ -35,21 +35,21 @@ pub use __mu::math::clamp;
 ///
 /// ## Examples
 ///
-/// ```mu,smoothstep_below?mode=compile
+/// ```mu,smoothstep_below
 /// std::assert_eq(std::math::smoothstep(0.0, 1.0, 0.0),  0.0);
 /// std::assert_eq(std::math::smoothstep(0.0, 1.0, -1.0), 0.0);
 /// ```
 ///
-/// ```mu,smoothstep_above?mode=compile
+/// ```mu,smoothstep_above
 /// std::assert_eq(std::math::smoothstep(0.0, 1.0, 1.0), 1.0);
 /// std::assert_eq(std::math::smoothstep(0.0, 1.0, 2.0), 1.0);
 /// ```
 ///
-/// ```mu,smoothstep_mid?mode=compile
+/// ```mu,smoothstep_mid
 /// std::assert_eq(std::math::smoothstep(0.0, 1.0, 0.5), 0.5);
 /// ```
 ///
-/// ```mu,smoothstep_quarter?mode=compile
+/// ```mu,smoothstep_quarter
 /// std::assert_eq(std::math::smoothstep(0.0, 1.0, 0.25), 0.15625);
 /// std::assert_eq(std::math::smoothstep(0.0, 1.0, 0.75), 0.84375);
 /// ```

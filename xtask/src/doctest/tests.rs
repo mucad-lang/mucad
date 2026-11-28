@@ -369,3 +369,20 @@ fn standard_library() {
         .expect("The book of the standard library");
     run_mdbook_test(&book, true, None);
 }
+
+/// The examples of the builtin library are tests in the pages of its modules, which are in the
+/// language reference.
+#[test]
+fn builtin_library() {
+    let root = crate::change_version::workspace_root();
+    let book = root.join("target/doctest/builtin-book");
+    let _ = std::fs::remove_dir_all(&book);
+    let mut mdbook = mu::md::MdBook::new(mu::md::MdBookConfig::default());
+    for module in mu::BuiltinLibrary::new().modules() {
+        let name = module.info.name;
+        let page = mu::docgen::language::builtin::module(name).expect("A module");
+        mdbook.add_md(format!("{}.md", module.info.item_name()), page);
+    }
+    mdbook.save(&book).expect("The book of the builtin library");
+    run_mdbook_test(&book, true, None);
+}
