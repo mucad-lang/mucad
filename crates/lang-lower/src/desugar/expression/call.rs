@@ -144,9 +144,11 @@ impl<Expr: DesugarExpr> Desugar<ast::BinaryOperation> for ir::Call<Expr> {
                 ast::BinaryOperator::Equal => __mu!(core::eq),
                 ast::BinaryOperator::Near => __mu!(core::near),
                 ast::BinaryOperator::NotEqual => __mu!(core::not_equal),
-                ast::BinaryOperator::And => __mu!(core::and),
-                ast::BinaryOperator::Or => __mu!(core::or),
-                ast::BinaryOperator::Xor | ast::BinaryOperator::PowerXor => __mu!(core::xor),
+                ast::BinaryOperator::And => __mu!(core::logical_and),
+                ast::BinaryOperator::Or => __mu!(core::logical_or),
+                ast::BinaryOperator::Xor | ast::BinaryOperator::PowerXor => {
+                    __mu!(core::logical_xor)
+                }
             }
             .into(),
             args: ir::ArgumentList::from_iter([

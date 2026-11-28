@@ -84,14 +84,19 @@ fn not_equal() {}
 // --- Logical / Bitwise Operators ---
 
 #[test]
-#[test_builtin_fn(core::and(lhs = true, rhs = true) == true)]
-#[test_builtin_fn(core::and(lhs = true, rhs = false) == false)]
-fn and() {}
+#[test_builtin_fn(core::logical_and(lhs = true, rhs = true) == true)]
+#[test_builtin_fn(core::logical_and(lhs = true, rhs = false) == false)]
+fn logical_and() {}
 
 #[test]
-#[test_builtin_fn(core::or(lhs = true, rhs = false) == true)]
-#[test_builtin_fn(core::or(lhs = false, rhs = false) == false)]
-fn or() {}
+#[test_builtin_fn(core::logical_or(lhs = true, rhs = false) == true)]
+#[test_builtin_fn(core::logical_or(lhs = false, rhs = false) == false)]
+fn logical_or() {}
+
+#[test]
+#[test_builtin_fn(core::logical_xor(lhs = true, rhs = false) == true)]
+#[test_builtin_fn(core::logical_xor(lhs = true, rhs = true) == false)]
+fn logical_xor() {}
 
 // --- Data Structure Access ---
 // --- Data Structure Access & Construction ---

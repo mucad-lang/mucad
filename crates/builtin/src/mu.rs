@@ -164,42 +164,46 @@ pub mod core {
         Ok(lhs.cmp(BinaryOperator::NotEqual, &rhs)?)
     }
 
-    /// Logical AND
+    /// Logical AND, the operator `and`.
     ///
-    /// ```mu,and
-    /// __mu::debug::assert(true and true); // The operator `and`.
+    /// ```mu,logical_and
+    /// __mu::debug::assert(__mu::core::logical_and(true, true));
+    /// __mu::debug::assert(true and true); // The operator.
     /// ```
-    #[builtin_fn(core::and(lhs: Bool, rhs: Bool) -> Bool)]
-    pub fn and(args: Arguments, _ctx: &mut BuiltinEvalContext) -> BuiltinResult {
+    #[builtin_fn(core::logical_and(lhs: Bool, rhs: Bool) -> Bool)]
+    pub fn logical_and(args: Arguments, _ctx: &mut BuiltinEvalContext) -> BuiltinResult {
         let (lhs, rhs) = args.get_binary();
         Ok((lhs & rhs)?)
     }
 
-    /// Logical OR
+    /// Logical OR, the operator `or`.
     ///
-    /// ```mu,or
-    /// __mu::debug::assert(false or true); // The operator `or`.
+    /// ```mu,logical_or
+    /// __mu::debug::assert(__mu::core::logical_or(false, true));
+    /// __mu::debug::assert(false or true); // The operator.
     /// ```
-    #[builtin_fn(core::or(lhs: Bool, rhs: Bool) -> Bool)]
-    pub fn or(args: Arguments, _ctx: &mut BuiltinEvalContext) -> BuiltinResult {
+    #[builtin_fn(core::logical_or(lhs: Bool, rhs: Bool) -> Bool)]
+    pub fn logical_or(args: Arguments, _ctx: &mut BuiltinEvalContext) -> BuiltinResult {
         let (lhs, rhs) = args.get_binary();
         Ok((lhs | rhs)?)
     }
 
-    /// Logical exclusive OR, `true` if exactly one of the values is `true`.
+    /// Logical exclusive OR, the operator `xor`: `true` if exactly one of the values is `true`.
     ///
-    /// ```mu,xor
-    /// __mu::debug::assert(false xor true); // The operator `xor`.
-    /// __mu::debug::assert(true xor false);
+    /// The operator `^` calls it, too.
+    ///
+    /// ```mu,logical_xor
+    /// __mu::debug::assert(__mu::core::logical_xor(false, true));
+    /// __mu::debug::assert(true xor false); // The operator.
     /// __mu::debug::assert(!(true xor true));
     /// __mu::debug::assert(!(false xor false));
     /// ```
-    #[builtin_fn(core::xor(lhs: Any, rhs: Any) -> Bool)]
-    pub fn xor(args: Arguments, _ctx: &mut BuiltinEvalContext) -> BuiltinResult {
+    #[builtin_fn(core::logical_xor(lhs: Any, rhs: Any) -> Bool)]
+    pub fn logical_xor(args: Arguments, _ctx: &mut BuiltinEvalContext) -> BuiltinResult {
         let (lhs, rhs) = args.get_binary();
         match (lhs, rhs) {
             (Value::Bool(lhs), Value::Bool(rhs)) => Ok(Value::Bool(lhs ^ rhs)),
-            // The power of quantities, e.g. of the operator `^`.
+            // The power of other values, e.g. of quantities with the operator `^`.
             (lhs, rhs) => Ok(lhs.pow(&rhs)?),
         }
     }
