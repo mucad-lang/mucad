@@ -355,3 +355,17 @@ fn examples() {
         .expect("The book of the examples");
     run_mdbook_test(&book, true, None);
 }
+
+/// The examples in the doc comments of the standard library are tests in its generated book.
+#[test]
+fn standard_library() {
+    use mu::docgen::GenerateDoc;
+    let root = crate::change_version::workspace_root();
+    let book = root.join("target/doctest/std-book");
+    let _ = std::fs::remove_dir_all(&book);
+    let std = mu::stdlib::load(root.join("crates/std/lib/std"));
+    mu::docgen::LibraryDocGenerator::new(&std)
+        .write_doc(&book)
+        .expect("The book of the standard library");
+    run_mdbook_test(&book, true, None);
+}
