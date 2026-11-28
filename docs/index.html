@@ -1,0 +1,151 @@
+<!doctype html>
+<!-- The landing page of docs.mucad.org, which links the latest books. `scripts/build_docs.sh`
+     copies it with `mucad.css` and the logos, and replaces {{VERSION}}, e.g. by `v0.6.3`. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Documentation | µcad</title>
+  <meta name="description" content="The µcad documentation: language reference, standard library, tutorials and examples." />
+  <meta name="theme-color" content="#020d1a" />
+  <link rel="icon" type="image/svg+xml" href="logo_orange.svg" />
+  <!-- Shared µcad style: palette, blueprint grid and watermark, header logo, panels -->
+  <link rel="stylesheet" href="mucad.css" />
+  <style>
+    /* Layout that the linkita theme provides on mucad.org */
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    header.header { position: sticky; top: 0; z-index: 40; }
+    .header-inner {
+      max-width: 56rem;
+      margin: 0 auto;
+      padding: 0.625rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+    header nav a { padding: 0 0.75rem; font-size: 1.125rem; font-weight: 500; }
+    header nav a[aria-current="page"] { color: var(--brighter); }
+    header nav a[aria-current="page"]::after { transform: scaleX(1); }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 56rem;
+      margin: 0 auto;
+      padding: 6rem 1rem 3rem;
+    }
+    main h1 {
+      margin: 0 0 1.5rem;
+      font-size: 2.6rem;
+      line-height: 1.1;
+      color: var(--brighter);
+    }
+    main > p { margin: 0 0 2.5rem; }
+
+    .status {
+      margin: 0 0 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--signal);
+    }
+
+    /* The books as cards, the whole card is the link */
+    .books {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+      gap: 1.25rem;
+    }
+    section.block-bg { position: relative; padding: 1.75rem 2rem; }
+    section.block-bg h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.4rem;
+      line-height: 1.25;
+      color: var(--brighter);
+    }
+    section.block-bg h2 a::after { content: ""; position: absolute; inset: 0; }
+    section.block-bg p { margin: 0; }
+
+    body > footer {
+      width: 100%;
+      max-width: 56rem;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    body > footer a { text-decoration: underline; text-underline-offset: 3px; }
+
+    @media (max-width: 640px) {
+      .header-inner { flex-direction: column; align-items: flex-start; }
+      header nav { justify-content: flex-start; margin-left: -0.75rem; }
+      header nav a { font-size: 1rem; }
+      main { padding-top: 3rem; }
+      main h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a class="text-2xl" href="https://mucad.org/" title="µcad home">µcad</a>
+      <nav>
+        <a href="https://mucad.org/pages/get-started/">Get started</a>
+        <a href="https://mucad.org/pages/showcase/">Showcase</a>
+        <a href="https://play.mucad.org">Playground</a>
+        <a href="https://docs.mucad.org" aria-current="page">Docs</a>
+        <a href="https://mucad.org/blog/">Blog</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="prose">
+    <p class="status">Latest version: {{VERSION}}</p>
+    <h1>Documentation</h1>
+    <p>
+      The documentation of the latest µcad version. Every code example runs in your browser:
+      change it and see the model.
+    </p>
+
+    <div class="books">
+      <section class="block-bg">
+        <h2><a href="latest/tutorials/">Tutorials</a></h2>
+        <p>Learn µcad step by step, e.g. by designing a parametric toy brick.</p>
+      </section>
+      <section class="block-bg">
+        <h2><a href="latest/examples/">µcad by example</a></h2>
+        <p>Complete µcad programs with their models, from simple shapes to a gearbox.</p>
+      </section>
+      <section class="block-bg">
+        <h2><a href="latest/language/">Language reference</a></h2>
+        <p>The syntax, the types and the evaluation of the µcad language.</p>
+      </section>
+      <section class="block-bg">
+        <h2><a href="latest/std/">Standard library</a></h2>
+        <p>The sketches, parts, operations and functions of <code>std</code>.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>&copy;&nbsp;2026 Michael Winkelmann &vert; <a href="https://creativecommons.org/licenses/by-sa/4.0/deed">CC BY-SA 4.0</a> &vert; <a href="https://mucad.org/pages/imprint/">Imprint</a></span>
+    <a href="https://mucad.org/">mucad.org</a>
+  </footer>
+</body>
+</html>
