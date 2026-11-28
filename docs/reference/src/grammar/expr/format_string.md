@@ -13,12 +13,16 @@ Anything inside `{…}` is considered an expression. The expression inside a for
 be `bodyless`, this means it must not contain any `{}` braces. Moreover, the expression can
 have an optional format specification: `{expr:0width.precision}`.
 
-<!--TODO: Add example -->
+```mu,format_specification
+print("{1.5:06.2}"); // A width of 6 with 2 decimal places.
+```
 
 Special characters in string literals can be escaped: `\"`, `\\`, `\n`.
 Literal braces can be expressed with `{{` and `}}`.
 
-<!--TODO: Add example -->
+```mu,format_string_escapes
+print("A \"quote\", a backslash \\ and {{braces}}");
+```
 
 Format strings can be concatenated with `+`:
 

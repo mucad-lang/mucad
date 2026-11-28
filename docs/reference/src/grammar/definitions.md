@@ -41,20 +41,38 @@ See [Workbenches](../symbol/workbenches/README.md) for more information.
 
 A `sketch` workbench defines a 2D geometry.
 
-<!-- TODO:Nice but short sketch grammar example -->
+```mu,sketch_definition
+sketch Ring(outer: Length, inner: Length) {
+    std::geo2d::Circle(r = outer) - std::geo2d::Circle(r = inner);
+}
+
+Ring(outer = 5mm, inner = 3mm);
+```
 
 ### `part`
 
 A `part` workbench defines a 3D geometry.
 
-<!-- TODO:Nice but short part grammar example -->
+```mu,part_definition
+part Pillar(radius: Length, height: Length) {
+    std::geo3d::Cylinder(r = radius, h = height);
+}
+
+Pillar(radius = 2mm, height = 10mm);
+```
 
 ### `op`
 
 An `op` defines an operation on a geometry.
 It uses `@input` to describe the input geometry.
 
-<!-- TODO:Nice but short op grammar example -->
+```mu,op_definition
+op pair(distance: Length) {
+    @input.translate(x = [-distance / 2, distance / 2]);
+}
+
+std::geo2d::Rect(2mm).pair(distance = 5mm);
+```
 
 > [!IMPORTANT]
 > It might be that `self` instead of `@input` is used in a future version of µcad.
@@ -63,7 +81,11 @@ It uses `@input` to describe the input geometry.
 
 *Functions* are parametric definitions to compute values.
 
-<!-- TODO:Nice but short example -->
+```mu,function_definition
+fn perimeter(width: Length, height: Length) -> Length { 2 * (width + height) }
+
+std::assert_eq(perimeter(3mm, 4mm), 14mm);
+```
 
 ## Module definitions
 
@@ -78,10 +100,30 @@ All symbols can have the optional visibility qualifier `pub`.
 It makes the symbol visible outside of its module.
 By default, all symbols are *private*.
 
-<!-- TODO:Nice but short example for visibility -->
+```mu,visibility_qualifiers
+mod parts {
+    pub const SIZE = 10mm;
+    const MARGIN   = 1mm; // Private, only visible in `parts`.
+
+    pub sketch Square() {
+        std::geo2d::Rect(SIZE - MARGIN);
+    }
+}
+
+parts::Square();
+```
 
 ## Documentation and attributes
 
 Symbols can be annotated with documentation `///` and attributes `#![...]`.
 
-<!-- TODO:Nice but short example for visibility -->
+```mu,documentation_and_attributes
+/// A disc with a radius.
+#[experimental]
+pub sketch Disc(radius: Length) {
+    std::geo2d::Circle(radius);
+}
+
+#[color = "red"]
+Disc(radius = 5mm);
+```

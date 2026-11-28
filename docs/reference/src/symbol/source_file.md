@@ -6,12 +6,13 @@ Each µcad program has at least one main source file with a [Start Code](../eval
 A source file can contain start code, which is only evaluated when the source file is executed
 directly:
 
-```mu
+```mu,start_code
+// A definition, which is evaluated only when it is used.
 sketch Shape(size: Length) {
     Circle(r = size);
 }
 
-Shape(50mm); // Drawing code.
+// The start code, which is evaluated when the file is executed.
+size = 50mm;
+Shape(size);
 ```
-
-<!-- TODO: Example of a start code, separating it from a sketch definition -->
