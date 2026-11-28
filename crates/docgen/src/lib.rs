@@ -6,7 +6,7 @@
 pub mod language;
 mod mdbook;
 
-pub use mdbook::LibraryDocGenerator;
+pub use mdbook::{ExamplesDocGenerator, LibraryDocGenerator};
 pub use mucad_lang_base::Identifier;
 use mucad_lang_markdown::{Markdown, MdBook, WriteToFile};
 

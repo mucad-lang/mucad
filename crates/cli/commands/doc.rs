@@ -7,10 +7,11 @@ use mucad_driver::prelude::base::RenderDiag;
 
 use crate::{Cli, commands::RunCommand};
 
-/// Generate documentation from µcad source.
+/// Generate documentation from µcad source: an mdBook of a library, or of the examples of a
+/// folder without a library manifest `mu.toml`, see `mu::docgen::ExamplesDocGenerator`.
 #[derive(clap::Parser)]
 pub struct Doc {
-    /// Input file or library name.
+    /// Input file, library name, or folder of examples with a `README.md`.
     input: String,
 
     /// Output path for markdown book
@@ -22,6 +23,14 @@ impl RunCommand<()> for Doc {
     fn run(&self, cli: &Cli) -> miette::Result<()> {
         use mu::docgen::GenerateDoc;
         use mucad_driver::prelude as mu;
+
+        let path = std::path::Path::new(&self.input);
+        if path.is_dir() && !path.join(mu::resolve::Manifest::MU_TOML).is_file() {
+            let name = path.file_name().unwrap_or_default();
+            return mu::docgen::ExamplesDocGenerator::new(path)
+                .write_doc(self.output.clone().unwrap_or(name.into()))
+                .map_err(|err| miette::miette!("{err}"));
+        }
 
         let mut compiler = cli.compiler();
 

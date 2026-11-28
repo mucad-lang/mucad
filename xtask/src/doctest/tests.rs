@@ -342,3 +342,16 @@ fn language_reference() {
 fn tutorials() {
     run_mdbook_test("docs/tutorials", true, None);
 }
+
+/// The examples are tests in the generated book `µcad by example`.
+#[test]
+fn examples() {
+    use mu::docgen::GenerateDoc;
+    let root = crate::change_version::workspace_root();
+    let book = root.join("target/doctest/examples-book");
+    let _ = std::fs::remove_dir_all(&book);
+    mu::docgen::ExamplesDocGenerator::new(root.join("examples"))
+        .write_doc(&book)
+        .expect("The book of the examples");
+    run_mdbook_test(&book, true, None);
+}
