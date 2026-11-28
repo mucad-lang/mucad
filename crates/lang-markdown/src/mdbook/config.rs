@@ -87,12 +87,29 @@ impl std::fmt::Display for MdBookConfig {
 
 impl Default for MdBookConfig {
     fn default() -> Self {
-        // Embed and parse the default book.toml template at compile time.
-        // Adjust the relative path to wherever your default template file lives.
-        let doc = include_str!("book.toml")
+        // The default book.toml, embedded at compile time.
+        let mut doc = include_str!("book.toml")
             .parse::<DocumentMut>()
             .expect("embedded default book.toml must be valid TOML");
+        // The µcad version of the book, which the µcad preprocessor checks.
+        doc["preprocessor"]["mucad"]["version"] = toml_edit::value(env!("CARGO_PKG_VERSION"));
 
         Self { doc }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::MdBookConfig;
+
+    /// A generated book has the µcad version for the µcad preprocessor.
+    #[test]
+    fn default_version() {
+        let config = MdBookConfig::default();
+        assert_eq!(
+            config.doc["preprocessor"]["mucad"]["version"].as_str(),
+            Some(env!("CARGO_PKG_VERSION"))
+        );
+        assert_eq!(config.src_path(), std::path::Path::new("src"));
     }
 }
