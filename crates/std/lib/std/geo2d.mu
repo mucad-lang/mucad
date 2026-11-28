@@ -79,6 +79,7 @@ pub sketch InvoluteGearProfile(
 /// std::geo2d::Line(width  = 20mm); // A horizontal line.
 /// std::geo2d::Line(height = 10mm, x = 5mm); // A vertical line.
 /// ```
+#[experimental]
 pub sketch Line(p0: Vec2, p1: Vec2) {
     init(width: Length, y = 0.0mm) {
         p0 = (x = -width / 2mm, y = y / 1mm);
@@ -257,6 +258,7 @@ pub sketch SinusoidalGearProfile(module: Length, teeth: Integer, roundness = 0.5
 /// ```mu,text
 /// std::geo2d::Text(height = 10mm, text = "µcad");
 /// ```
+#[experimental]
 pub sketch Text(height: Length, text: String, font_file = "") {
     __mu::geo2d::Text(height, text, font_file);
 }
