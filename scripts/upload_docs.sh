@@ -1,91 +1,93 @@
 #!/bin/bash
-set -e
+# Copyright © 2026 The µcad authors <info@mucad.org>
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Check for flags
+# Upload the docs, which `scripts/build_docs.sh` builds, by default from `target/docs`, to
+# docs.mucad.org.
+#
+# The uploaded versions, e.g. `v0.6.3`, and `latest` replace the ones on the server, so that no
+# files of an older build remain, e.g. in `latest` of the previous release. Other versions on
+# the server stay.
+#
+# Usage: scripts/upload_docs.sh [--dry-run|-d] [DEST_DIR]
+#
+# Needs the FTP_USER, FTP_PW, FTP_HOST and FTP_PORT in `scripts/.env`, zip, lftp and sshpass.
+
+set -euo pipefail
+
 DRY_RUN=""
+DEST_DIR=""
 for arg in "$@"; do
     case "$arg" in
         --dry-run|-d)
-            DRY_RUN="--dry-run"
+            DRY_RUN=1
             echo "DRY-RUN MODE - No files will be uploaded"
             echo ""
             ;;
+        -*) echo "❌ ERROR: Unknown option $arg" >&2; exit 1 ;;
+        *) DEST_DIR="$arg" ;;
     esac
 done
 
-# Get script directory and project root
-SCRIPT_DIR=$(dirname "$0")
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 PROJECT_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
-BOOKS_DIR="$PROJECT_ROOT/books"
+DEST_DIR="${DEST_DIR:-$PROJECT_ROOT/target/docs}"
+FTP_REMOTE_PATH="${FTP_REMOTE_PATH:-/docs.mucad.org/httpdocs}"
 
 # Load .env file
 if [ -f "$SCRIPT_DIR/.env" ]; then
+    # shellcheck disable=SC2046
     export $(grep -v '^#' "$SCRIPT_DIR/.env" | xargs)
 else
-    echo "Error: .env file not found!"
+    echo "❌ ERROR: $SCRIPT_DIR/.env file not found!" >&2
     exit 1
 fi
 
-# --- Configuration (Ensure these match your script) ---
-DEST_DIR="${DEST_DIR:-./target/docs}" # The local folder containing /v1.0.0/ etc.
-ZIP_FILE="docs.zip"
-FTP_REMOTE_PATH="${FTP_REMOTE_PATH:-/docs.mucad.org/httpdocs}"
-
-# Safety validation
 if [ ! -d "$DEST_DIR" ]; then
     echo "❌ ERROR: Local destination directory '$DEST_DIR' does not exist." >&2
     exit 1
 fi
-# Secure Environment Variables Check
-if [ -z "$FTP_PW" ]; then
+if [ -z "${FTP_PW:-}" ]; then
     echo "❌ ERROR: \$FTP_PW environment variable is not set." >&2
     exit 1
 fi
-
-# Ensure sshpass is installed locally before proceeding
 if ! command -v sshpass &> /dev/null; then
     echo "❌ ERROR: 'sshpass' utility is not installed on this system." >&2
     exit 1
 fi
 
-if [ ! -d "$DEST_DIR" ]; then
-    echo "❌ ERROR: Local destination directory '$DEST_DIR' does not exist." >&2
-    exit 1
-fi
+# The uploaded folders, which replace the ones on the server: the versions and `latest`.
+FOLDERS=()
+for dir in "$DEST_DIR"/*/; do
+    name=$(basename "$dir")
+    case "$name" in
+        v[0-9]*|latest) FOLDERS+=("$name") ;;
+    esac
+done
+echo "📚 Uploading ${FOLDERS[*]:-no versions} and the landing page from $DEST_DIR"
 
-# 1. Archive the input directory locally
-echo "📦 Packing target directory into ${ZIP_FILE}..."
-(cd "$DEST_DIR" && zip -r "$ZIP_FILE" .)
+# 1. Archive the docs, outside of them
+ZIP_DIR=$(mktemp -d)
+trap 'rm -rf "$ZIP_DIR"' EXIT
+ZIP_FILE="docs.zip"
+echo "📦 Packing $DEST_DIR into $ZIP_FILE..."
+(cd "$DEST_DIR" && zip -q -r "$ZIP_DIR/$ZIP_FILE" .)
 
-# 2. Build the flat, newline-free lftp command (avoids "unmatched dquote" errors)
-echo "⚙️  Generating remote deployment sequence..."
 if [ -n "$DRY_RUN" ]; then
-    echo "🔍 [DRY RUN] Simulating upload payload..."
-    LFTP_COMMANDS="set ftp:ssl-force true; echo 'Simulating file transfer...'; quit"
-else
-    # lftp puts the file, then exits. We handle unzip separately via sshpass.
-    LFTP_COMMANDS="set ftp:ssl-force true; put -O $FTP_REMOTE_PATH "$DEST_DIR/$ZIP_FILE"; quit"
+    echo "🔍 [DRY RUN] Would upload $ZIP_FILE to $FTP_REMOTE_PATH, replace ${FOLDERS[*]:-nothing} and extract it."
+    exit 0
 fi
 
-# 4. Step A: Upload the Archive using lftp's native inline authentication
-echo "🚀 Transporting binary package payload..."
-lftp -e "$LFTP_COMMANDS" sftp://"$FTP_USER":"$FTP_PW"@"$FTP_HOST":"$FTP_PORT"
+# 2. Upload the archive
+echo "🚀 Uploading $ZIP_FILE..."
+lftp -e "set ftp:ssl-force true; put -O '$FTP_REMOTE_PATH' '$ZIP_DIR/$ZIP_FILE'; quit" \
+    "sftp://$FTP_USER:$FTP_PW@$FTP_HOST:$FTP_PORT"
 
-# 5. Step B: Remote extraction via sshpass + SSH
-if [ -z "$DRY_RUN" ]; then
-    echo "🔓 Extracting archive remotely using sshpass..."
+# 3. Replace the uploaded folders and extract the archive on the server
+echo "🔓 Extracting $ZIP_FILE on the server..."
+export SSHPASS="$FTP_PW"
+sshpass -e ssh -o StrictHostKeyChecking=no -p "$FTP_PORT" "$FTP_USER@$FTP_HOST" \
+    "cd '$FTP_REMOTE_PATH' && rm -rf ${FOLDERS[*]:-} && unzip -q -o '$ZIP_FILE' && rm '$ZIP_FILE'"
+unset SSHPASS
 
-    # sshpass -e flags instructs it to read the password directly from $SSHPASS.
-    # We pass our $FTP_PW value directly into it for this step.
-    export SSHPASS="$FTP_PW"
-
-    sshpass -e ssh -o StrictHostKeyChecking=no -p "$FTP_PORT" "$FTP_USER@$FTP_HOST" \
-        "cd $FTP_REMOTE_PATH && unzip -o $ZIP_FILE && rm $ZIP_FILE"
-
-    # Unset immediately after execution to keep environment pristine
-    unset SSHPASS
-fi
-
-# 6. Local Housekeeping Cleanup
-rm -f "$DEST_DIR/$ZIP_FILE"
-echo -e "\n🎉 Documentation architecture uploaded and extracted successfully!"
+echo -e "\n🎉 The docs are uploaded and extracted!"
