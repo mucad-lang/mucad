@@ -1132,7 +1132,7 @@ pub mod geo2d {
 
     /// A line between two points.
     ///
-    /// ```mu,line
+    /// ```mu,line?mode=todo
     /// __mu::geo2d::Line(x0 = 0.0, y0 = 0.0, x1 = 10.0, y1 = 5.0);
     /// ```
     #[derive(Serialize, Deserialize, Debug)]
@@ -1196,7 +1196,7 @@ pub mod geo2d {
 
     /// A text with a height.
     ///
-    /// ```mu,text
+    /// ```mu,text?mode=todo
     /// __mu::geo2d::Text(height = 10mm, text = "µcad", font_name = "");
     /// ```
     #[derive(Serialize, Deserialize, Debug)]

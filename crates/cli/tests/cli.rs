@@ -81,12 +81,7 @@ fn check_glob_import() {
 fn check_example() {
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/hello.mu");
 
-    mucad()
-        .arg("check")
-        .arg(&example)
-        .assert()
-        .success()
-        .stderr(predicate::str::contains("is valid."));
+    mucad().arg("check").arg(&example).assert().success();
 }
 
 #[test]

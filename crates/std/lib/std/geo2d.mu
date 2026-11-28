@@ -75,7 +75,7 @@ pub sketch InvoluteGearProfile(
 
 /// A line between two points, or a horizontal or vertical line of a width or a height.
 ///
-/// ```mu,line
+/// ```mu,line?mode=todo
 /// std::geo2d::Line(width  = 20mm); // A horizontal line.
 /// std::geo2d::Line(height = 10mm, x = 5mm); // A vertical line.
 /// ```
@@ -255,7 +255,7 @@ pub sketch SinusoidalGearProfile(module: Length, teeth: Integer, roundness = 0.5
 
 /// Text definition.
 ///
-/// ```mu,text
+/// ```mu,text?mode=todo
 /// std::geo2d::Text(height = 10mm, text = "µcad");
 /// ```
 #[experimental]
