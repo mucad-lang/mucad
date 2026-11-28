@@ -7,7 +7,28 @@ mod hooks;
 
 pub use hooks::*;
 
-use mdbook_preprocessor::{Preprocessor, PreprocessorContext, book::Book, errors::Result};
+use mdbook_preprocessor::{
+    Preprocessor, PreprocessorContext,
+    book::Book,
+    errors::{Error, Result},
+};
+
+/// The µcad version of the preprocessor, the version of the workspace.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Check that a book has the µcad `version` of the preprocessor, `version` of
+/// `[preprocessor.mucad]` in `book.toml`, which `cargo xtask change-version` sets.
+fn check_version(version: Option<String>) -> Result<()> {
+    match version {
+        Some(version) if version == VERSION => Ok(()),
+        Some(version) => Err(Error::msg(format!(
+            "The book is for µcad {version}, not for µcad {VERSION}"
+        ))),
+        None => Err(Error::msg(format!(
+            "The book needs the µcad version: `version = \"{VERSION}\"` in [preprocessor.mucad]"
+        ))),
+    }
+}
 
 /// The µcad preprocessor, registered as `[preprocessor.mucad]` in `book.toml`, which runs its
 /// hooks on each chapter.
@@ -33,7 +54,8 @@ impl Preprocessor for Mucad {
         "mucad"
     }
 
-    fn run(&self, _ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
+    fn run(&self, ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
+        check_version(ctx.config.get("preprocessor.mucad.version")?)?;
         let mut result = Ok(());
         book.for_each_chapter_mut(|chapter| {
             if result.is_err() {
@@ -49,5 +71,18 @@ impl Preprocessor for Mucad {
 
     fn supports_renderer(&self, renderer: &str) -> Result<bool> {
         Ok(renderer == "html")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A book needs the version of the preprocessor.
+    #[test]
+    fn version() {
+        assert!(check_version(Some(VERSION.into())).is_ok());
+        assert!(check_version(Some("0.0.1".into())).is_err());
+        assert!(check_version(None).is_err());
     }
 }

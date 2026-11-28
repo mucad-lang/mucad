@@ -5,7 +5,7 @@
 name = "std"
 description = "The µcad standard library"
 version = "0.6.3"
-documentation = "https://docs.mucad.org/std"
+documentation = "https://docs.mucad.org/v0.6.3/std"
 authors = ["Michael Winkelmann <michael@winkelmann.site>"]
 license = "MIT"
 no_std = true # Do not load standard library
