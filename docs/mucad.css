@@ -1,0 +1,328 @@
+/* µcad style overrides for the linkita theme, modelled after the µcad editor */
+/* A copy of https://mucad.org/mucad.css for the landing page `index.html` of the docs. */
+
+:root {
+  --primary: #020d1a;
+  --bright: #82a8c4;
+  --brighter: #e6f4ff;
+  --darker: #33556d;
+  --complementary: #c5221f;
+  --signal: #ff9f0a;
+  --guide: #00b4d8;
+
+  --panel-border: rgb(51 85 109 / 60%);
+  --panel-bg: rgb(2 13 26 / 72%);
+  --text: #c9dbe8;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  color-scheme: dark;
+  scrollbar-color: var(--darker) var(--primary);
+}
+
+/* Base */
+html {
+  background-color: var(--primary);
+}
+body,
+:root.dark body {
+  background-color: transparent;
+  color: var(--text);
+}
+
+::selection {
+  background-color: var(--signal);
+  color: var(--primary);
+}
+
+:focus-visible {
+  outline: 1px solid var(--signal);
+  outline-offset: 3px;
+}
+
+/* Blueprint backdrop: grid paper fading out towards the edges */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(51 85 109 / 35%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(51 85 109 / 35%) 1px, transparent 1px),
+    linear-gradient(rgb(51 85 109 / 15%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(51 85 109 / 15%) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, #000 30%, transparent 100%);
+}
+
+/* Blueprint watermark: the µcad logo as a technical drawing, of mucad.org */
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  right: 2vw;
+  bottom: -2vh;
+  width: min(88vw, 1150px);
+  aspect-ratio: 384 / 250;
+  background: url("https://mucad.org/blueprint.svg") center / contain no-repeat;
+  opacity: 0.28;
+  mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 55%, transparent 100%);
+}
+
+/* Header: frosted navy bar, like the editor toolbar */
+header.header,
+header.blur-header {
+  background-color: rgb(2 13 26 / 75%);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--panel-border);
+}
+
+/* The big logo replaces the site title text, copied from `images` next to the page */
+header a.text-2xl {
+  display: block;
+  width: 4.6rem;
+  height: 2.4rem;
+  font-size: 0;
+  background: url("logo_big_orange.svg") left center / contain no-repeat;
+  transition: filter 0.2s;
+}
+header a.text-2xl:hover {
+  filter: drop-shadow(0 0 8px rgb(255 159 10 / 45%));
+}
+
+header nav a {
+  position: relative;
+  color: var(--bright);
+  transition: color 0.15s;
+}
+header nav a::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: -0.35rem;
+  height: 2px;
+  background-color: var(--signal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s ease-out;
+}
+header nav a:hover {
+  color: var(--brighter);
+}
+header nav a:hover::after {
+  transform: scaleX(1);
+}
+
+/* Prose colors */
+.prose {
+  --tw-prose-invert-body: var(--text);
+  --tw-prose-invert-headings: var(--brighter);
+  --tw-prose-invert-lead: var(--bright);
+  --tw-prose-invert-bold: var(--brighter);
+  --tw-prose-invert-links: var(--guide);
+  --tw-prose-invert-code: var(--signal);
+  --tw-prose-invert-counters: var(--bright);
+  --tw-prose-invert-bullets: var(--signal);
+  --tw-prose-invert-hr: var(--panel-border);
+  --tw-prose-invert-quotes: var(--bright);
+  --tw-prose-invert-quote-borders: var(--signal);
+  --tw-prose-invert-captions: var(--bright);
+  --tw-prose-invert-th-borders: var(--darker);
+  --tw-prose-invert-td-borders: var(--panel-border);
+  --tw-prose-invert-pre-code: var(--text);
+  --tw-prose-invert-pre-bg: var(--panel-bg);
+}
+
+.prose a {
+  text-decoration-color: rgb(0 180 216 / 40%);
+  text-underline-offset: 3px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+.prose a:hover {
+  color: var(--signal);
+  text-decoration-color: var(--signal);
+}
+
+.prose h1 {
+  letter-spacing: -0.02em;
+}
+.prose h1::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin-top: 0.6rem;
+  background: linear-gradient(90deg, var(--signal) 70%, transparent 70%, transparent 80%, var(--signal) 80%);
+}
+
+.prose h2 {
+  letter-spacing: -0.01em;
+}
+
+/* Meta lines (dates, reading time): small monospace labels */
+.prose .text-sm.opacity-80 {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bright);
+  opacity: 1;
+}
+
+/* Inline code */
+.prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--panel-border);
+  border-radius: 2px;
+  background-color: var(--panel-bg);
+  font-weight: 500;
+}
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: none;
+}
+
+/* Code blocks: editor panels with a language label */
+.prose pre {
+  position: relative;
+  padding-top: 2.1rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 2px !important;
+  background-color: var(--panel-bg) !important;
+  backdrop-filter: blur(4px);
+}
+.prose pre code[data-lang]::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 0.3rem 0.9rem;
+  border-bottom: 1px solid var(--panel-border);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--signal);
+}
+
+/* Playground button in the label bar of µcad code blocks */
+.prose pre .playground-button {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.5rem;
+  z-index: 1;
+  display: block;
+  line-height: 0;
+  transition: filter 0.15s;
+}
+.prose pre .playground-button img {
+  height: 1.2rem;
+  width: auto;
+  margin: 0;
+}
+.prose pre .playground-button:hover {
+  filter: drop-shadow(0 0 6px rgb(255 159 10 / 55%));
+}
+
+/* Embedded videos scale with the content column */
+.prose iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--panel-border) !important;
+  border-radius: 2px;
+}
+
+/* Blockquotes */
+.prose blockquote {
+  background-color: var(--panel-bg);
+  padding: 0.25rem 1rem;
+  font-style: normal;
+}
+
+/* Panels: post cards, tags, buttons */
+.block-bg {
+  background-color: var(--panel-bg) !important;
+  border: 1px solid var(--panel-border);
+  border-radius: 2px !important;
+  color: var(--bright);
+  backdrop-filter: blur(4px);
+}
+
+/* Post cards on lists get blueprint corner marks and lift on hover */
+section.block-bg {
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+section.block-bg::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--signal), var(--signal)) top left / 10px 2px,
+    linear-gradient(var(--signal), var(--signal)) top left / 2px 10px,
+    linear-gradient(var(--signal), var(--signal)) bottom right / 10px 2px,
+    linear-gradient(var(--signal), var(--signal)) bottom right / 2px 10px;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+section.block-bg:hover {
+  border-color: var(--darker);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px -12px rgb(0 180 216 / 25%);
+}
+section.block-bg:hover::before {
+  opacity: 1;
+}
+section.block-bg h2 {
+  transition: color 0.2s;
+}
+section.block-bg:hover h2 {
+  color: var(--signal);
+}
+
+span.block-bg,
+a.block-bg {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+a.block-bg {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+a.block-bg:hover,
+.block-hover:hover {
+  background-color: var(--signal) !important;
+  color: var(--primary);
+}
+
+/* Profile avatar: the logo with a soft signal glow */
+img[src*="logo_orange.svg"] {
+  border-radius: 0;
+  background-color: transparent !important;
+  filter: drop-shadow(0 0 18px rgb(255 159 10 / 30%));
+}
+img[src*="logo_orange.svg"]:hover {
+  animation: none;
+}
+.not-prose:has(> img[src*="logo_orange.svg"]) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Footer */
+body > footer {
+  border-top: 1px solid var(--panel-border);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--bright);
+  opacity: 1;
+}
+body > footer a:hover {
+  color: var(--signal);
+}
