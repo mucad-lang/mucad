@@ -46,11 +46,11 @@ impl Operators for Type {
             Intersect | And => lhs & rhs,
             GreaterThan | LessThan | LessEqual | GreaterEqual => lhs.compare(op, rhs),
             Equal | NotEqual => lhs.eq(op, rhs),
-            Near | PowerXor | Xor => Err(TypeError::UnsupportedBinaryOperator {
-                op: BinaryOperator::Near,
-                lhs,
-                rhs,
-            }),
+            Xor | PowerXor => match (lhs, rhs) {
+                (Type::Bool, Type::Bool) => Ok(Type::Bool),
+                (lhs, rhs) => Err(TypeError::UnsupportedBinaryOperator { op, lhs, rhs }),
+            },
+            Near => Err(TypeError::UnsupportedBinaryOperator { op, lhs, rhs }),
         }
     }
 
@@ -219,5 +219,28 @@ impl std::ops::BitAnd for Type {
                 rhs,
             }),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `xor` and `^` of booleans are booleans, of other types an error with the operator.
+    #[test]
+    fn xor_type() {
+        use BinaryOperator::*;
+        assert!(matches!(
+            Type::Bool.binary_op(Xor, Type::Bool),
+            Ok(Type::Bool)
+        ));
+        assert!(matches!(
+            Type::Bool.binary_op(PowerXor, Type::Bool),
+            Ok(Type::Bool)
+        ));
+        assert!(matches!(
+            Type::Integer.binary_op(Xor, Type::Bool),
+            Err(TypeError::UnsupportedBinaryOperator { op: Xor, .. })
+        ));
     }
 }
