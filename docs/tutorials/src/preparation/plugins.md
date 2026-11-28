@@ -4,7 +4,7 @@
 
 µcad brings a [*VSCode*](https://code.visualstudio.com) plugin with syntax coloring which you might
 want to install from our source code repository at
-[github.com](https://codeberg.org/mucad/mucad/src/branch/main/editors/vscode/mucad-syntax-0.0.1.vsix).
+[codeberg.org](https://codeberg.org/mucad/mucad/src/branch/main/editors/vscode/mucad-syntax-0.0.1.vsix).
 
 ### Install SVG Preview
 

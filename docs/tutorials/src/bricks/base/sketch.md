@@ -21,7 +21,7 @@ If we examine the syntax of the above example, we can see the following things:
 * Names of sketches are commonly written in `PascalCase`, starting with a capital letter.
 * The sketch `Base` has 3 parameters `width`, `height` and `thickness`. Together they are
   called the *building plan* of `Base`.
-* `width` and `height` have the type `Length` and no default value, they are *required*.
+* `width` and `height` have the type `Length` and no default value; they are *required*.
 * `thickness` is also of type `Length`, but implicitly, because we have defined a default value
   `1.2mm` which is a `Length` of unit `mm`.
 * The body `{ ... }` of `Base` constructs the actual geometry.

@@ -1,6 +1,6 @@
 # Statements
 
-*Statements* are instructions or definitions for µcad program.
+*Statements* are instructions or definitions of a µcad program.
 
 ```mu,statements
 use std::geo2d::Circle;  // An alias definition
@@ -9,10 +9,11 @@ half: Length = SIZE / 2; // An local assignment statement
 Circle(r = half);        // An expression statement
 ```
 
-A instruction is evaluated at runtime, where is a definition is evaluated at compile time.
-Statement that do NOT end with `{}`, must end with a `;`.
+An instruction is evaluated at runtime, whereas a definition is evaluated at compile time.
+Statements that do NOT end with `{}` must end with a `;`.
 
-Statements might behave differently depending if there is workbench context or a function context.
+Statements might behave differently depending on whether they are in a workbench
+context or a function context.
 
 ## Type checks
 

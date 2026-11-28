@@ -1,7 +1,7 @@
 # List expression
 
-A *list expressions* are syntax expressions to express *lists*. A *list* is an ordered sequence of
-values, in *list expression* they expressed in square brackets `[]`.
+*List expressions* are syntax expressions to express *lists*. A *list* is an ordered sequence of
+values, which a *list expression* writes in square brackets `[]`.
 
 ```mu,lists
 numbers = [1, 2, 3];   // A list of three integers.

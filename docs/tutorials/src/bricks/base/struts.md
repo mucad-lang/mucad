@@ -1,13 +1,14 @@
 # Creating the struts
 
-Now after we have finished the frame, we can start with the struts.
+Now that we have finished the frame, we can start with the struts.
 
-We find three inner and three outer circles with the measures of 4.8 mm and 6.51 mm. Quite similar
+We find three inner and three outer circles with the diameters of `4.8mm` and `6.51mm`. Quite similar
 to the rectangles we have used in `Frame`, but now there are three times more elements.
 
 ## Creating circles
 
-We now can easily construct a single strut by using `Circle()` and repeat the lesson we had before.
+We can now easily construct a single strut by using `Circle()` and apply the
+lesson we learned before.
 
 ```mu,circle
 Circle(diameter = 6.51mm) - Circle(diameter = 4.8mm);
@@ -20,13 +21,13 @@ storing the expression `Circle(d = 6.51mm) - Circle(d = 4.8mm)` in a value, say 
 strut = Circle(d = 6.51mm) - Circle(d = 4.8mm);
 ```
 
-However, but our brick needs *three* struts.
+However, our brick needs *three* struts.
 
-The shape of each strut remains the same - they’re simply offset horizontally by `8mm` to left and
-right.
+The shape of each strut remains the same - they’re simply offset horizontally by `8mm` to the
+left and right.
 
-From the concept we know already, a first solution could be to write the strut three times
-and translate them using [`translate`](mu://std::geo2d::translate).
+With the concepts we already know, a first solution could be to write the strut three times
+and translate them using [`translate`](mu://lib/std/ops/translate).
 
 ```mu,multiple
 strut = Circle(d = 6.51mm) - Circle(d = 4.8mm);
@@ -51,7 +52,7 @@ To avoid having to call `translate` multiple times, µcad provides a powerful fe
 expansion*.
 
 Instead of applying `translate()` separately for each position, you can pass it a
-[list of values](mu://ref/lists). An array of values is expressed with `[]` brackets. µcad then will
+[list of values](mu://ref/lists). An array of values is expressed with `[]` brackets. µcad will then
 automatically apply the operation once for each value in the list.
 
 This allows us to shorten the previous example significantly:
@@ -69,10 +70,10 @@ especially if you later want to add more positions dynamically.
 
 ## Finish the struts
 
-Maybe you already question yourself if there is something similar to `std::geo2d::Frame()` for our
-circles?
+Maybe you are already asking yourself whether there is something similar to `std::geo2d::Frame()`
+for our circles?
 
-And yes there is, and it's called `std::geo2d::Ring`.
+Yes, there is, and it's called `std::geo2d::Ring`.
 So let's rewrite our strut code once more:
 
 ```mu,ring
@@ -81,4 +82,5 @@ use std::geo2d::Ring;
 Ring(outer_diameter = 6.51mm, inner_diameter = 4.8mm).translate(x = [-1..1] * 8mm);
 ```
 
-At this point, we are almost finished with the base; we just need to combine frame and structs.
+At this point, we are almost finished with the base; we just need to combine the frame and the
+struts.

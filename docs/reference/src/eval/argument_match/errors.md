@@ -1,6 +1,6 @@
 # Match Errors
 
-A call fails, if its arguments do not match the parameters.
+A call fails if its arguments do not match the parameters.
 
 <!-- TODO: Write this section. -->
 

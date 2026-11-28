@@ -3,15 +3,15 @@
 <mucad-codesnippet layout="viewer-only" src="brick_parametric.mu">
 </mucad-codesnippet>
 
-Congratulations, you now have successfully finished this tutorial!
+Congratulations, you have now successfully finished this tutorial!
 
 In this tutorial, you should have learned about the following things:
 
 - Using basic 2D primitives in the standard library, such as `Rect`, `Circle`, `Frame`.
-- Define and use named values and models.
+- Defining and using named values and models.
 - Combining geometries with `subtract` and `union` and their respective operators: `|`, `-`
 - Using the `use` statement
-- Move geometries with `translate`
+- Moving geometries with `translate`
 - [List](mu://ref/list) and list expansions
 - Ranges
 - Constants
@@ -19,4 +19,4 @@ In this tutorial, you should have learned about the following things:
 - Creating custom sketches, parts and operations
 - Controlling export with attributes
 
-If you could not get enough, try to master the additional exercises...
+If you cannot get enough, try to master the additional exercises...

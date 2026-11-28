@@ -6,7 +6,7 @@ This tutorial will introduce you to the basic concepts of the µcad language.
 
 ## Objective
 
-The goal is to create a parametric Toy brick part.
+The goal is to create a parametric toy brick part.
 
 ## Requirements
 

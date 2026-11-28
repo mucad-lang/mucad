@@ -1,6 +1,6 @@
 # Coding Style
 
-A common style makes µcad code easy to read, the formatter `mucad format` applies it.
+A common style makes µcad code easy to read; the formatter `mucad format` applies it.
 
 <!-- TODO: Write this section. -->
 

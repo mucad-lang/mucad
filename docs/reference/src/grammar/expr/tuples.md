@@ -1,6 +1,6 @@
 # Tuples
 
-A *tuple expression* sets of named or unnamed values, in round brackets to express
+A *tuple expression* is a set of named or unnamed values in round brackets, which expresses
 [*tuples*](../../types/tuples.md).
 
 ```mu,tuples

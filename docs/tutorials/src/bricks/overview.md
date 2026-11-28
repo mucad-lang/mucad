@@ -1,6 +1,6 @@
 # Putting it together
 
-Below is the code of sketches of the three components which we now successfully have defined:
+Below is the code of the sketches of the three components, which we have now successfully defined:
 
 ```mu,overview
 use std::geo2d::*;
@@ -28,7 +28,7 @@ sketch Knobs() {
 </mucad-codesnippet>
 
 Across our Brick universe, a constant spacing of `8mm` is supposed to be used everywhere.
-To address this we can store it in a *constant* named `SPACING` using the `const` keyword.
+To address this, we can store it in a *constant* named `SPACING` using the `const` keyword.
 
 This makes `SPACING` available in all sketches within that file (or *module*). The name of a
 constant must be in capital letters. It can be used from within the current module/file and from all
@@ -36,12 +36,12 @@ sketches and parts within that module.
 
 ## Intermission: An analogy to natural language
 
-In the previous sections, you have been introduced to main concepts of µcad.
+In the previous sections, you have been introduced to the main concepts of µcad.
 If we draw an analogy to natural language, we can summarize:
 
-* The workbenches `Base`, `Frame` and `Circle` act like a noun, the subject of the sentence –
+* The workbenches `Base`, `Frame` and `Circle` act like nouns, the subject of the sentence –
   it's the geometry being described or manipulated.
-* The operation `translate` function like verbs, indicating operations being applied to the
+* The operation `translate` functions like a verb, indicating operations being applied to the
   geometry.
 * The parameters `x = 20mm` and `45°` serve as adverbs, specifying how the operations are carried
   out.

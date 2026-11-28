@@ -1,6 +1,7 @@
 # Libraries
 
-Several source can form *library*, together with a `mu.toml` *manifest* file and a *library entry point* `lib.mu`.
+Several source files can form a *library*, together with a `mu.toml` *manifest* file and a *library
+entry point* `lib.mu`.
 
 ```toml
 [library]

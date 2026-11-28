@@ -6,7 +6,7 @@ Command attributes do something with the models of a statement, e.g. export them
 
 The `#[export]` attribute marks a geometry to be exported.
 
-The file format by extension and the default exporters
+The file format is chosen by the file extension, using the default exporters.
 
 ```mu,export_attribute
 #[export = "disc.svg"] // Export this circle into `disc.svg`.
@@ -15,8 +15,8 @@ Circle(r = 5mm);
 
 ### Invalid exports
 
-Exports are only allowed in the drawing code of a source file, and are not allowed in workbenches, functions.
-An export of a statement without name needs a file name and their file names are strings.
+Exports are only allowed in the drawing code of a source file, not in workbenches or functions.
+An export of a statement without a name needs a file name, and file names are strings.
 
 ```mu,export_without_file
 #[export] // error: An export of a statement without name requires a file name
