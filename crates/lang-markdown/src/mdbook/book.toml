@@ -5,7 +5,16 @@
 language = "en"
 src = "src"
 
+[preprocessor.mucad]
+# The µcad preprocessor `mdbook-mucad` of `xtask/doc/preprocessor`, if it is installed, e.g. by
+# `scripts/build_docs.sh`. Its version, the µcad version of the book, is set by `MdBookConfig`.
+optional = true
+# After the expansion of `{{#include}}`.
+after = ["links"]
+
 [output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"
 no-section-label = true
 
 [output.html.fold]
