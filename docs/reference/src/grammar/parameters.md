@@ -28,7 +28,7 @@ sketch B(x: Length = 5) {} // error: Type mismatch: Length != Integer
 const SIZE = 10;
 sketch C(x: Length = SIZE) {}      // error: Type mismatch: Length != Integer
 sketch D(b: Length = 1mm > 2mm) {} // error: Type mismatch: Length != Bool
-fn f(x: Bool = 1mm) {
+fn f(x: Bool = 1mm) { // error: Type mismatch: Bool != Length
     return x;
-} // error: Type mismatch: Bool != Length
+}
 ```

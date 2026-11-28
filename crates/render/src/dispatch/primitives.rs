@@ -33,6 +33,14 @@ impl RenderPolygon for __mu::geo2d::Circle {
     }
 }
 
+impl RenderPolygon for __mu::geo2d::Ngon {
+    /// The corners on the circumscribed circle, at least three.
+    fn render_polygon(&self, _: &RenderResolution) -> mucad_core::Polygon {
+        let n = self.n.to_num::<i64>().clamp(3, u32::MAX.into()) as u32;
+        mucad_core::Circle::circle_polygon(self.radius.as_mm(), n)
+    }
+}
+
 impl RenderPolygon for __mu::geo2d::Rect {
     fn render_polygon(&self, _: &RenderResolution) -> mucad_core::Polygon {
         let (x, y, w, h) = (
