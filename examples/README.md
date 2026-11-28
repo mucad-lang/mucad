@@ -5,4 +5,4 @@ shapes to parametric parts, e.g. a toy brick or a gearbox. Read the code, change
 result, also in the [µcad playground](https://play.mucad.org/).
 
 To learn µcad step by step, see the [tutorials](https://docs.mucad.org/latest/tutorials), for the
-details of the language, see the [language reference](https://docs.mucad.org/latest/language).
+details of the language, see the [language reference](https://docs.mucad.org/latest/reference).

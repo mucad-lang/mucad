@@ -49,7 +49,7 @@ This will export the geometry into a `brick.stl` file.
 
 ## Resources
 
-* Documentation: <https://docs.mucad.org/latest/language/>
+* Documentation: <https://docs.mucad.org/latest/reference/>
 * µcad Viewer: <https://crates.io/crates/mucad-viewer/>
 
 ## ❤️ Support the project
