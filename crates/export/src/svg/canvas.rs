@@ -265,7 +265,8 @@ impl MapToCanvas for Geometry {
     fn map_to_canvas(&mut self, canvas: &Canvas) {
         match self {
             Geometry::Geometry2D(geo2d) => geo2d.map_to_canvas(canvas),
-            Geometry::Geometry3D(_) => todo!("Error handling"),
+            // A 3D geometry is not mapped, writing it as SVG fails.
+            Geometry::Geometry3D(_) => {}
         }
     }
 }

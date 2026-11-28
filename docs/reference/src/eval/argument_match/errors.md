@@ -16,7 +16,8 @@ A call fails, if its arguments do not match the parameters.
 ```mu,unexpected_argument
 use std::geo2d::*;
 
-Circle(5mm, foo = 1);
+Circle(5mm, foo = 1); // error: Workbench `std::geo2d::Circle` cannot find initialization for those
+                      // arguments
 ```
 
 ## Ambiguous and unknown arguments

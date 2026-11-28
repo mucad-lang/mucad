@@ -317,13 +317,14 @@ impl TestCase {
             let line = diag.src_ref.line();
             let code = diag.report.code().map(|code| code.to_string());
             let message = diag.report.to_string();
+            // An expected message matches by its start, the first line of its comment, as a
+            // long message is wrapped by the formatter.
             let matches = |expected: &&mu::parse::ast::visitor::ExpectedDiagnostic| {
                 expected.severity == severity
                     && Some(expected.line) == line
-                    && expected
-                        .code
-                        .as_ref()
-                        .is_none_or(|text| code.as_ref() == Some(text) || *text == message)
+                    && expected.code.as_ref().is_none_or(|text| {
+                        code.as_ref() == Some(text) || message.starts_with(text.as_str())
+                    })
             };
             match missing.iter().position(matches) {
                 Some(index) => _ = missing.remove(index),

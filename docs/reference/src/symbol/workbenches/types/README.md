@@ -55,30 +55,32 @@ op o() {
 
 ```mu,workbench_output_errors
 sketch A() {
-    std::geo3d::Sphere(radius = 1mm);
-} // error: A sketch must output a Model(2D), not a Model(3D)
+    std::geo3d::Sphere(radius = 1mm); // error: A sketch must output a Model(2D), not a Model(3D)
+}
 part B() {
-    std::geo2d::Circle(radius = 1mm);
-} // error: A part must output a Model(3D), not a Model(2D)
+    std::geo2d::Circle(radius = 1mm); // error: A part must output a Model(3D), not a Model(2D)
+}
 sketch C() {}
 part D() {
-    C();
-} // error: A part must output a Model(3D), not a Model(2D)
+    C(); // error: A part must output a Model(3D), not a Model(2D)
+}
 sketch E() {
-    1mm;
-} // error: A sketch must output a Model(2D), not a Length
+    1mm; // error: A sketch must output a Model(2D), not a Length
+}
 sketch F() {
     {
         {
-            std::geo3d::Sphere(radius = 1mm);
+            std::geo3d::Sphere(radius = 1mm); // error: A sketch must output a Model(2D), not a
+                                              // Model(3D)
         }
     }
-} // error: A sketch must output a Model(2D), not a Model(3D)
+}
 sketch G() {
     if true {
         std::geo2d::Circle(radius = 1mm);
     } else {
-        std::geo3d::Sphere(radius = 1mm);
+        std::geo3d::Sphere(radius = 1mm); // error: A sketch must output a Model(2D), not a
+                                          // Model(3D)
     }
-} // error: A sketch must output a Model(2D), not a Model(3D)
+}
 ```

@@ -127,7 +127,9 @@ impl WriteSvg for Geometry {
     fn write_svg<W: Write>(&self, writer: &mut SvgWriter<W>) -> std::io::Result<()> {
         match &self {
             Geometry::Geometry2D(geo2d) => geo2d.write_svg(writer),
-            Geometry::Geometry3D(_) => todo!("Error handling"),
+            Geometry::Geometry3D(_) => Err(std::io::Error::other(
+                "A 3D geometry cannot be written as SVG, e.g. of a model with 2D and 3D models",
+            )),
         }
     }
 }
