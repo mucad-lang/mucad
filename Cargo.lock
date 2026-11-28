@@ -5267,8 +5267,6 @@ dependencies = [
 name = "mucad-docgen"
 version = "0.6.3"
 dependencies = [
- "clap",
- "miette",
  "mucad-builtin",
  "mucad-lang-base",
  "mucad-lang-markdown",

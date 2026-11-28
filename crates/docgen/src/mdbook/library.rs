@@ -7,9 +7,20 @@ use mucad_lang_markdown as md;
 use mucad_lang_resolve::{SymbolDef, SymbolNodeExt, SymbolNodeRef, library::symbol};
 
 use crate::{
-    GenerateDoc, LibraryDocGenerator,
+    GenerateDoc,
     mdbook::{ToMd, doc_block, stability_block, stability_tag},
 };
+
+/// Documentation generator for a `Library`, e.g. `std`, as mdBook.
+pub struct LibraryDocGenerator<'lib> {
+    pub lib: &'lib mucad_lang_resolve::Library,
+}
+
+impl<'lib> LibraryDocGenerator<'lib> {
+    pub fn new(lib: &'lib mucad_lang_resolve::Library) -> Self {
+        Self { lib }
+    }
+}
 
 impl ToMd for symbol::ParameterList {
     fn to_md(&self) -> md::Markdown {

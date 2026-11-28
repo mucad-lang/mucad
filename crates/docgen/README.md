@@ -1,13 +1,8 @@
 # µcad docgen
 
-This crate implements documentation generation for built-in libraries and µcad libraries.
-Currently, only the generation of mdbook documentation is supported.
-
-To check out the API and test the built-in documentation generation, run the following command:
-
-```sh
-cargo run --bin mucad-docgen-builtin --package mucad-docgen --features="bin_builtin"  -- target/builtin
-```
+This crate generates the documentation of µcad: an mdBook of a µcad library, e.g. of `std`, with
+`mucad doc`, and the generated parts of the language reference, e.g. the tables of the keywords and
+the pages of the builtin library `__mu`.
 
  ## ❤️ Support the project
 

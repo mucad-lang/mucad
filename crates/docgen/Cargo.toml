@@ -14,11 +14,6 @@ rust-version.workspace = true
 version.workspace = true
 
 [dependencies]
-miette = "7.3.0"
-
-# Used by bin_builtin
-clap = { version = "4", features = ["derive"], optional = true }
-
 mucad-builtin = { workspace = true }
 mucad-lang-base = { workspace = true }
 mucad-lang-markdown = { workspace = true }
@@ -26,12 +21,3 @@ mucad-lang-parse = { workspace = true }
 mucad-lang-types = { workspace = true }
 strum = { version = "0.28", features = ["derive"] }
 mucad-lang-resolve = { workspace = true }
-
-[[bin]]
-name = "mucad-docgen-builtin"
-path = "builtin.rs"
-required-features = ["bin_builtin"]
-
-[features]
-# Dependencies for md extractor
-bin_builtin = ["dep:clap"]

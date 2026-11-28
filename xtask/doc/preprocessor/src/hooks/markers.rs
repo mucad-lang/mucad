@@ -6,7 +6,7 @@
 use mdbook_preprocessor::errors::Result;
 use mucad_docgen::Identifier;
 
-use super::Hook;
+use super::{Hook, builtin_markdown};
 
 /// A hook with a name, whose Markdown replaces its marker, e.g. `keywords` of
 /// `<!-- mucad:keywords -->`.
@@ -15,10 +15,11 @@ pub struct NamedHook {
     pub markdown: fn() -> String,
 }
 
-/// Replace the markers `<!-- mucad:name -->` by the Markdown of the hooks of the names, also
-/// The marker of an unknown name is kept with a warning, e.g.
-/// of a planned hook, other comments starting with `mucad:` are kept, e.g.
-/// `<!-- mucad://docs/tutorials -> … -->`.
+/// Replace the markers `<!-- mucad:name -->` by the Markdown of the hooks of the names, and the
+/// markers of the builtin library, e.g. `<!-- mucad:__mu::geo2d -->`, see [`builtin_markdown`].
+///
+/// The marker of an unknown name is kept with a warning, e.g. of a planned hook, other comments
+/// starting with `mucad:` are kept, e.g. `<!-- mucad://docs/tutorials -> … -->`.
 pub struct Markers(pub Vec<NamedHook>);
 
 impl Markers {
@@ -41,10 +42,14 @@ impl Hook for Markers {
             let name = after[..end].trim();
             let marker_end = start + Self::MARKER_START.len() + end + Self::MARKER_END.len();
 
-            match self.0.iter().find(|hook| hook.name == name) {
-                Some(hook) => {
+            let hook = self.0.iter().find(|hook| hook.name == name);
+            match hook
+                .map(|hook| Ok((hook.markdown)()))
+                .or_else(|| builtin_markdown(name))
+            {
+                Some(hook_markdown) => {
                     markdown.push_str(&rest[..start]);
-                    markdown.push_str((hook.markdown)().trim_end());
+                    markdown.push_str(hook_markdown?.trim_end());
                     rest = &rest[marker_end..];
                 }
                 None => {
@@ -79,8 +84,20 @@ mod tests {
             markers()
                 .run("# A\n\n<!-- mucad:answer -->")
                 .expect("Markdown"),
-            "# A\n\n| 42 |\n\n| 42 |\n"
+            "# A\n\n| 42 |"
         );
+    }
+
+    /// The markers of the builtin library are its modules, an unknown module is an error.
+    #[test]
+    fn builtin_markers() {
+        let markdown = markers().run("<!-- mucad:__mu -->").expect("Markdown");
+        assert!(markdown.contains("[`__mu::geo2d`](geo2d.md)"), "{markdown}");
+        let markdown = markers()
+            .run("<!-- mucad:__mu::geo2d -->")
+            .expect("Markdown");
+        assert!(markdown.starts_with("# `__mu::geo2d`"), "{markdown}");
+        assert!(markers().run("<!-- mucad:__mu::unknown -->").is_err());
     }
 
     #[test]
