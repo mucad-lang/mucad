@@ -610,8 +610,6 @@ pub mod math {
         Ok(x.abs()?)
     }
 
-<<<<<<< HEAD
-=======
     /// The square root.
     ///
     /// ```mu,sqrt
