@@ -1,9 +1,9 @@
 # Creating the frame
 
-The Frame consists of an outer and an inner rectangle.
+The frame consists of an outer and an inner rectangle.
 
 The outer frame is a rectangle with a `width = 31.8mm` and a `height = 15.8mm`.
-From that we will derive the inner frame by using `thickness = 1.2mm` as parameter.
+From that we will derive the inner frame by using `thickness = 1.2mm` as a parameter.
 
 ## Grouping statements
 
@@ -27,8 +27,8 @@ However, now we can combine both rectangles by using an *operation*.
 
 ## Manipulate geometry with *Operations*
 
-In µcad, the operation to *subtract a geometry* from one another is called [`subtract`].
-In our case, we want to subtract the *outer part* by the *inner part* in our frame group:
+In µcad, the operation to *subtract a geometry* from another is called [`subtract`].
+In our case, we want to subtract the *inner part* from the *outer part* in our frame group:
 
 ```mu,subtract
 thickness = 1.2mm;
@@ -46,7 +46,7 @@ Now the semicolon is back, because we added the operation.
 
 During the design process, we will add more geometry to our design.
 Therefore, it is useful to identify each sub-geometry by a name.
-In the next we want to give the rectangle a name `outer`, so we can identify it more easily:
+Next, we want to give the rectangle a name `outer`, so we can identify it more easily:
 
 ```mu,assignment
 outer = Rect(width = 31.8mm, height = 15.8mm);
@@ -65,10 +65,10 @@ outer = Rect(width = 31.8mm, height = 15.8mm);
 outer;
 ```
 
-Naming the rectangles leads to some better readability but the code will get quite a bit longer,
-because for each rectangle we now need a second statement to render them.
+Naming the rectangles leads to better readability, but the code will get quite a bit longer,
+because for each rectangle we now need a second statement to render it.
 
-This makes more sense, if you use an *Operator* (`-`) instead of an *Operation* (`subtract()`) to
+This makes more sense if you use an *Operator* (`-`) instead of an *Operation* (`subtract()`) to
 combine them.
 
 ```mu,operator
@@ -97,7 +97,7 @@ However, this example was intentionally designed to introduce you to the fundame
 understanding of how µcad works under the hood.
 
 Fortunately, µcad has a ready-to-go sketch in the `std` library to construct a frame geometry like
-we have constructed: the `std::geo2d::Frame` sketch.
+the one we have constructed: the `std::geo2d::Frame` sketch.
 Using it, we can achieve the same result as before but with a much simpler expression:
 
 ```mu,frame

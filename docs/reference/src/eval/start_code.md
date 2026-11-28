@@ -1,6 +1,6 @@
 # Start Code
 
-The start code are the statements of the main file outside of definitions.
+The start code consists of the statements in the main source file outside of definitions.
 
 <!-- TODO: Write this section. -->
 

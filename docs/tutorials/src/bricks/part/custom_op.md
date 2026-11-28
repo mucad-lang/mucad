@@ -3,7 +3,7 @@
 The knobs and struts are created using list expansion by `translate` and `align` operations.
 
 To make placing the elements more generic we will create an operation called `grid`
-which arranges elements in a grid which is centered to origin:
+which arranges elements in a grid centered at the origin:
 
 ```mu,grid
 use std::ops::*;
@@ -18,12 +18,12 @@ op grid(columns: Integer, rows: Integer) { @input
 The `grid` operation takes `rows` and `columns` as parameters.
 
 Operations - as we already know - have not only an output geometry but an input geometry as well.
-To be able to access those input geometry we need to use the keyword `@input`.
+To access this input geometry, we need to use the keyword `@input`.
 With `@input` we insert the elements that are given by the caller.
-In our case that will be a knob or a strut sketch.
+In our case, that will be a knob or a strut sketch.
 
-We now can rewrite `Knobs` and `Frame` sketches by adding `rows` and `columns`
-as parameter and using the `grid` operation:
+We now can rewrite the `Knobs` and `Frame` sketches by adding `rows` and `columns`
+as parameters and using the `grid` operation:
 
 ```mu,custom_op
 use std::geo2d::*;
@@ -47,10 +47,9 @@ sketch Knobs(columns: Integer, rows: Integer) {
 }
 
 use Rect as Cap;
-
 ```
 
-Additionally, to the `grid` operation, we compute the overall width and
+In addition to the `grid` operation, we compute the overall width and
 height in the `Brick` part, which are:
 
 * `width = rows * 8mm - 0.2mm`

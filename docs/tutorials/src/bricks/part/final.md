@@ -1,6 +1,6 @@
 # The final parametric brick
 
-First we add some default values for `rows` and `columns` in the building plan and use
+First, we add some default values for `rows` and `columns` in the building plan and use
 them in the last statement where we call `Brick()`.
 
 ```mu,final

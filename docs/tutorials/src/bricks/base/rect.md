@@ -1,7 +1,7 @@
 # Creating Rectangles
 
-For constructing a Frame, we have to construct a rectangle in µcad, we use a sketch with the name
-`Rect`.
+To construct a frame, we first have to construct a rectangle. In µcad, we use a sketch with
+the name `Rect`.
 
 Open the [playground](https://play.mucad.org) and enter the following code:
 
@@ -10,7 +10,7 @@ Rect(width = 31.8mm, height = 15.8mm);
 ```
 
 The above statement constructs a *sketch* `Rect`
-with the parameters `width` and `height` and its values `31.8mm` and `15.8mm`, respectively.
+with the parameters `width` and `height` and their values `31.8mm` and `15.8mm`, respectively.
 
 All values are attached to a unit (like `mm` in the above code).
 Units are a core syntax feature of µcad.
@@ -45,8 +45,8 @@ Rect(width, height);
 Rect(width = width - 2 * thickness, height = height - 2 * thickness);
 ```
 
-Because the arguments we give to the first `Rect()` match exactly the parameter
-names of it we do not need to write extra parameter names here.
+Because the arguments we give to the first `Rect()` exactly match its parameter
+names, we do not need to write extra parameter names here.
 It prevents us from having to write the argument names twice:
 
 ```mu
@@ -57,6 +57,6 @@ Rect(width = width, height = height);
 ```
 
 Although the measurements of these rectangles are correct, our intention was to create a
-frame in which the both rectangles define the boundary of the frame.
+frame in which both rectangles define the boundary of the frame.
 
 To achieve this, we will use an *operation* to combine them.

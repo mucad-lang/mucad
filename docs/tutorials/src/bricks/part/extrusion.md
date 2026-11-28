@@ -17,4 +17,4 @@ Cap(width, height).extrude(1.0mm);
 
 This will create a box with dimensions 15.8 ⨯ 31.8 ⨯ 1.0 mm.
 
-Note that with `extrude()` we will extrude along Z-axis by default.
+Note that with `extrude()` we will extrude along the Z axis by default.

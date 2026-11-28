@@ -13,4 +13,4 @@ t = "text"; // String literal
 ```
 
 > [!NOTE]
-> String literals become format strings, if they have expression inside `{}`. See: [Format strings](./format_string.md).
+> String literals become format strings if they contain expressions inside `{}`. See: [Format strings](./format_string.md).

@@ -18,4 +18,4 @@ frame | struts; // We could also write `{ frame; struts; }.union()` but the `|` 
                 // idiomatic.
 ```
 
-If you export the code, you will see a frame and the structs combined into a single object.
+If you export the code, you will see a frame and the struts combined into a single object.

@@ -1,7 +1,7 @@
 # Make a parameterization concept
 
 In this step, we want to make the brick part fully parametric.
-Via using parameters, we want to:
+Using parameters, we want to:
 
 * control the number of knobs in both directions
 * control the brick's height

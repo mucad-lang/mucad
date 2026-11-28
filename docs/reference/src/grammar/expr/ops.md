@@ -12,7 +12,7 @@ ring = Circle(5mm) - Circle(2mm); // difference `-` of two circles
 
 The `-` operator is used to negate a value.
 The `+` operator is used to signal a positive value, it has no semantic meaning besides that.
-The `!` operator is used negate a boolean value.
+The `!` operator is used to negate a boolean value.
 
 <!-- TODO Add table Precedence here -->
 

@@ -26,7 +26,7 @@ Disc(radius = shapes::SIZE);
 
 ## Constant definitions
 
-*Constants* are global values that can be used among modules remain constant at compile-time.
+*Constants* are global values that can be used across modules and remain constant at compile time.
 
 ```mu
 const ANSWER = 42; // A value that is constant during evaluation.
@@ -51,17 +51,17 @@ A `part` workbench defines a 3D geometry.
 
 ### `op`
 
-A `op` defines an operation on a geometry.
-It is using `@input` as to describe the input geometry.
+An `op` defines an operation on a geometry.
+It uses `@input` to describe the input geometry.
 
 <!-- TODO:Nice but short op grammar example -->
 
 > [!IMPORTANT]
-> It might be that `self` instead of `@input` is used in future version of µcad.
+> It might be that `self` instead of `@input` is used in a future version of µcad.
 
 ## Function definitions
 
-*Functions* are parametric definitions to compute vales.
+*Functions* are parametric definitions to compute values.
 
 <!-- TODO:Nice but short example -->
 
@@ -69,19 +69,19 @@ It is using `@input` as to describe the input geometry.
 
 *Modules* are namespace definitions.
 
-There are inline modules `mod {}`.
-There are file module `mod foo; // Include foo.mu`.
+There are inline modules: `mod {}`.
+There are file modules: `mod foo; // Include foo.mu`.
 
 ## Visibility qualifiers
 
-All symbols can have optional visibility qualifier `pub`.
-This expresses is visible from outside this module.
+All symbols can have the optional visibility qualifier `pub`.
+It makes the symbol visible outside of its module.
 By default, all symbols are *private*.
 
 <!-- TODO:Nice but short example for visibility -->
 
 ## Documentation and attributes
 
-Symbol can be annotated with documentation `///` and attributes `#![...]`.
+Symbols can be annotated with documentation `///` and attributes `#![...]`.
 
 <!-- TODO:Nice but short example for visibility -->

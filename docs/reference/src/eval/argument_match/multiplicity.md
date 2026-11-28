@@ -1,13 +1,13 @@
 # List Expansion
 
-A list as argument for a parameter, which is no list, calls once for each element.
+A list as the argument for a parameter that is not a list results in one call for each element.
 
 <!-- TODO: Write this section. -->
 
 **To cover:**
 
 - One call per element, and one model per call
-- Several lists: the cartesian product of their elements
+- Several lists: the Cartesian product of their elements
 - List expansion is not allowed for variadic calls
 
 ## List expansion
