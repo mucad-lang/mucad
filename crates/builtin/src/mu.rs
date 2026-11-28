@@ -307,6 +307,7 @@ pub mod core {
     }
 }
 
+/// Built-in functions to check values, to report diagnostics and to print.
 #[builtin_mod]
 pub mod debug {
     use mucad_lang_base::PushIssue;
@@ -655,7 +656,7 @@ pub mod math {
     }
 }
 
-/// Built-in string functions
+/// Built-in string functions.
 #[builtin_mod]
 pub mod string {
     use super::*;
@@ -760,7 +761,7 @@ pub mod color {
     }
 }
 
-/// Built-in 2D primitives
+/// Built-in 2D primitives.
 #[builtin_mod]
 pub mod geo2d {
     use mucad_lang_types::{Angle, Integer, Length, Scalar};
@@ -884,7 +885,7 @@ pub mod geo2d {
     }
 }
 
-/// Built-in 3D primitives
+/// Built-in 3D primitives.
 #[builtin_mod]
 pub mod geo3d {
     use mucad_lang_types::Length;
@@ -901,7 +902,7 @@ pub mod geo3d {
     }
 }
 
-/// Built-in Operations
+/// Built-in operations.
 #[builtin_mod]
 pub mod ops {
     use mucad_lang_types::{

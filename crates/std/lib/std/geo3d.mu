@@ -1,6 +1,8 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: MIT
 
+//! 3D parts: spheres, cubes, cylinders and tori.
+
 /// Sphere definition
 ///
 /// Examples:

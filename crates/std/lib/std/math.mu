@@ -1,6 +1,8 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: MIT
 
+//! Math constants and functions, e.g. `PI`, `sqrt`, rounding, rotations and `clamp`.
+
 pub use __mu::math::PI;
 pub use __mu::math::X;
 pub use __mu::math::Y;
