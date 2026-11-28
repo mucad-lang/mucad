@@ -4,8 +4,8 @@
 //! Change the version of the whole workspace, e.g. `cargo xtask change-version 0.6.1`.
 //!
 //! The version is changed in the root `Cargo.toml`, which all crates inherit, in its internal
-//! dependencies, in the manifests of the standard library and in the npm packages of the web
-//! components and the web viewer. The editor extensions have versions of their own, which are not
+//! dependencies, in the manifests of the standard library and their links to its documentation,
+//! in the mdBooks and in the npm packages of the web components and the web viewer. The editor extensions have versions of their own, which are not
 //! changed.
 
 use std::{
@@ -23,6 +23,9 @@ const MU_TOMLS: &[&str] = &[
     "crates/std/lib/std/mu.toml",
     "crates/driver/tests/data/lib/std/mu.toml",
 ];
+
+/// The `book.toml` of the mdBooks with the µcad version, which the preprocessor checks.
+const BOOK_TOMLS: &[&str] = &["docs/reference/book.toml", "docs/tutorials/book.toml"];
 
 /// The npm files with the version of the workspace and the entries with the versions of the
 /// packages in them: `""` is the package of a `package.json`, a key like `"web-viewer": {` is
@@ -52,11 +55,16 @@ pub(crate) fn workspace_root() -> PathBuf {
         .to_path_buf()
 }
 
-/// Replace the value `version` keeping its formatting, e.g. the spaces around it.
+/// Replace the string `value` keeping its formatting, e.g. the spaces around it.
+fn set_string(value: &mut toml_edit::Value, new: String) {
+    let decor = value.decor().clone();
+    *value = new.into();
+    *value.decor_mut() = decor;
+}
+
+/// Replace the value `version` keeping its formatting.
 fn set_version(version: &mut toml_edit::Value, new: &Version) {
-    let decor = version.decor().clone();
-    *version = new.to_string().into();
-    *version.decor_mut() = decor;
+    set_string(version, new.to_string());
 }
 
 /// The version of the workspace in the root `Cargo.toml`, and its text with `new` as version of
@@ -86,17 +94,49 @@ fn cargo_toml_with_version(text: &str, new: &Version) -> Result<(String, String)
     Ok((old, doc.to_string()))
 }
 
-/// The version of a library manifest `mu.toml`, and its text with the version `new`.
-fn mu_toml_with_version(text: &str, new: &Version) -> Result<(String, String), Box<dyn Error>> {
+/// The version in the table `table` of the TOML `text`, and the TOML with the version `new`.
+fn toml_with_version(
+    text: &str,
+    table: &[&str],
+    new: &Version,
+) -> Result<(String, DocumentMut), Box<dyn Error>> {
     let mut doc: DocumentMut = text.parse()?;
-    let version = doc["library"]["version"]
-        .as_value_mut()
-        .ok_or("No version in [library]")?;
+    let version = table
+        .iter()
+        .try_fold(doc.as_item_mut(), |item, key| item.get_mut(key))
+        .and_then(|table| table.get_mut("version"))
+        .and_then(|version| version.as_value_mut())
+        .ok_or_else(|| format!("No version in [{}]", table.join(".")))?;
     let old = version
         .as_str()
         .ok_or("The version is no string")?
         .to_string();
     set_version(version, new);
+    Ok((old, doc))
+}
+
+/// The version of a library manifest `mu.toml`, and its text with the version `new`, also in the
+/// link to its documentation, e.g. `https://docs.mucad.org/v0.6.0/std`.
+fn mu_toml_with_version(text: &str, new: &Version) -> Result<(String, String), Box<dyn Error>> {
+    let (old, mut doc) = toml_with_version(text, &["library"], new)?;
+    if let Some(link) = doc["library"]
+        .get_mut("documentation")
+        .and_then(|link| link.as_value_mut())
+    {
+        let url = link.as_str().ok_or("The documentation is no string")?;
+        if !url.contains(&format!("/v{old}/")) {
+            return Err(format!("The documentation {url} has not the version v{old}").into());
+        }
+        let url = url.replace(&format!("/v{old}/"), &format!("/v{new}/"));
+        set_string(link, url);
+    }
+    Ok((old, doc.to_string()))
+}
+
+/// The version of the µcad preprocessor in a `book.toml` of an mdBook, and its text with the
+/// version `new`.
+fn book_toml_with_version(text: &str, new: &Version) -> Result<(String, String), Box<dyn Error>> {
+    let (old, doc) = toml_with_version(text, &["preprocessor", "mucad"], new)?;
     Ok((old, doc.to_string()))
 }
 
@@ -165,6 +205,12 @@ pub fn change_version(version: &str, dry_run: bool) -> Result<(), Box<dyn Error>
         files.push((
             path,
             mu_toml_with_version(&read(path)?, &new).map_err(in_file(path))?,
+        ));
+    }
+    for path in BOOK_TOMLS {
+        files.push((
+            path,
+            book_toml_with_version(&read(path)?, &new).map_err(in_file(path))?,
         ));
     }
     for (path, entries) in NPM_FILES {
@@ -259,6 +305,27 @@ log = "0.4"
             changed,
             "[library]\nname = \"std\"\nversion = \"0.7.0-rc.1\"\nno_std = true # comment\n"
         );
+    }
+
+    /// The link to the documentation of a library has its version, too.
+    #[test]
+    fn mu_toml_documentation() {
+        let text = "[library]\nversion = \"0.6.0\"\ndocumentation = \"https://docs.mucad.org/v0.6.0/std\"\n";
+        let (_, changed) = mu_toml_with_version(text, &version("0.6.1")).expect("Changed");
+        assert_eq!(changed, text.replace("0.6.0", "0.6.1"));
+        let text =
+            "[library]\nversion = \"0.6.0\"\ndocumentation = \"https://docs.mucad.org/std\"\n";
+        assert!(mu_toml_with_version(text, &version("0.6.1")).is_err());
+    }
+
+    /// The version of the µcad preprocessor of a book changes, other versions do not.
+    #[test]
+    fn book_toml() {
+        let text = "[book]\ntitle = \"µcad\"\n\n[preprocessor.mucad]\nversion = \"0.6.0\" # µcad\n\n[preprocessor.other]\nversion = \"0.6.0\"\n";
+        let (old, changed) = book_toml_with_version(text, &version("0.6.1")).expect("Changed");
+        assert_eq!(old, "0.6.0");
+        assert_eq!(changed, text.replacen("0.6.0", "0.6.1", 1));
+        assert!(book_toml_with_version("[book]\n", &version("0.6.1")).is_err());
     }
 
     const LOCK: &str = r#"{
