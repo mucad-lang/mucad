@@ -1,6 +1,8 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: MIT
 
+//! 2D sketches, e.g. circles, rectangles, polygons, gear profiles and text.
+
 /// Circle definition with an offset.
 ///
 /// Examples:

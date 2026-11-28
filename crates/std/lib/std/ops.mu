@@ -1,6 +1,9 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: MIT
 
+//! Operations on models: boolean operations, e.g. `union`, transformations, e.g. `translate`
+//! and `rotate`, extrusions and arrays.
+
 pub use __mu::ops::center;
 pub use __mu::ops::hull;
 pub use __mu::ops::intersect;
