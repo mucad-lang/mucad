@@ -1,6 +1,7 @@
 /target
 /tree/*.svg
-/tests/.test
+# The logs and artifacts of `cargo xtask doctest` next to the Markdown files
+.test/
 *.stl
 /mucad-lsp.log
 node_modules
