@@ -8,7 +8,7 @@ mod language;
 mod markers;
 
 pub use code_snippets::CodeSnippets;
-pub use language::language_hooks;
+pub use language::{builtin_markdown, language_hooks};
 pub use markers::{Markers, NamedHook};
 
 use mdbook_preprocessor::errors::Result;

@@ -4,6 +4,8 @@
 //! The generated parts of the language reference, e.g. the tables of the keywords, the
 //! operators and the units.
 
+pub mod builtin;
+
 use mucad_lang_base::{
     element::{BinaryOperator, UnaryOperator},
     variant_infos,

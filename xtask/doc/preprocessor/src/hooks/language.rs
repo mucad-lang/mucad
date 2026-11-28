@@ -3,8 +3,9 @@
 
 //! The named hooks of the tables of the language reference, e.g. of the keywords.
 
+use mdbook_preprocessor::errors::{Error, Result};
 use mucad_docgen::language::{
-    binary_operators_table, keywords_table, unary_operators_table, units_table,
+    binary_operators_table, builtin, keywords_table, unary_operators_table, units_table,
 };
 
 use super::NamedHook;
@@ -34,4 +35,18 @@ pub fn language_hooks() -> [NamedHook; 5] {
             markdown: || units_table().to_string(),
         },
     ]
+}
+
+/// The Markdown of a marker of the builtin library: the list of its modules for `__mu`, the page
+/// of a module, e.g. for `__mu::geo2d`, an error for an unknown module, `None` for other names.
+pub fn builtin_markdown(name: &str) -> Option<Result<String>> {
+    match name {
+        "__mu" => Some(Ok(builtin::modules().to_string())),
+        name if name.starts_with("__mu::") => Some(
+            builtin::module(name)
+                .map(|md| md.to_string())
+                .ok_or_else(|| Error::msg(format!("Unknown builtin module `{name}`"))),
+        ),
+        _ => None,
+    }
 }

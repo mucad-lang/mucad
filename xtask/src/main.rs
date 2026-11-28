@@ -50,11 +50,6 @@ enum Commands {
         list: bool,
     },
 
-    /// Generate documentation for builtins
-    DocgenBuiltin {
-        output_path: Option<std::path::PathBuf>,
-    },
-
     /// Generate documentation for standard library
     DocgenStd {
         output_path: Option<std::path::PathBuf>,
@@ -123,11 +118,6 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         Commands::Web { check } => web::web(check),
         Commands::Format { check } => format::format(check),
-        Commands::DocgenBuiltin { output_path } => {
-            let builtin_lib = mu::BuiltinLibrary::new();
-            mu::docgen::BuiltinLibraryDocGenerator::new(&builtin_lib)
-                .write_doc(output_path.unwrap_or(std::path::PathBuf::from("target/docs/builtin")))
-        }
         Commands::DocgenStd { output_path } => {
             let std_lib = mu::stdlib::load("crates/std/lib/std");
             mu::docgen::LibraryDocGenerator::new(&std_lib)

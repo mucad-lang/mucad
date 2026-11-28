@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use mucad_docgen::{BuiltinLibraryDocGenerator, GenerateDoc, LibraryDocGenerator};
-use mucad_lang_markdown::{Block, ListItem, MdBook, UnorderedList};
+use mucad_docgen::{GenerateDoc, LibraryDocGenerator, language};
+use mucad_lang_markdown::MdBook;
 use mucad_lang_resolve::ResolveContext;
 
 /// Display of a markdown file of the book.
@@ -18,39 +18,38 @@ fn md_file(mdbook: &MdBook, path: &str) -> String {
         .to_string()
 }
 
+/// The pages of the builtin modules have the documentation of their items, the list of the
+/// modules links to the pages.
 #[test]
-fn builtin_mdbook() {
-    let registry = mucad_builtin::BuiltinLibrary::new();
-    let mdbook = BuiltinLibraryDocGenerator::new(&registry)
-        .generate_doc()
-        .expect("No error");
-
-    // Paths are relative to the source folder.
-    let summary = md_file(&mdbook, "SUMMARY.md");
+fn builtin_modules() {
+    let modules = language::builtin::modules().to_string();
     assert!(
-        summary.starts_with("# Summary\n\n- [`__mu`](README.md)\n  - [`core`](core/README.md)\n")
+        modules.starts_with("- [`__mu::core`](core.md)"),
+        "{modules}"
     );
-    assert!(summary.contains("    - [`Circle`](geo2d/Circle.md)\n"));
+    assert!(modules.contains("- [`__mu::geo2d`](geo2d.md)"), "{modules}");
 
-    let geo2d = mdbook
-        .md_files
-        .get(Path::new("geo2d/README.md"))
-        .expect("A module page");
-    let [Block::UnorderedList(UnorderedList(primitives))] = geo2d.sections()[1].content.as_slice()
-    else {
-        panic!("A list of primitives");
-    };
-    assert_eq!(
-        primitives[..2],
-        [
-            ListItem::new("[`Circle`](Circle.md): A circle with a radius."),
-            ListItem::new("[`Rect`](Rect.md): A rectangle."),
-        ]
-    );
-
+    let geo2d = language::builtin::module("__mu::geo2d")
+        .expect("A module")
+        .to_string();
     assert!(
-        md_file(&mdbook, "core/add.md").contains("> `__mu::core::add(lhs: Any, rhs: Any) -> Any`")
+        geo2d.starts_with(
+            "# `__mu::geo2d`
+"
+        ),
+        "{geo2d}"
     );
+    assert!(geo2d.contains("\n## `Circle`\n"), "{geo2d}");
+    assert!(geo2d.contains("A circle with a radius."), "{geo2d}");
+
+    let core = language::builtin::module("__mu::core")
+        .expect("A module")
+        .to_string();
+    assert!(
+        core.contains("> `__mu::core::add(lhs: Any, rhs: Any) -> Any`"),
+        "{core}"
+    );
+    assert!(language::builtin::module("__mu::unknown").is_none());
 }
 
 #[test]
@@ -113,24 +112,6 @@ fn library_mdbook() {
         readme.contains("## Constants\n\n- `R` = `4mm`\n"),
         "{readme}"
     );
-}
-
-/// The book can be written and contains `book.toml` and the markdown files below `src`.
-#[test]
-fn write_builtin_mdbook() {
-    let dir = std::env::temp_dir().join("mucad-docgen-test-builtin");
-    let _ = std::fs::remove_dir_all(&dir);
-
-    let registry = mucad_builtin::BuiltinLibrary::new();
-    BuiltinLibraryDocGenerator::new(&registry)
-        .write_doc(&dir)
-        .expect("No error");
-
-    assert!(dir.join("book.toml").is_file());
-    assert!(dir.join("src/SUMMARY.md").is_file());
-    assert!(dir.join("src/geo2d/Circle.md").is_file());
-
-    std::fs::remove_dir_all(&dir).expect("Clean up");
 }
 
 /// The stability of a symbol is shown above its documentation and behind its name in lists,
