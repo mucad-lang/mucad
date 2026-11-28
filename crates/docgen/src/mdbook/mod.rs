@@ -1,10 +1,12 @@
 // Copyright © 2026 The µcad authors <info@ucad.xyz>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Markdown book generator for compiled libraries, e.g. `std`.
+//! Markdown book generators for compiled libraries, e.g. `std`, and for folders of examples.
 
+mod examples;
 mod library;
 
+pub use examples::ExamplesDocGenerator;
 pub use library::LibraryDocGenerator;
 
 use mucad_lang_base::{Stability, VersionAnnotation};

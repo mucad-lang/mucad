@@ -167,3 +167,42 @@ fn library_mdbook_stability() {
          The size of the gear.\n"
     );
 }
+
+/// The examples of a folder are pages with their code below the README, a Markdown file next
+/// to an example describes it, sub-folders with a README are chapters, other ones are skipped.
+#[test]
+fn examples_mdbook() {
+    let dir = std::env::temp_dir().join("mucad-docgen-test-examples");
+    let _ = std::fs::remove_dir_all(&dir);
+    let write = |path: &str, text: &str| {
+        let path = dir.join(path);
+        std::fs::create_dir_all(path.parent().expect("A folder")).expect("A folder");
+        std::fs::write(path, text).expect("A file");
+    };
+    write("README.md", "# Examples\n\nSome examples.\n");
+    write("disc.mu", "std::geo2d::Circle(r = 1mm);\n");
+    write("disc.md", "# A disc\n\nA small disc.\n");
+    write("parts/README.md", "# Parts\n");
+    write("parts/my-cube.mu", "std::geo3d::Cube(1mm);\n");
+    write("other/cube.mu", "std::geo3d::Cube(1mm);\n");
+
+    let mdbook = mucad_docgen::ExamplesDocGenerator::new(&dir)
+        .generate_doc()
+        .expect("No error");
+    std::fs::remove_dir_all(&dir).expect("Clean up");
+
+    assert_eq!(
+        md_file(&mdbook, "SUMMARY.md"),
+        "# Summary\n\n- [Examples](README.md)\n  - [A disc](disc.md)\n  \
+         - [Parts](parts/README.md)\n    - [my-cube](parts/my-cube.md)\n"
+    );
+    let disc = md_file(&mdbook, "disc.md");
+    assert!(disc.starts_with("# A disc\n"), "{disc}");
+    assert!(disc.contains("A small disc."), "{disc}");
+    assert!(
+        disc.contains("```mu,disc\nstd::geo2d::Circle(r = 1mm);\n```"),
+        "{disc}"
+    );
+    assert!(md_file(&mdbook, "parts/my-cube.md").contains("```mu,my_cube\n"));
+    assert_eq!(mdbook.config.title(), Some("Examples"));
+}

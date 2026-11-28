@@ -285,7 +285,7 @@ impl<'lib> LibraryDocGenerator<'lib> {
     ) {
         entries.push(md::MdBookSummaryEntry::new(
             level,
-            name,
+            format!("`{name}`"),
             Self::symbol_path(symbol),
         ));
 
