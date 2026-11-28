@@ -30,8 +30,13 @@ pub fn run_mdbook_test(
         test_suite.filter_test_cases(regex);
     }
 
-    // The standard library of the repository, which is not installed elsewhere.
-    let mut compiler = mu::Compiler::new();
+    // The standard library of the repository, which is not installed, e.g. into the folder of
+    // the tests of xtask.
+    let config = mu::DriverConfig {
+        search_paths: vec![root.join("crates/std/lib")],
+        ..Default::default()
+    };
+    let mut compiler = mu::Compiler::from_config(&config);
     let results = test_suite.run(no_output, &mut compiler);
     assert!(results.is_success(), "{results}");
 }
