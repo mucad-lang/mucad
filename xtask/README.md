@@ -3,7 +3,7 @@
 ## Run doc tests
 
 ```sh
-cargo xtask doctest books/language > results.md
+cargo xtask doctest docs/reference > results.md
 ```
 
 ## Format the books, Markdown files and examples
