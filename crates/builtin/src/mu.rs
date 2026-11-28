@@ -188,13 +188,20 @@ pub mod core {
 
     /// Logical exclusive OR, `true` if exactly one of the values is `true`.
     ///
-    /// ```mu,xor?mode=parse
+    /// ```mu,xor
     /// __mu::debug::assert(false xor true); // The operator `xor`.
+    /// __mu::debug::assert(true xor false);
+    /// __mu::debug::assert(!(true xor true));
+    /// __mu::debug::assert(!(false xor false));
     /// ```
     #[builtin_fn(core::xor(lhs: Any, rhs: Any) -> Bool)]
     pub fn xor(args: Arguments, _ctx: &mut BuiltinEvalContext) -> BuiltinResult {
         let (lhs, rhs) = args.get_binary();
-        Ok(lhs.pow(&rhs)?)
+        match (lhs, rhs) {
+            (Value::Bool(lhs), Value::Bool(rhs)) => Ok(Value::Bool(lhs ^ rhs)),
+            // The power of quantities, e.g. of the operator `^`.
+            (lhs, rhs) => Ok(lhs.pow(&rhs)?),
+        }
     }
 
     /// Negative value.
