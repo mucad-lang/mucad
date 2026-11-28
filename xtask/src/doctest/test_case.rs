@@ -5,7 +5,7 @@ use mucad_driver::prelude::{self as mu, Artifact, traits::RenderDiag};
 
 use crate::doctest::{Emit, ExpectedTestResult, Panic, TestMode, TestResult, TestStatus};
 
-/// Directory, into which tests export their models.
+/// The directory of the workspace, into which tests export their models.
 const OUTPUT_DIR: &str = "target/doctest";
 
 /// Diagnostics are rendered without colors, because they appear in markdown.
@@ -380,7 +380,7 @@ impl TestCase {
         resolution: &mu::RenderResolution,
         path: Option<&std::path::Path>,
     ) -> mu::Result<std::path::PathBuf> {
-        let output_dir = std::path::Path::new(OUTPUT_DIR);
+        let output_dir = crate::change_version::workspace_root().join(OUTPUT_DIR);
         let input = output_dir.join(self.name.replace("::", "/"));
         let output = path.map(|path| output_dir.join(path));
 
