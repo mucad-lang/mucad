@@ -52,6 +52,7 @@ formatted_test_case!(expression);
 formatted_test_case!(expression_if);
 formatted_test_case!(statements);
 formatted_test_case!(workbench);
+formatted_test_case!(parameter_doc);
 formatted_test_case!(extras);
 formatted_test_case!(extras_module);
 formatted_test_case!(extras_multiline_comment);

@@ -17,6 +17,7 @@ impl Format for mucad_lang_base::Spanned<ast::def::Visibility> {
 impl Format for ast::Parameter {
     fn format(&self) -> Node {
         node!(self.extras =>
+            self.doc
             match (&self.ty, &self.default) {
                 (None, None) => self.id.format(),
                 (None, Some(def)) => node!(self.id Node::Column(Column::Assign) " = " def),
