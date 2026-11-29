@@ -20,4 +20,5 @@ mucad-lang-markdown = { workspace = true }
 mucad-lang-parse = { workspace = true }
 mucad-lang-types = { workspace = true }
 strum = { version = "0.28", features = ["derive"] }
+thiserror = "2.0.17"
 mucad-lang-resolve = { workspace = true }

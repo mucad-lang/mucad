@@ -5274,6 +5274,7 @@ dependencies = [
  "mucad-lang-resolve",
  "mucad-lang-types",
  "strum",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
