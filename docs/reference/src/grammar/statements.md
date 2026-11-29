@@ -36,5 +36,6 @@ fn f() {
 }
 
 part P() {}
+
 m: Model = P();
 ```

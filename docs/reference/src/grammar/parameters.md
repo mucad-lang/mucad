@@ -18,16 +18,23 @@ integer is a scalar, too.
 
 ```mu,parameter_types
 sketch A(x: Any) {}
+
 sketch B(x: Scalar = 5) {}
+
 sketch C(b: Bool = 1mm > 2mm) {}
 ```
 
 ```mu,parameter_type_errors
 sketch A(x) {} // error: Parameter `x` needs a type or a default value
+
 sketch B(x: Length = 5) {} // error: Type mismatch: Length != Integer
+
 const SIZE = 10;
-sketch C(x: Length = SIZE) {}      // error: Type mismatch: Length != Integer
+
+sketch C(x: Length = SIZE) {} // error: Type mismatch: Length != Integer
+
 sketch D(b: Length = 1mm > 2mm) {} // error: Type mismatch: Length != Bool
+
 fn f(x: Bool = 1mm) { // error: Type mismatch: Bool != Length
     return x;
 }

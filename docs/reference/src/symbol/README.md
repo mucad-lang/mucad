@@ -29,6 +29,7 @@ print("prelude");
 
 ```mu,prelude_shadowed
 fn assert_eq(a: Integer, b: Integer) {}
+
 assert_eq(1, 2);
 ```
 
@@ -44,6 +45,7 @@ center = (x = 1mm, y = 0mm);
 Circle(radius = 1mm, center).center();
 
 fn double(x: Integer) -> Integer { x * 2 }
+
 double = 3;
 assert_eq(double(double), 6);
 ```

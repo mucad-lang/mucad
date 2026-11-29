@@ -2,8 +2,8 @@
 
 Now that we have finished the frame, we can start with the struts.
 
-We find three inner and three outer circles with the diameters of `4.8mm` and `6.51mm`. Quite similar
-to the rectangles we have used in `Frame`, but now there are three times more elements.
+We find three inner and three outer circles with the diameters of `4.8mm` and `6.51mm`. Quite
+similar to the rectangles we have used in `Frame`, but now there are three times more elements.
 
 ## Creating circles
 

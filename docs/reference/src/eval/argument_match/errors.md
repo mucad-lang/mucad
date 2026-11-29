@@ -24,6 +24,7 @@ Circle(5mm, foo = 1); // error: Workbench `std::geo2d::Circle` cannot find initi
 
 ```mu,ambiguous_argument
 fn f(foo: Integer, foz: Integer) { foo + foz }
+
 x = f(f = 10, foz = 1); // error: Argument match error: Argument `f` is ambiguous: foo,foz
 ```
 

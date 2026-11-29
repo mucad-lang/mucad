@@ -1,7 +1,7 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::{Break, Column, Format, Node, node};
+use crate::{Break, Column, Format, Node, extras::format_extras, node};
 
 use mucad_lang_parse::ast;
 
@@ -40,9 +40,10 @@ impl Format for ast::def::WorkbenchKind {
     }
 }
 
+/// Without the trailing extras, see [`body_trailing_extras`].
 impl Format for ast::def::Workbench {
     fn format(&self) -> Node {
-        node!(self.extras =>
+        node!(self.extras.leading
             self.doc
             self.attr
             self.vis self.kind ' ' self.id
@@ -52,9 +53,10 @@ impl Format for ast::def::Workbench {
     }
 }
 
+/// Without the trailing extras, see [`body_trailing_extras`].
 impl Format for ast::def::InlineModule {
     fn format(&self) -> Node {
-        node!(self.extras =>
+        node!(self.extras.leading
             self.doc
             self.attr
             self.vis "mod " self.id ' '
@@ -73,6 +75,7 @@ impl Format for ast::def::FileModule {
     }
 }
 
+/// Without the trailing extras, see [`body_trailing_extras`].
 impl Format for ast::def::Function {
     fn format(&self) -> Node {
         let return_type = match &self.return_type {
@@ -80,7 +83,7 @@ impl Format for ast::def::Function {
             None => Node::Nil,
         };
 
-        node!(self.extras =>
+        node!(self.extras.leading
             self.doc
             self.attr
             self.vis "fn " self.id self.parameters " " return_type
@@ -128,9 +131,10 @@ impl Format for ast::def::Constant {
     }
 }
 
+/// Without the trailing extras, see [`body_trailing_extras`].
 impl Format for ast::Init {
     fn format(&self) -> Node {
-        node!(self.extras =>
+        node!(self.extras.leading
             self.doc
             self.attr
             "init" self.parameters Break::Space self.body
@@ -257,14 +261,70 @@ impl Format for ast::Statement {
 }
 
 /// The statements, each on its own line, and the tail, without the extras of the list.
+///
+/// A definition with a body is separated by a blank line from the statements before and after
+/// it, but not from the start or the end of the list. The blank line is behind the comments on
+/// the line of the statement before, and in front of the comments on the lines below it, which
+/// belong to the next statement.
 impl Format for ast::StatementList {
     fn format(&self) -> Node {
+        /// Whether a statement is a definition with a body, e.g. a workbench or a function.
+        fn has_body(statement: &ast::Statement) -> bool {
+            matches!(
+                statement,
+                ast::Statement::Workbench(_)
+                    | ast::Statement::InlineModule(_)
+                    | ast::Statement::Function(_)
+                    | ast::Statement::Init(_)
+            )
+        }
+
+        /// The trailing extras of a definition with a body, which are formatted by the statement list,
+        /// because they may contain comments on the lines below, which belong to the next statement.
+        fn body_trailing_extras(statement: &ast::Statement) -> &[ast::ItemExtra] {
+            match statement {
+                ast::Statement::Workbench(def) => &def.extras.trailing.0,
+                ast::Statement::InlineModule(def) => &def.extras.trailing.0,
+                ast::Statement::Function(def) => &def.extras.trailing.0,
+                ast::Statement::Init(def) => &def.extras.trailing.0,
+                _ => &[],
+            }
+        }
+
+        let count = self.statements.len() + usize::from(self.tail.is_some());
         let statements: Vec<Node> = self
             .statements
             .iter()
-            .map(|(statement, extras)| {
+            .enumerate()
+            .map(|(i, (statement, extras))| {
                 let semicolon = statement.ends_with_semicolon().then_some(';');
-                node!(statement semicolon extras Break::Hard)
+                let next_has_body = self
+                    .statements
+                    .get(i + 1)
+                    .is_some_and(|(next, _)| has_body(next));
+                let blank = i + 1 < count && (has_body(statement) || next_has_body);
+
+                // The trailing extras of a definition with a body and of the statement in the
+                // list, which may contain comments on the lines below.
+                let extras: Vec<ast::ItemExtra> = body_trailing_extras(statement)
+                    .iter()
+                    .chain(extras.0.iter())
+                    .cloned()
+                    .collect();
+
+                let line_break = extras
+                    .iter()
+                    .position(|extra| {
+                        matches!(extra, ast::ItemExtra::Whitespace(ast::Whitespace(ws)) if ws.contains('\n'))
+                    })
+                    .unwrap_or(extras.len());
+                let (same_line, lines_below) = extras.split_at(line_break);
+
+                node!(
+                    statement semicolon format_extras(same_line) Break::Hard
+                    blank.then_some(Break::Paragraph)
+                    format_extras(lines_below) Break::Hard
+                )
             })
             .collect();
         node!(statements self.tail.as_ref().map(|tail| tail.format()))
