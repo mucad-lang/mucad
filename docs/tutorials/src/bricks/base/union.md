@@ -1,7 +1,7 @@
 # Union operation
 
 We can combine the frame and the struts into a single geometry by using the
-[`union`](mu://std/ops/union) operation or the `|` operator.
+`std::ops::union` operation or the `|` operator.
 
 The code with the whole 2D geometry of the brick's base will look like this:
 

@@ -2,7 +2,7 @@
 
 Now, we want to convert the three 2D sketches into a 3D geometry part.
 This can be achieved by *extrusion*.
-The corresponding µcad operation is called [`extrude`](mu://std/ops/extrude).
+The corresponding µcad operation is called `std::ops::extrude`.
 
 As a first example, let's take the cap of the brick and extrude it by `1.0mm` into 3D:
 
