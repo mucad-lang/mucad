@@ -1,7 +1,7 @@
 {
   "name": "mucad-web-components",
   "private": true,
-  "version": "0.6.3",
+  "version": "0.7.0",
   "description": "µcad web components: code editor, model viewer and the µcad compiler for browsers",
   "license": "AGPL-3.0-or-later",
   "type": "module",
