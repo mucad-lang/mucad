@@ -57,7 +57,6 @@
   - [Functions](./eval/functions.md)
   - [Argument Matching](./eval/argument_match/README.md)
     - [Match Priorities](./eval/argument_match/priorities.md)
-    - [Inline Identifiers](./eval/argument_match/inline_identifier.md)
     - [List Expansion](./eval/argument_match/list_expansion.md)
     - [Match Errors](./eval/argument_match/errors.md)
 - [Coding Style](./style/README.md)

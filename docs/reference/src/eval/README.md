@@ -1,17 +1,11 @@
 # Evaluation
 
-Evaluation runs the start code and creates a `ModelTree`, which is rendered and exported.
+Evaluation means a list of statements in µcad source file is processed.
+The result of this process is a `ModelTree`.
 
-```mu
-sketch Code {
-  
-}
-```
+Evaluation can happen in two ways:
 
-<!-- TODO: Write this section. -->
+* When executing the *start code* inside a µcad source file
+* When calling a `Symbol` like a `Circle(r = 4.0mm)`.
 
-**To cover:**
-
-- The steps of the compiler: parse, resolve, evaluate, render, export
-- Values and models
-- Errors and warnings during evaluation
+Evaluation runs the start code and returns a `ModelTree`, which can be rendered and exported.

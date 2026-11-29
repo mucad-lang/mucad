@@ -1,15 +1,7 @@
 # Match Errors
 
-A call fails if its arguments do not match the parameters.
-
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- Missing arguments
-- Unexpected named and positional arguments
-- Ambiguous short names, e.g. `f` for `foo` and `foz`
-- Arguments given twice, e.g. as `r` and `radius`
+> [!IMPORTANT]
+> This chapter is incomplete and needs more attention.
 
 ## Unexpected argument
 
