@@ -14,7 +14,7 @@ version.workspace = true
 mucad-core = { workspace = true }
 mucad-render = { workspace = true }
 mucad-lang-types = { workspace = true }
-wkt = "0.14"
+wkt = "0.15"
 serde_json = "1.0"
 
 derive_more = { version = "2", features = ["deref", "deref_mut"] }

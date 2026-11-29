@@ -1,6 +1,12 @@
 # Evaluation
 
-Evaluation runs the start code and creates the model tree, which is rendered and exported.
+Evaluation runs the start code and creates a `ModelTree`, which is rendered and exported.
+
+```mu
+sketch Code {
+  
+}
+```
 
 <!-- TODO: Write this section. -->
 
