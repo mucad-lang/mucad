@@ -68,11 +68,37 @@ fn builtin_links() {
     );
 }
 
+/// A keyword links to its row in the tables of the keywords, also a reserved one.
+#[test]
+fn keyword_links() {
+    let links = links();
+    assert_eq!(
+        link(&links, "return", "grammar/statements.md").as_deref(),
+        Some("../../reference/lex/keywords.html#keyword-return")
+    );
+    assert_eq!(
+        link(&links, "fn", "README.md").as_deref(),
+        Some("../reference/lex/keywords.html#keyword-fn")
+    );
+    assert_eq!(
+        link(&links, "unit", "README.md").as_deref(),
+        Some("../reference/lex/keywords.html#keyword-unit")
+    );
+    // A keyword with more is no keyword.
+    assert_eq!(link(&links, "return x", "README.md"), None);
+}
+
 /// Other paths are no library symbols, unknown library symbols are errors.
 #[test]
 fn other_and_unknown() {
     let links = links();
     assert_eq!(link(&links, "a::b", "README.md"), None);
+    // Code with a library symbol is no path.
+    assert_eq!(
+        link(&links, "__mu::geo2d::Circle(radius: Length)", "README.md"),
+        None
+    );
+    assert_eq!(link(&links, "std::", "README.md"), None);
     assert_eq!(
         links.link("std::geo2d::Unknown", Path::new("README.md")),
         Err(UnknownSymbol("std::geo2d::Unknown".into()))

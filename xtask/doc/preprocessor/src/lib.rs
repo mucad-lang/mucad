@@ -40,9 +40,10 @@ impl Default for Mucad {
     /// The preprocessor with all hooks.
     fn default() -> Self {
         Self {
-            // The markers first, whose Markdown may contain code blocks.
+            // The markers first, whose Markdown may contain code blocks and library symbols.
             hooks: vec![
                 Box::new(Markers(language_hooks().into())),
+                Box::new(Links::default()),
                 Box::new(CodeSnippets),
             ],
         }
@@ -61,8 +62,10 @@ impl Preprocessor for Mucad {
             if result.is_err() {
                 return;
             }
+            // A draft chapter has no path, nor content.
+            let page = chapter.path.clone().unwrap_or_default();
             result = self.hooks.iter().try_for_each(|hook| {
-                chapter.content = hook.run(&chapter.content)?;
+                chapter.content = hook.run(&chapter.content, &page)?;
                 Ok(())
             });
         });

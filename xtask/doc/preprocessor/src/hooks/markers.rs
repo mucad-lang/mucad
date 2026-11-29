@@ -31,7 +31,7 @@ impl Markers {
 }
 
 impl Hook for Markers {
-    fn run(&self, content: &str) -> Result<String> {
+    fn run(&self, content: &str, _page: &std::path::Path) -> Result<String> {
         let mut markdown = String::with_capacity(content.len());
         let mut rest = content;
         while let Some(start) = rest.find(Self::MARKER_START) {
@@ -82,7 +82,10 @@ mod tests {
     fn replaced_markers() {
         assert_eq!(
             markers()
-                .run("# A\n\n<!-- mucad:answer -->")
+                .run(
+                    "# A\n\n<!-- mucad:answer -->",
+                    std::path::Path::new("README.md")
+                )
                 .expect("Markdown"),
             "# A\n\n| 42 |"
         );
@@ -91,25 +94,47 @@ mod tests {
     /// The markers of the builtin library are its modules, an unknown module is an error.
     #[test]
     fn builtin_markers() {
-        let markdown = markers().run("<!-- mucad:__mu -->").expect("Markdown");
+        let markdown = markers()
+            .run("<!-- mucad:__mu -->", std::path::Path::new("README.md"))
+            .expect("Markdown");
         assert!(markdown.contains("[`__mu::geo2d`](geo2d.md)"), "{markdown}");
         let markdown = markers()
-            .run("<!-- mucad:__mu::geo2d -->")
+            .run(
+                "<!-- mucad:__mu::geo2d -->",
+                std::path::Path::new("README.md"),
+            )
             .expect("Markdown");
         assert!(markdown.starts_with("# `__mu::geo2d`"), "{markdown}");
-        assert!(markers().run("<!-- mucad:__mu::unknown -->").is_err());
+        assert!(
+            markers()
+                .run(
+                    "<!-- mucad:__mu::unknown -->",
+                    std::path::Path::new("README.md")
+                )
+                .is_err()
+        );
     }
 
     #[test]
     fn other_comments() {
         let markdown =
             "<!-- TODO: Write this section. -->\n<!-- mucad://docs/tutorials -> url -->\n";
-        assert_eq!(markers().run(markdown).expect("Markdown"), markdown);
+        assert_eq!(
+            markers()
+                .run(markdown, std::path::Path::new("README.md"))
+                .expect("Markdown"),
+            markdown
+        );
     }
 
     #[test]
     fn unknown_hook() {
         let markdown = "<!-- mucad:question() -->\n";
-        assert_eq!(markers().run(markdown).expect("Markdown"), markdown);
+        assert_eq!(
+            markers()
+                .run(markdown, std::path::Path::new("README.md"))
+                .expect("Markdown"),
+            markdown
+        );
     }
 }

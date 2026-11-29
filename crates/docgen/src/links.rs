@@ -11,12 +11,18 @@
 //!   `std/geo2d/Circle.html`.
 //! - `__mu::geo2d::Circle` links to its section in the page of its module in the builtin library
 //!   of the language reference, `reference/builtin/geo2d.html#circle`.
+//! - A keyword, e.g. `return`, links to its row in the tables of the keywords of the language
+//!   reference, `reference/lex/keywords.html#keyword-return`.
 
 use std::{collections::HashMap, path::Path};
 
 use mucad_lang_resolve::{Library, SymbolDef, SymbolNodeExt};
 
 use crate::LibraryDocGenerator;
+
+/// The page of the tables of the keywords in the language reference, relative to the folder of
+/// the version.
+const KEYWORDS: &str = "reference/lex/keywords.html";
 
 /// A symbol of the standard library or the builtin library, which has no documentation.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
@@ -45,8 +51,17 @@ impl SymbolLinks {
     /// The link to the documentation of the symbol `path`, e.g. `std::geo2d::Circle`, relative to
     /// the `page` of a book, e.g. `grammar/statements.md`.
     ///
-    /// `None`, if `path` is no path of the standard library or the builtin library, e.g. `x`.
+    /// A keyword, e.g. `return`, links to its row in the tables of the keywords.
+    ///
+    /// `None`, if `path` is no keyword and no path of the standard library or the builtin
+    /// library, e.g. `x` or code like `std::geo2d::Circle(radius = 1mm)`.
     pub fn link(&self, path: &str, page: &Path) -> Result<Option<String>, UnknownSymbol> {
+        if !is_path(path) {
+            return Ok(None);
+        }
+        if let Some(keyword) = crate::language::KeywordInfo::all().find(|info| info.name == path) {
+            return Ok(Some(format!("{}{KEYWORDS}#{}", up(page), keyword.anchor())));
+        }
         let target = match path.split("::").next() {
             Some("std") => self.std.get(path).cloned(),
             Some("__mu") => builtin_target(path),
@@ -57,6 +72,17 @@ impl SymbolLinks {
             None => Err(UnknownSymbol(path.to_string())),
         }
     }
+}
+
+/// Whether `text` is a path of identifiers, e.g. `std::geo2d::Circle` or `return`.
+fn is_path(text: &str) -> bool {
+    text.split("::").all(|id| {
+        let mut chars = id.chars();
+        chars
+            .next()
+            .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+            && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+    })
 }
 
 /// The documentation of a symbol of the standard library, relative to the folder of the version:
