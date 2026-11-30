@@ -3,7 +3,7 @@
 Aliases are symbols that make other symbols available under a different, preferably shorter, name.
 Aliases are defined by the `use` keyword.
 
-```mu,alias_function
+```mu,alias
 use std::math::sqrt;
 
 a = 2cm;

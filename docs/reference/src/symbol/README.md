@@ -31,7 +31,7 @@ assert_eq(double(double), 6);
 The symbols of the prelude of the standard library can be used by name. Symbols defined in the
 program have priority over the prelude.
 
-```mu,prelude
+```mu,prelude?mode=compile
 Circle(radius = 1mm).translate(x = 1mm).hull();
 Rect(10mm).extrude(height = 1mm);
 Circle(radius = 1mm).translate(x = 2mm).revolve(90°);
