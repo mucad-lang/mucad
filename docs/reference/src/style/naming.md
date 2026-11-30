@@ -1,29 +1,23 @@
 # Naming Convention
 
-Names show the kind of a symbol.
-
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- `UpperCamelCase` for workbenches (`sketch`, `part`), e.g. `CsgCube`
-- `snake_case` for functions, operations, modules, parameters and variables
-- `SCREAMING_SNAKE_CASE` for constants
-- Short names of parameters and their first letters, see
-  [Argument Matching](../eval/argument_match/README.md)
-
-## Names
+The naming convention defines the way symbols are named (lower case, upper case) in µcad.
+The general guideline is that, a name is supposed show the kind of a symbol.
 
 ```mu,naming
-const WALL = 2mm;
-
-fn inner_size(size: Length) -> Length {
-    return size - 2 * WALL;
-}
+const WALL = 2mm; // `UPPER_CASE` tells that this is a constant.
 
 sketch HollowSquare(size: Length) {
-    std::geo2d::Rect(size) - std::geo2d::Rect(inner_size(size));
+    Rect(size) - Rect(size - 2 * WALL); // You can distinguish variables and constants by their case!
 }
 
 HollowSquare(10mm);
 ```
+
+| Symbol Kind | Case Style | Examples | Notes |
+| :--- | :--- | :--- | :--- |
+| Workbenches (`sketch`, `part`) | `UpperCamelCase` | `CsgCube`, `HollowSquare` | Represents workbenches in upper camel case. |
+| Functions | `snake_case` | `inner_size` | Standard lowercase with underscores |
+| Operations | `snake_case` | — | Lowercase with underscores |
+| Modules | `snake_case` | `std::geo2d` | Lowercase with underscores |
+| Variables | `snake_case` | — | Lowercase with underscores |
+| Constants | `SCREAMING_SNAKE_CASE` | `WALL` | Uppercase with underscores |

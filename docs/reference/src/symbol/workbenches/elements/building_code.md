@@ -1,23 +1,15 @@
 # Building Code
 
-Building code creates the models of a workbench from its parameters.
-
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- The statements after the initializers
-- The models of expression statements are the children of the workbench's model
-- Local variables, `if` and calls of other workbenches
-
-## Building code
+The *building code* is a list of a statements to create the models of a workbench from its parameters.
 
 ```mu,building_code
 use std::geo2d::*;
 
 sketch Ring(outer: Length, inner: Length) {
-    Circle(r = outer) - Circle(r = inner);
+    Circle(r = outer) - Circle(r = inner); // The building code of the workbench.
 }
 
-Ring(5mm, 3mm);
+Ring(5mm, 3mm); // Building code of a source file.
 ```
+
+<!-- TODO -->

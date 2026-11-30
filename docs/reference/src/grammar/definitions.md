@@ -84,7 +84,7 @@ std::geo2d::Rect(2mm).pair(distance = 5mm);
 ```mu,function_definition
 fn perimeter(width: Length, height: Length) -> Length { 2 * (width + height) }
 
-std::assert_eq(perimeter(3mm, 4mm), 14mm);
+assert_eq(perimeter(3mm, 4mm), 14mm);
 ```
 
 ## Module definitions

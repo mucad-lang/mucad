@@ -1,12 +1,8 @@
 # Coding Style
 
-A common style makes µcad code easy to read; the formatter `mucad format` applies it.
+<!-- TODO -->
 
-<!-- TODO: Write this section. -->
+A common style makes µcad code easy to read.
+The formatter `mucad format` applies it.
 
-**To cover:**
-
-- Indentation, line width and line breaks, as applied by `mucad format`
-- Alignment of assignments and comments
-- Doc comments for public symbols
-- Constants for magic numbers
+![µcad formatter](mucad_format.gif)

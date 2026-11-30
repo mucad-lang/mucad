@@ -1,13 +1,20 @@
 # Attributes
 
-Attributes add information to symbols and to the models, which they create.
+Attributes add information to symbols, which they create.
 
-<!-- TODO: Write this section. -->
+<!-- TODO -->
 
-**To cover:**
+## API stability
 
-- Metadata attributes, which describe a symbol
-- Command attributes, which do something with the models
-- The syntax of attributes, see [Attributes](../../grammar/attributes.md)
+The `#[experimental]`, `#[deprecated]` and `#[introduced(...)]` attributes attach status about the API stability for each symbol.
 
-<!-- mucad:attributes -->
+```mu,metadata_attributes
+#[introduced("0.6.0")]
+#[experimental]
+pub sketch Disc(radius: Length) {
+    #[color = "red"]
+    std::geo2d::Circle(radius);
+}
+
+Disc(5mm);
+```

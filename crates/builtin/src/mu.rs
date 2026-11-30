@@ -786,16 +786,16 @@ pub mod math {
     ///
     /// ## Examples
     /// ```mu,min_int
-    /// std::assert_eq(__mu::math::min(3, 7), 3);
-    /// std::assert_eq(__mu::math::min(-5, 2), -5);
+    /// assert_eq(__mu::math::min(3, 7), 3);
+    /// assert_eq(__mu::math::min(-5, 2), -5);
     /// ```
     ///
     /// ```mu,min_scalar
-    /// std::assert_eq(__mu::math::min(1.5, 0.5), 0.5);
+    /// assert_eq(__mu::math::min(1.5, 0.5), 0.5);
     /// ```
     ///
     /// ```mu,min_length
-    /// std::assert_eq(__mu::math::min(2mm, 5mm), 2mm);
+    /// assert_eq(__mu::math::min(2mm, 5mm), 2mm);
     /// ```
     #[builtin_fn(math::min(a: Any, b: Any) -> Any)]
     pub fn min(args: Arguments, _ctx: &mut BuiltinEvalContext) -> BuiltinResult {
@@ -820,16 +820,16 @@ pub mod math {
     ///
     /// ## Examples
     /// ```mu,max_int
-    /// std::assert_eq(__mu::math::max(3, 7), 7);
-    /// std::assert_eq(__mu::math::max(-5, 2), 2);
+    /// assert_eq(__mu::math::max(3, 7), 7);
+    /// assert_eq(__mu::math::max(-5, 2), 2);
     /// ```
     ///
     /// ```mu,max_scalar
-    /// std::assert_eq(__mu::math::max(1.5, 0.5), 1.5);
+    /// assert_eq(__mu::math::max(1.5, 0.5), 1.5);
     /// ```
     ///
     /// ```mu,max_length
-    /// std::assert_eq(__mu::math::max(2mm, 5mm), 5mm);
+    /// assert_eq(__mu::math::max(2mm, 5mm), 5mm);
     /// ```
     #[builtin_fn(math::max(a: Any, b: Any) -> Any)]
     pub fn max(args: Arguments, _ctx: &mut BuiltinEvalContext) -> BuiltinResult {
@@ -856,23 +856,23 @@ pub mod math {
     ///
     /// ## Examples
     /// ```mu,clamp_below
-    /// std::assert_eq(__mu::math::clamp(-1.0, 0.0, 1.0), 0.0);
+    /// assert_eq(__mu::math::clamp(-1.0, 0.0, 1.0), 0.0);
     /// ```
     ///
     /// ```mu,clamp_above
-    /// std::assert_eq(__mu::math::clamp(2.0, 0.0, 1.0), 1.0);
+    /// assert_eq(__mu::math::clamp(2.0, 0.0, 1.0), 1.0);
     /// ```
     ///
     /// ```mu,clamp_inside
-    /// std::assert_eq(__mu::math::clamp(0.5, 0.0, 1.0), 0.5);
+    /// assert_eq(__mu::math::clamp(0.5, 0.0, 1.0), 0.5);
     /// ```
     ///
     /// ```mu,clamp_int
-    /// std::assert_eq(__mu::math::clamp(5, 1, 3), 3);
+    /// assert_eq(__mu::math::clamp(5, 1, 3), 3);
     /// ```
     ///
     /// ```mu,clamp_length
-    /// std::assert_eq(__mu::math::clamp(0mm, 1mm, 5mm), 1mm);
+    /// assert_eq(__mu::math::clamp(0mm, 1mm, 5mm), 1mm);
     /// ```
     #[builtin_fn(math::clamp(x: Any, lo: Any, hi: Any) -> Any)]
     pub fn clamp(args: Arguments, _ctx: &mut BuiltinEvalContext) -> BuiltinResult {

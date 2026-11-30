@@ -1,7 +1,6 @@
 # Match Errors
 
-> [!IMPORTANT]
-> This chapter is incomplete and needs more attention.
+<!-- TODO -->
 
 ## Unexpected argument
 

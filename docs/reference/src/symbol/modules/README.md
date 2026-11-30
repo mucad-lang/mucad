@@ -2,10 +2,19 @@
 
 Modules group symbols in a namespace, either inline or in a file.
 
-<!-- TODO: Write this section. -->
+<!-- TODO -->
 
-**To cover:**
+```mu
+/// A file module.
+///
+/// The file we are working on is called `foo.mu`.
+mod my_module; // Loads `foo/my_module.mu` or `foo/my_module/mod.mu`.
 
-- Inline modules and file modules
-- Nested modules and paths
-- The visibility of modules and their symbols
+/// An inline module inside a file.
+mod my_inline_module {
+    pub mod nested_inline_module {
+      // Modules can contain definitions
+      fn foo(a: Integer) -> Integer { a }
+    }
+}
+```

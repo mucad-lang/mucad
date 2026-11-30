@@ -2,24 +2,22 @@
 
 A function returns its result with `return` or as the tail expression of its body.
 
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- `return expression;`
-- The tail expression without `;`
-- Several `return` statements, e.g. in `if`
-- Functions without result
-
-## Results
-
 ```mu,function_results
 fn sign(x: Scalar) -> Scalar {
     if x < 0 {
-        return -1;
+        return -1; // Early return.
     }
     1
 }
 
 s = sign(-2.0);
 ```
+
+<!-- TODO -->
+
+The function can return a result via:
+* The `return` keyword: `f(a: Integer) -> Integer { return a; }`.
+* The tail expression: `f(a: Integer) -> Integer { a }`.
+  Using the tail expression is preferred.
+
+Functions must have a result type. Function without result type (e.g. `std::print`) are *built-in* and *impure*.

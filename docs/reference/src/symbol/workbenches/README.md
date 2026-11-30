@@ -1,13 +1,32 @@
 # Workbenches
 
-A workbench creates models from its parameters: a sketch creates 2D, a part 3D geometry, an
-operation transforms models.
+A *workbench* creates parameteric models.
 
-<!-- TODO: Write this section. -->
+A `sketch` creates 2D, a `part` 3D geometry, an `op` transforms models,  see [Workbench Types](./types/README.md)
 
-**To cover:**
+<!-- TODO -->
 
-- `sketch`, `part` and `op`, see [Workbench Types](./types/README.md)
-- The building plan: the parameters of the workbench
-- The elements of a workbench, see [Workbench Elements](./elements/README.md)
-- Calling a workbench creates a model
+```mu
+const HEARTS     = 20;
+const HEART_BEAT = 60mm;
+
+// A sketch workbench to define a 2D shape.
+sketch My2DHeart(size: Length) {
+    r = size / 3;
+    Circle(d = size).translate(x = [r, -r], y = r) | Rect(size * 99.8%).rotate(45°);
+}
+
+// A part workbench to define a 3D model.
+part My3DHeart(size: Length, depth = 10mm) {
+    My2DHeart(size).extrude(depth).heart_op([1..HEARTS]);
+}
+
+// An operation to apply a transform on a shape.
+op heart_op(n: Integer) {
+    wave = std::math::sin(n * 360° / HEARTS) * HEART_BEAT;
+    @input.translate(x = n * HEART_BEAT, y = wave * 8, z = wave * 2);
+}
+
+#[color = "red"]
+My3DHeart(50mm);
+```

@@ -2,12 +2,9 @@
 
 A file module is declared with `mod name;` and is defined in its own file.
 
-<!-- TODO: Write this section. -->
+<!-- TODO -->
 
-**To cover:**
-
-- `mod name;` loads `name.mu` or `name/mod.mu` next to the file
-- Errors of missing or ambiguous files
+A `mod name;` loads `name.mu` or `name/mod.mu` next to the file.
 
 ## File module
 

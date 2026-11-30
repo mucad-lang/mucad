@@ -2,16 +2,7 @@
 
 A function computes a value from its arguments.
 
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- `fn name(parameters) -> Type { … }`
-- Functions cannot create models, unlike workbenches
-- The result type and its check
-- Recursion
-
-## Function
+<!-- TODO -->
 
 ```mu,function
 fn area(r: Length) -> Area {
@@ -21,9 +12,37 @@ fn area(r: Length) -> Area {
 a = area(2mm);
 ```
 
+## Function in a workbench
+
+```mu,workbench_function
+use std::geo2d::*;
+
+sketch Ring(outer: Length, inner: Length) {
+    fn disc(r: Length) {
+        return Circle(r);
+    }
+
+    disc(outer) - disc(inner);
+}
+
+Ring(5mm, 3mm);
+```
+
+## Function in a module
+
+```mu,module_function
+mod math {
+    pub fn double(x: Length) -> Length {
+        return x * 2;
+    }
+}
+
+d = math::double(2mm);
+```
+
 ## Local variables
 
-The local variables of a function can be assigned again, unlike properties.
+The local variables of a function are *shadowed*, which mean they can be assigned again, unlike properties in workbenches.
 
 ```mu,local_reassignment
 fn f() -> Integer {
@@ -32,5 +51,5 @@ fn f() -> Integer {
     a
 }
 
-std::assert_eq(f(), 10);
+assert_eq(f(), 10);
 ```
