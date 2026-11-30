@@ -1,15 +1,6 @@
 # Workbench Elements
 
-A workbench consists of initializers, initialization code, building code and properties.
-
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- The order of the elements in the body
-- Which statements are allowed in which element
-
-## Elements
+The elements of a workbench are *initializers*, *building code* and *properties*.
 
 ```mu,workbench_elements
 use std::geo2d::*;
@@ -27,3 +18,5 @@ sketch Disc(radius: Length) {
 
 Disc(d = 4mm);
 ```
+
+<!-- TODO -->

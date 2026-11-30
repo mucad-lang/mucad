@@ -36,22 +36,22 @@ pub use __mu::math::clamp;
 /// ## Examples
 ///
 /// ```mu,smoothstep_below
-/// std::assert_eq(std::math::smoothstep(0.0, 1.0, 0.0),  0.0);
-/// std::assert_eq(std::math::smoothstep(0.0, 1.0, -1.0), 0.0);
+/// assert_eq(std::math::smoothstep(0.0, 1.0, 0.0),  0.0);
+/// assert_eq(std::math::smoothstep(0.0, 1.0, -1.0), 0.0);
 /// ```
 ///
 /// ```mu,smoothstep_above
-/// std::assert_eq(std::math::smoothstep(0.0, 1.0, 1.0), 1.0);
-/// std::assert_eq(std::math::smoothstep(0.0, 1.0, 2.0), 1.0);
+/// assert_eq(std::math::smoothstep(0.0, 1.0, 1.0), 1.0);
+/// assert_eq(std::math::smoothstep(0.0, 1.0, 2.0), 1.0);
 /// ```
 ///
 /// ```mu,smoothstep_mid
-/// std::assert_eq(std::math::smoothstep(0.0, 1.0, 0.5), 0.5);
+/// assert_eq(std::math::smoothstep(0.0, 1.0, 0.5), 0.5);
 /// ```
 ///
 /// ```mu,smoothstep_quarter
-/// std::assert_eq(std::math::smoothstep(0.0, 1.0, 0.25), 0.15625);
-/// std::assert_eq(std::math::smoothstep(0.0, 1.0, 0.75), 0.84375);
+/// assert_eq(std::math::smoothstep(0.0, 1.0, 0.25), 0.15625);
+/// assert_eq(std::math::smoothstep(0.0, 1.0, 0.75), 0.84375);
 /// ```
 pub fn smoothstep(edge0: Scalar, edge1: Scalar, x: Scalar) -> Scalar {
     t = clamp((x - edge0) / (edge1 - edge0), 0.0, 1.0);

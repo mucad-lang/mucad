@@ -166,3 +166,17 @@ fn actions() {
     assert!(help.contains("| Zoom to fit | `f` |"));
     assert!(!help.contains("Pan left"));
 }
+
+/// The viewer runs the action of `g`, the grid, which the navigation does not.
+#[test]
+fn toggle_grid() {
+    let actions = ActionRegistry::new();
+    assert_eq!(actions.ids().last().map(String::as_str), Some("toggle_grid"));
+    assert_eq!(actions.key_action("g", 0).as_deref(), Some("toggle_grid"));
+    assert_eq!(actions.key_action("g", CTRL), None);
+    assert_eq!(actions.key_action("f", 0).as_deref(), Some("zoom_fit"));
+    assert!(actions.help_markdown(true).contains("| Toggle grid | `g` |"));
+
+    let mut navigation = CameraNavigation::new(WIDTH, HEIGHT, &actions);
+    assert!(!navigation.key_down("g", 0));
+}

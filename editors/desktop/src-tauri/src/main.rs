@@ -8,11 +8,16 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod menu;
+mod recent;
 
 use mucad_lang_base::{MUCAD_EXTENSIONS, Source};
 use percent_encoding::percent_decode_str;
+use recent::RecentFiles;
 use std::path::{Path, PathBuf};
-use tauri::ipc::{InvokeBody, Request};
+use tauri::{
+    Manager, State,
+    ipc::{InvokeBody, Request},
+};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
 /// The path of a file of a dialog.
@@ -21,26 +26,50 @@ fn path(path: FilePath) -> Result<PathBuf, String> {
 }
 
 /// Read the µcad file `path`, which fails for other files, e.g. a dropped image.
-#[tauri::command]
-fn read_file(path: PathBuf) -> Result<Source, String> {
+fn load(path: &Path) -> Result<Source, String> {
     let extension = path.extension().and_then(|extension| extension.to_str());
     if !extension.is_some_and(|extension| MUCAD_EXTENSIONS.contains(&extension)) {
         return Err(format!("{} is no µcad file", path.display()));
     }
-    Source::load(&path).map_err(|error| format!("{}: {error}", path.display()))
+    Source::load(path).map_err(|error| format!("{}: {error}", path.display()))
 }
 
-/// Write the µcad `code` into the file `path`.
+/// Read the µcad file `path`, which fails for other files, e.g. a dropped image, and make it the
+/// most recent file.
 #[tauri::command]
-fn write_file(path: PathBuf, code: String) -> Result<(), String> {
+fn read_file(recent: State<RecentFiles>, path: PathBuf) -> Result<Source, String> {
+    let source = load(&path)?;
+    recent.add(&path);
+    Ok(source)
+}
+
+/// Read the most recent file, which can be read, `None` if there is none.
+///
+/// The recent files, which cannot be read anymore, e.g. deleted ones, are forgotten.
+#[tauri::command]
+fn read_recent_file(recent: State<RecentFiles>) -> Option<Source> {
+    recent
+        .files()
+        .into_iter()
+        .find_map(|path| load(&path).inspect_err(|_| recent.remove(&path)).ok())
+}
+
+/// Write the µcad `code` into the file `path` and make it the most recent file.
+#[tauri::command]
+fn write_file(recent: State<RecentFiles>, path: PathBuf, code: String) -> Result<(), String> {
     Source::from(code.as_str())
         .save(&path)
-        .map_err(|error| format!("{}: {error}", path.display()))
+        .map_err(|error| format!("{}: {error}", path.display()))?;
+    recent.add(&path);
+    Ok(())
 }
 
 /// Read a µcad file, which the user chooses in an open dialog, `None` after canceling it.
 #[tauri::command]
-async fn open_file(app: tauri::AppHandle) -> Result<Option<Source>, String> {
+async fn open_file(
+    app: tauri::AppHandle,
+    recent: State<'_, RecentFiles>,
+) -> Result<Option<Source>, String> {
     // The dialog blocks this thread of the async runtime, not the main thread.
     let Some(file) = app
         .dialog()
@@ -50,7 +79,7 @@ async fn open_file(app: tauri::AppHandle) -> Result<Option<Source>, String> {
     else {
         return Ok(None);
     };
-    read_file(path(file)?).map(Some)
+    read_file(recent, path(file)?).map(Some)
 }
 
 /// Write the µcad `code` into a file, which the user chooses in a save dialog with the
@@ -58,6 +87,7 @@ async fn open_file(app: tauri::AppHandle) -> Result<Option<Source>, String> {
 #[tauri::command]
 async fn save_file_as(
     app: tauri::AppHandle,
+    recent: State<'_, RecentFiles>,
     name: String,
     code: String,
 ) -> Result<Option<PathBuf>, String> {
@@ -71,7 +101,7 @@ async fn save_file_as(
         return Ok(None);
     };
     let path = path(file)?;
-    write_file(path.clone(), code)?;
+    write_file(recent, path.clone(), code)?;
     Ok(Some(path))
 }
 
@@ -103,17 +133,29 @@ async fn save_file(app: tauri::AppHandle, request: Request<'_>) -> Result<bool, 
     Ok(true)
 }
 
+/// Set the check mark of the check item `id` of the menu, e.g. `auto_format`.
+#[tauri::command]
+fn set_menu_checked(app: tauri::AppHandle, id: String, checked: bool) -> Result<(), String> {
+    menu::set_checked(&app, &id, checked).map_err(|error| error.to_string())
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            app.manage(RecentFiles::load(app.path().app_config_dir().ok()));
+            Ok(())
+        })
         .menu(menu::menu)
         .on_menu_event(menu::on_menu_event)
         .invoke_handler(tauri::generate_handler![
             open_file,
             read_file,
+            read_recent_file,
             save_file,
             save_file_as,
+            set_menu_checked,
             write_file
         ])
         .run(tauri::generate_context!())

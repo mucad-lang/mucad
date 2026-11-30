@@ -9,5 +9,5 @@ pair  = (1mm, 2mm);         // Unnamed tuple
 x     = point.x; // Tuple access by name
 ```
 
-A tuple expression must contain at least one comma and two elements. 
-An expression like `(1)` is a *bracketed expression* and is no tuple.
+A tuple expression must contain at least one comma and two elements.
+An expression like `(1)` is a *bracketed expression*, not a tuple.

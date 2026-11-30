@@ -1,18 +1,23 @@
 # Aliases
 
-`use` makes symbols of other modules available by a shorter name.
+Aliases are symbols that make other symbols available under a different, preferably shorter, name.
+Aliases are defined by the `use` keyword.
 
-<!-- TODO: Write this section. -->
+```mu,alias_function
+use std::math::sqrt;
 
-**To cover:**
+a = 2cm;
+b = 5cm;
+c = sqrt(a * a + b * b);
+x = std::math::PI;
 
-- `use a::b;` and the name `b`
-- `use a::b as c;` with another name
-- `use a::*;` for all public symbols of a module
-- `pub use` to re-export
-- Conflicts of names
+use Circle as Disc;
+Disc(r = 5mm).translate(x = 1mm);
+```
 
-## Aliases
+<!-- TODO -->
+
+## Explicit aliases
 
 ```mu,aliases
 use Circle as Disc;
@@ -20,7 +25,7 @@ use Circle as Disc;
 Disc(r = 5mm).translate(x = 1mm);
 ```
 
-## Aliases of functions and constants
+## Implicit aliases
 
 ```mu,alias_function
 use std::math::sqrt;
@@ -31,7 +36,7 @@ c = sqrt(a * a + b * b);
 x = std::math::PI;
 ```
 
-An alias of a value cannot be called.
+An alias of a constant cannot be called.
 
 ```mu,alias_not_callable
 use std::math::PI;

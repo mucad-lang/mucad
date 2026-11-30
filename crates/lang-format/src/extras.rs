@@ -10,7 +10,7 @@ use crate::{Column, Format, Node, node, node::Break};
 /// A line break of the source is dropped, because the formatter decides about line breaks and
 /// spaces, but it is a [`Break::Hard`] in front of a comment, which stays on its own line. Blank
 /// lines are a [`Break::Paragraph`].
-fn format_extras(extras: &[ast::ItemExtra]) -> Node {
+pub(crate) fn format_extras(extras: &[ast::ItemExtra]) -> Node {
     extras
         .iter()
         .enumerate()

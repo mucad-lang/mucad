@@ -12,10 +12,11 @@ This crate provides a command line interface for µcad language.
 To process a µcad file and export its geometry into an STL, use the following command:
 
 ```sh
-mucad export ./examples/brick.mu
+mucad export ./examples/showcase/brick.mu
 ```
 
-This will export the 3D geometry description in `./examples/brick.mu` as a `brick.stl` file.
+This will export the 3D geometry description in `./examples/showcase/brick.mu` as a `brick.stl`
+file.
 
 ## Installation
 
@@ -42,7 +43,7 @@ You're now ready to use µcad!
 To generate an STL model file, use the `export` command (with an optional output file name):
 
 ```sh
-mucad export ./examples/brick.mu
+mucad export ./examples/showcase/brick.mu
 ```
 
 This will export the geometry into a `brick.stl` file.

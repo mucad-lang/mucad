@@ -61,7 +61,7 @@ const STYLE = `
  *
  * ```html
  * <mucad-viewer style="height: 20rem">std::geo2d::Circle(r = 10mm);</mucad-viewer>
- * <mucad-viewer src="examples/brick.mu"></mucad-viewer>
+ * <mucad-viewer src="examples/showcase/brick.mu"></mucad-viewer>
  * <mucad-viewer link="wrUBQUQABENpcmNsZShyID0gMTBtbSk7CgM"></mucad-viewer>
  * ```
  */
@@ -128,6 +128,11 @@ export class MucadViewer extends MucadElement {
   /** Move the camera to see the whole model. */
   resetCamera() {
     this.viewer?.resetCamera();
+  }
+
+  /** Show or hide the grid, like the key `g`. */
+  toggleGrid() {
+    this.viewer?.toggleGrid();
   }
 
   /**

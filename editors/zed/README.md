@@ -68,5 +68,5 @@ The queries are checked against the grammar with the tree-sitter CLI, e.g.:
 
 ```sh
 cd editors/tree-sitter-mucad
-npx tree-sitter query ../zed/languages/mucad/outline.scm ../../examples/csg_cube.mu
+npx tree-sitter query ../zed/languages/mucad/outline.scm ../../examples/basic/csg_cube.mu
 ```

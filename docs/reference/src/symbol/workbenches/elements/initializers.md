@@ -2,17 +2,6 @@
 
 Initializers are alternative parameter lists of a workbench, which set its parameters.
 
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- `init(parameters) { … }` and that it must set all parameters of the building plan
-- Choosing an initializer by the arguments, see
-  [Match Priorities](../../../eval/argument_match/priorities.md)
-- Doc comments of initializers
-
-## Initializer
-
 ```mu,initializer
 sketch Square(width: Length, height: Length) {
     init(size: Length) {
@@ -25,3 +14,5 @@ sketch Square(width: Length, height: Length) {
 
 Square(size = 5mm);
 ```
+
+<!-- TODO -->

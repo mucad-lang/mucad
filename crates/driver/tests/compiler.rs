@@ -276,7 +276,7 @@ fn std_compiler() -> Compiler {
 fn compile_std_assert() {
     let mut compiler = std_compiler();
     let (_, diags) = compiler
-        .compile(r#"std::assert(1 < 2, "One is less than two");"#)
+        .compile(r#"assert(1 < 2, "One is less than two");"#)
         .expect("A model");
 
     assert!(!diags.has_errors(), "{diags:?}");
@@ -286,7 +286,7 @@ fn compile_std_assert() {
 #[test]
 fn compile_std_assert_fails() {
     let mut compiler = std_compiler();
-    let diags = match compiler.compile(r#"std::assert(2 < 1, "Two is not less than one");"#) {
+    let diags = match compiler.compile(r#"assert(2 < 1, "Two is not less than one");"#) {
         Ok((_, diags)) | Err(diags) => diags,
     };
 
@@ -380,11 +380,11 @@ fn compile_source_files() {
 fn compile_std_assert_default_message() {
     let mut compiler = std_compiler();
     let (_, diags) = compiler
-        .compile("std::assert(1 + 1 == 2);\nstd::assert(std::list::all_equal([2, 1 + 1, 4 - 2]));")
+        .compile("assert(1 + 1 == 2);\nassert(std::list::all_equal([2, 1 + 1, 4 - 2]));")
         .expect("A model");
     assert!(!diags.has_errors(), "{diags:?}");
 
-    let diags = match compiler.compile("std::assert(2 < 1);") {
+    let diags = match compiler.compile("assert(2 < 1);") {
         Ok((_, diags)) | Err(diags) => diags,
     };
     assert!(
@@ -397,7 +397,7 @@ fn compile_std_assert_default_message() {
 #[test]
 fn compile_std_assert_location() {
     let mut compiler = std_compiler();
-    let diags = match compiler.compile("a = 2cm;\nstd::assert(a == 3cm);\n") {
+    let diags = match compiler.compile("a = 2cm;\nassert(a == 3cm);\n") {
         Ok((_, diags)) | Err(diags) => diags,
     };
 

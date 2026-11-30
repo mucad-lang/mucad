@@ -12,7 +12,7 @@ command = "cargo run --quiet --locked --manifest-path=../../xtask/doc/preprocess
 # After the expansion of `{{#include}}`.
 after = ["links"]
 # The µcad version of the book, set by `cargo xtask change-version`.
-version = "0.6.3"
+version = "0.7.0"
 
 [output.html]
 default-theme = "navy"

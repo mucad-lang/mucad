@@ -35,6 +35,11 @@ impl KeywordInfo {
             reserved: info.variant.is_reserved(),
         })
     }
+
+    /// The anchor of the row of the keyword in the tables of the keywords, e.g. `keyword-fn`.
+    pub fn anchor(&self) -> String {
+        format!("keyword-{}", self.name)
+    }
 }
 
 impl TableRow for KeywordInfo {
@@ -42,8 +47,13 @@ impl TableRow for KeywordInfo {
         vec!["Keyword".into(), "Description".into()]
     }
 
+    /// The keyword with its anchor, which [`crate::links`] links to, as HTML, which is no code
+    /// span, which would link to itself.
     fn cells(&self) -> Vec<String> {
-        vec![format!("`{}`", self.name), self.doc.into()]
+        vec![
+            format!("<code id=\"{}\">{}</code>", self.anchor(), self.name),
+            self.doc.into(),
+        ]
     }
 }
 

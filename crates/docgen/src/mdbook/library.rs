@@ -266,20 +266,17 @@ fn alias_target(
         return format!("`{path}`");
     };
     let name = builtin.info().name;
-    // The module of a builtin item, e.g. `geo2d` of `__mu::geo2d::Circle`.
-    let module = name.split("::").nth(1).unwrap_or_default();
-    // Out of the folder of the page and out of the book.
-    let up = "../".repeat(page.parent().map_or(0, |dir| dir.components().count()) + 1);
-    // The anchor of the heading of the item, like mdBook makes it.
-    let anchor = builtin.info().item_name().to_lowercase();
-    format!("[`{name}`]({up}reference/builtin/{module}.html#{anchor})")
+    match crate::links::builtin_target(name) {
+        Some(target) => format!("[`{name}`]({}{target})", crate::links::up(page)),
+        None => format!("`{name}`"),
+    }
 }
 
 impl<'lib> LibraryDocGenerator<'lib> {
     /// Return the path for a symbol, relative to the source folder of the book.
     ///
     /// For example `std::geo2d::Circle` returns `geo2d/Circle.md`.
-    fn symbol_path(symbol: SymbolNodeRef<'_>) -> std::path::PathBuf {
+    pub(crate) fn symbol_path(symbol: SymbolNodeRef<'_>) -> std::path::PathBuf {
         let path: std::path::PathBuf = symbol
             .abs_path()
             .iter()
@@ -293,7 +290,7 @@ impl<'lib> LibraryDocGenerator<'lib> {
     }
 
     /// Returns true if the symbol has its own page.
-    fn has_page(symbol: &SymbolNodeRef<'_>) -> bool {
+    pub(crate) fn has_page(symbol: &SymbolNodeRef<'_>) -> bool {
         matches!(
             symbol.def(),
             SymbolDef::SourceFile(_) | SymbolDef::InlineModule(_) | SymbolDef::Workbench(_)

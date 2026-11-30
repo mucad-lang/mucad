@@ -1,6 +1,19 @@
-# Command Attributes
+# Model Attributes
 
-Command attributes do something with the models of a statement, e.g. export them into a file.
+Model attributes do something with the models of a statement, e.g. export them into a file.
+
+## Invalid model attributes
+
+```mu,invalid_model_attributes
+#[color = 42] // error: Invalid value of attribute `color`: Cannot convert value 42 to Color
+a = std::geo2d::Circle(radius = 1mm);
+#[color = "no color"] // error
+b = std::geo2d::Circle(radius = 1mm);
+#[resolution = 10°] // error
+c = std::geo2d::Circle(radius = 1mm);
+#[color = "red"] // error: Attributes can only be attached to models, not to `42`
+x = 42;
+```
 
 ## Export
 

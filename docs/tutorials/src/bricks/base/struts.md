@@ -2,8 +2,8 @@
 
 Now that we have finished the frame, we can start with the struts.
 
-We find three inner and three outer circles with the diameters of `4.8mm` and `6.51mm`. Quite similar
-to the rectangles we have used in `Frame`, but now there are three times more elements.
+We find three inner and three outer circles with the diameters of `4.8mm` and `6.51mm`. Quite
+similar to the rectangles we have used in `Frame`, but now there are three times more elements.
 
 ## Creating circles
 
@@ -27,7 +27,7 @@ The shape of each strut remains the same - they’re simply offset horizontally 
 left and right.
 
 With the concepts we already know, a first solution could be to write the strut three times
-and translate them using [`translate`](mu://lib/std/ops/translate).
+and translate them using `std::ops::translate`.
 
 ```mu,multiple
 strut = Circle(d = 6.51mm) - Circle(d = 4.8mm);
@@ -51,7 +51,7 @@ repeated geometry with minimal, reusable code.
 To avoid having to call `translate` multiple times, µcad provides a powerful feature called *list
 expansion*.
 
-Instead of applying `translate()` separately for each position, you can pass it a
+Instead of applying `translate(...)` separately for each position, you can pass it a
 [list of values](mu://ref/lists). An array of values is expressed with `[]` brackets. µcad will then
 automatically apply the operation once for each value in the list.
 

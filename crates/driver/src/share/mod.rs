@@ -402,20 +402,35 @@ mod tests {
         }
     }
 
+    /// The µcad files in `dir` and its sub-folders.
+    fn mu_files(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
+        std::fs::read_dir(dir)
+            .expect("A directory")
+            .map(|entry| entry.expect("An entry").path())
+            .flat_map(|path| match path.is_dir() {
+                true => mu_files(&path),
+                false => match path.extension().is_some_and(|ext| ext == "mu") {
+                    true => vec![path],
+                    false => vec![],
+                },
+            })
+            .collect()
+    }
+
     /// The code of every µcad file of the examples and the standard library can be shared.
     #[test]
     fn compress_files() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        for dir in ["examples", "crates/std/lib/std"] {
-            for entry in std::fs::read_dir(root.join(dir)).expect("A directory") {
-                let path = entry.expect("An entry").path();
-                if path.extension().is_some_and(|ext| ext == "mu") {
-                    let code = std::fs::read_to_string(&path).expect("A file");
-                    if code.len() <= MAX_CODE_BYTES {
-                        let compressed = compress(code.as_bytes());
-                        assert_eq!(decompress(&compressed).as_deref(), Ok(code.as_str()));
-                    }
-                }
+        let files: Vec<_> = ["examples", "crates/std/lib/std"]
+            .iter()
+            .flat_map(|dir| mu_files(&root.join(dir)))
+            .collect();
+        assert!(files.iter().any(|file| file.ends_with("basic/csg_cube.mu")));
+        for path in files {
+            let code = std::fs::read_to_string(&path).expect("A file");
+            if code.len() <= MAX_CODE_BYTES {
+                let compressed = compress(code.as_bytes());
+                assert_eq!(decompress(&compressed).as_deref(), Ok(code.as_str()));
             }
         }
     }

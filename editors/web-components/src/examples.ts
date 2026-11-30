@@ -3,8 +3,11 @@
 
 import type { Example } from "./services/documents";
 
-/** The `.mu` files of the repository's `examples` folder, imported as text when building. */
-const modules = import.meta.glob<string>("../../../examples/*.mu", {
+/**
+ * The `.mu` files of the repository's `examples` folder and its groups, e.g. `basic` and
+ * `showcase`, imported as text when building.
+ */
+const modules = import.meta.glob<string>("../../../examples/**/*.mu", {
   eager: true,
   query: "?raw",
   import: "default",

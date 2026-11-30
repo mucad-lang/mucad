@@ -2,16 +2,6 @@
 
 Symbols are private by default, `pub` makes them visible outside of their module.
 
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- Private and public symbols
-- `pub use` to re-export symbols
-- Errors of using private symbols
-
-## Visibility
-
 ```mu,visibility
 mod shapes {
     pub const SIZE = 10mm;
@@ -20,3 +10,5 @@ mod shapes {
 
 size = shapes::SIZE;
 ```
+
+<!-- TODO -->

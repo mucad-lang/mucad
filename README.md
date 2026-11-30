@@ -79,7 +79,7 @@ After installing, you can run a basic example from the [examples folder](./examp
 Please note that the examples are not installed.
 
 ```sh
-mucad check ./examples/planetary_gearbox.mu
+mucad check ./examples/showcase/planetary_gearbox.mu
 ```
 
 This will *check* the input file and will output the model tree.
@@ -87,10 +87,10 @@ The *check* command will not export the output geometry.
 
 To generate an STL model file use the `export` command with an additional output file name:
 ```sh
-mucad export ./examples/planetary_gearbox.mu
+mucad export ./examples/showcase/planetary_gearbox.mu
 ```
 
-The file [`planetary_gearbox.mu`](examples/planetary_gearbox.mu) generates a file called
+The file [`planetary_gearbox.mu`](examples/showcase/planetary_gearbox.mu) generates a file called
 `planetary_gearbox.stl`, which can be displayed e.g. with [fstl](https://github.com/fstl-app/fstl).
 
 The planetary gearbox has a sun gear, which drives four planet gears on needle bearings in a ring
@@ -110,7 +110,7 @@ cargo install mucad-viewer
 You can run the viewer with a file:
 
 ```sh
-mucad-viewer ./examples/planetary_gearbox.mu
+mucad-viewer ./examples/showcase/planetary_gearbox.mu
 ```
 
 ## Using the web viewer

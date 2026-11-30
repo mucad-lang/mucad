@@ -12,4 +12,4 @@ sketch B() {
     Circle(d);
 }
 
-std::assert(1 <= 2 and 2 >= 1);
+assert(1 <= 2 and 2 >= 1);

@@ -33,7 +33,7 @@ pub use camera_controller::{
 };
 pub use controls::{Controls, KeyCommand, TouchControls, TouchDrag};
 pub use edges::{CREASE_ANGLE_DEGREES, EdgeLines, edge_lines};
-pub use grid::GridConfig;
+pub use grid::{GridConfig, ToggleGrid};
 pub use input::{KeyBinding, Modifiers, MouseBinding, MouseButton, MouseInput, ParseError};
 pub use lighting::Lighting;
 pub use navigation::{Command, MouseCommand, Navigation, StandardView, TouchId};

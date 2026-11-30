@@ -52,6 +52,7 @@ formatted_test_case!(expression);
 formatted_test_case!(expression_if);
 formatted_test_case!(statements);
 formatted_test_case!(workbench);
+formatted_test_case!(parameter_doc);
 formatted_test_case!(extras);
 formatted_test_case!(extras_module);
 formatted_test_case!(extras_multiline_comment);
@@ -67,6 +68,7 @@ unformatted_test_case!(init);
 unformatted_test_case!(line_breaks);
 unformatted_test_case!(comments);
 unformatted_test_case!(strings);
+unformatted_test_case!(blank_lines);
 
 /// The `.mu` files in a directory and its subdirectories, without the build directories and the
 /// checkouts of the grammars of the editors.

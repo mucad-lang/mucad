@@ -1,9 +1,6 @@
 # Summary
 
 - [Intro](README.md)
-  - [Preparation](./preparation/README.md)
-    - [Install µcad](./preparation/install.md)
-    - [Install Plugins](./preparation/plugins.md)
   - [Bricks](./bricks/README.md)
     - [How to construct a Brick](./bricks/construction.md)
     - [Sketch the base](./bricks/base/README.md)

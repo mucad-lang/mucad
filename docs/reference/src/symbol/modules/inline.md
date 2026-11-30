@@ -2,15 +2,6 @@
 
 An inline module is defined with its symbols in the same file.
 
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- `mod name { … }` and the statements, which are allowed in it
-- Paths into inline modules
-
-## Inline module
-
 ```mu,inline_module
 mod shapes {
     pub sketch Square(size: Length) {
@@ -20,3 +11,5 @@ mod shapes {
 
 shapes::Square(3mm);
 ```
+
+<!-- TODO -->

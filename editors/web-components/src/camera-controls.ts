@@ -44,7 +44,8 @@ function modifiers(event: MouseEvent | KeyboardEvent): number {
  *
  * The controls listen to the events of `element`, e.g. the canvas of the renderer, which gets
  * the focus for the keys by a click. `update()` applies the camera in each frame, a click or a
- * tap dispatches a `select` event with a {@link SelectDetail}.
+ * tap dispatches a `select` event with a {@link SelectDetail}. A key of an action of the viewer,
+ * which is no navigation, dispatches an `action` event with its id, e.g. `toggle_grid` for `g`.
  *
  * The context menu of the element is disabled, so that the right button orbits, also when it
  * is released outside of the element.
@@ -400,7 +401,17 @@ export class CameraControls extends EventTarget {
   };
 
   private onKeyDown = (event: KeyboardEvent) => {
-    if (this.navigation?.keyDown(event.key, modifiers(event))) event.preventDefault();
+    const bits = modifiers(event);
+    if (this.navigation?.keyDown(event.key, bits)) {
+      event.preventDefault();
+      return;
+    }
+    // An action of the viewer, e.g. `toggle_grid`, which the viewer runs.
+    const action = this.actions?.keyAction(event.key, bits);
+    if (action) {
+      event.preventDefault();
+      this.dispatchEvent(new CustomEvent<string>("action", { detail: action }));
+    }
   };
 
   private preventDefault = (event: Event) => event.preventDefault();

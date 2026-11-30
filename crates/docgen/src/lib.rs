@@ -4,6 +4,7 @@
 //! µcad documentation generators
 
 pub mod language;
+pub mod links;
 mod mdbook;
 
 pub use mdbook::{ExamplesDocGenerator, LibraryDocGenerator};

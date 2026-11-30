@@ -20,7 +20,7 @@ use super::Hook;
 pub struct CodeSnippets;
 
 impl Hook for CodeSnippets {
-    fn run(&self, content: &str) -> Result<String> {
+    fn run(&self, content: &str, _page: &std::path::Path) -> Result<String> {
         let mut markdown = String::with_capacity(content.len());
         // The end of the Markdown, which has been copied.
         let mut copied = 0;
@@ -110,7 +110,9 @@ mod tests {
 
     /// The HTML of the Markdown after the hook.
     fn html(markdown: &str) -> String {
-        let markdown = CodeSnippets.run(markdown).expect("Markdown");
+        let markdown = CodeSnippets
+            .run(markdown, std::path::Path::new("README.md"))
+            .expect("Markdown");
         let mut html = String::new();
         mucad_lang_markdown::pulldown_cmark::html::push_html(&mut html, Parser::new(&markdown));
         html
@@ -139,7 +141,12 @@ mod tests {
     #[test]
     fn other_code_blocks() {
         let markdown = "```sh\nmucad check\n```\n\n```\ncode\n```\n\n    indented\n";
-        assert_eq!(CodeSnippets.run(markdown).expect("Markdown"), markdown);
+        assert_eq!(
+            CodeSnippets
+                .run(markdown, std::path::Path::new("README.md"))
+                .expect("Markdown"),
+            markdown
+        );
     }
 
     #[test]

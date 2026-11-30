@@ -5,8 +5,8 @@
 
 use mucad_wasm::{Mucad, Severity};
 
-const CSG_CUBE: &str = include_str!("../../../examples/csg_cube.mu");
-const DRILL_PLATE: &str = include_str!("../../../examples/drill_plate.mu");
+const CSG_CUBE: &str = include_str!("../../../examples/basic/csg_cube.mu");
+const DRILL_PLATE: &str = include_str!("../../../examples/basic/drill_plate.mu");
 
 /// A compiled toolchain, which panics with the diagnostics on errors.
 fn compiled(code: &str, model_type: &str) -> Mucad {

@@ -14,6 +14,7 @@ const MENU: Record<string, () => unknown> = {
   open: app.open,
   save: app.save,
   save_as: app.saveAs,
+  auto_format: app.toggleAutoFormat,
   export: app.exportModel,
   quit: app.quit,
   undo: app.undo,

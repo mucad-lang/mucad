@@ -1,6 +1,7 @@
 # Brick
 
-<!-- TODO:Brick Viewer -->
+<mucad-viewer src="brick.mu" style="height: 300px"></mucad-viewer>
+
 
 This tutorial will introduce you to the basic concepts of the µcad language.
 

@@ -16,6 +16,7 @@ serde_json = "1"
 
 mucad-docgen = { workspace = true }
 mucad-lang-markdown = { workspace = true }
+mucad-lang-resolve = { workspace = true }
 
 [dev-dependencies]
 mucad-lang-markdown = { workspace = true, features = ["html"] }

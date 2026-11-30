@@ -147,7 +147,7 @@ part Rim() {
         .translate(z = WIDTH + 2mm);
 }
 
-std::assert_eq(RING, SUN + 2 * PLANET);
+assert_eq(RING, SUN + 2 * PLANET);
 
 // The angles of the planets around the sun.
 planets = [1..PLANETS] / PLANETS * 360°;

@@ -18,7 +18,7 @@ console_error_panic_hook = "0.1"
 geo = "0.33"
 glam = "0.30"
 js-sys = "0.3"
-qrcode = { version = "0.14", default-features = false }
+qrcode = { version = "0.15", default-features = false }
 serde_json = "1"
 toml = { version = "1.1.2", features = ["serde"] }
 wasm-bindgen = "0.2"

@@ -39,6 +39,17 @@ export async function readFile(path: string): Promise<File> {
   return file(await invoke<Source>("read_file", { path }));
 }
 
+/** Read the most recent file, which can be read, `null` if there is none. */
+export async function readRecentFile(): Promise<File | null> {
+  const source = await invoke<Source | null>("read_recent_file");
+  return source && file(source);
+}
+
+/** Set the check mark of the check item `id` of the menu, e.g. `auto_format`. */
+export function setMenuChecked(id: string, checked: boolean): Promise<void> {
+  return invoke("set_menu_checked", { id, checked });
+}
+
 /** Write `code` into the µcad file `path`. */
 export function writeFile(path: string, code: string): Promise<void> {
   return invoke("write_file", { path, code });

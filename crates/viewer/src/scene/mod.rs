@@ -90,7 +90,7 @@ pub struct ScenePlugin;
 impl Plugin for ScenePlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(CameraControllerPlugin)
-            .register_action(grid::ToggleGrid)
+            .register_action(mu::viewer::ToggleGrid)
             .add_systems(
                 Update,
                 camera::update_bounds.before(CameraControllerSystems),

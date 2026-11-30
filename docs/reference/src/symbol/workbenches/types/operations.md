@@ -1,21 +1,16 @@
 # Operations
 
-An operation transforms the models, which it is called on, which are its `@input`.
-
-<!-- TODO: Write this section. -->
-
-**To cover:**
-
-- `op name(…) { … }` and the method call syntax `model.name(…)`
-- The marker `@input`
-- Operations of the standard library, e.g. `translate`, `rotate`, `extrude`
-
-## Operation
+An operation transforms the models it is called on, its `@input`.
 
 ```mu,operation
 op twice(distance: Length) {
     @input.translate(x = [0mm, distance]);
 }
 
-std::geo2d::Circle(r = 2mm).twice(5mm);
+Circle(r = 2mm).twice(5mm);
 ```
+
+> [!IMPORTANT]
+> It might be that `self` instead of `@input` is used in a future version of µcad.
+
+<!-- TODO -->

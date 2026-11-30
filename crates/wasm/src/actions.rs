@@ -16,11 +16,25 @@ pub struct ActionRegistry(mu::viewer::ActionRegistry);
 
 #[wasm_bindgen]
 impl ActionRegistry {
-    /// The actions of the navigation with their default bindings: the mouse commands, then the
-    /// key commands.
+    /// The actions of the viewer with their default bindings: the mouse commands, the key
+    /// commands of the navigation, then `toggle_grid`.
     #[wasm_bindgen(constructor)]
     pub fn new() -> ActionRegistry {
-        Self(mu::viewer::ActionRegistry::navigation())
+        let mut registry = mu::viewer::ActionRegistry::navigation();
+        // The navigation has no action `toggle_grid`, so it cannot be a duplicate.
+        let _ = registry.register(mu::viewer::ToggleGrid);
+        Self(registry)
+    }
+
+    /// The id of the action of the key of `KeyboardEvent.key` with the bits of the modifiers,
+    /// see `CameraNavigation`, e.g. `toggle_grid` for `g`, none for an unbound key.
+    ///
+    /// The viewer runs its own actions, e.g. `toggle_grid`, which `CameraNavigation.keyDown`
+    /// does not.
+    #[wasm_bindgen(js_name = keyAction)]
+    pub fn key_action(&self, key: &str, modifiers: u8) -> Option<String> {
+        let action = self.0.key_action(key, crate::navigation::to_modifiers(modifiers))?;
+        Some(action.id().into())
     }
 
     /// The ids of the actions in the order of the help, e.g. `zoom_fit`.
