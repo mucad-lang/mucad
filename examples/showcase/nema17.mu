@@ -18,6 +18,8 @@ const HOLE_DISTANCE = 31mm;
 /// The thickness of the end caps.
 const CAP = 8mm;
 
+
+
 /// The outline of the motor: a square with corners cut by a circle of the diameter `corners`.
 sketch Outline(corners: Length) {
     Rect(SIZE) & Circle(d = corners);

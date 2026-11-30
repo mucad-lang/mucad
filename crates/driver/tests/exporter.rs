@@ -198,7 +198,7 @@ fn export_svg_centered() {
     assert!(close(min_y, height - max_y) && close(min_y, 0.5), "{svg}");
 }
 
-/// A source with export attributes, like `examples/logo_letters.mu`.
+/// A source with export attributes, like `examples/showcase/logo_letters.mu`.
 const EXPORTS: &str = r#"
 #[export]
 shape = __mu::geo2d::Circle(radius = 1mm);

@@ -18,18 +18,27 @@ fn prompt_for_confirmation(prompt: &str) -> std::io::Result<bool> {
     }
 }
 
+/// The µcad files of the examples and their groups, e.g. `examples/basic`.
 fn example_files() -> miette::Result<Vec<std::path::PathBuf>> {
-    Ok(std::fs::read_dir("examples")
-        .map_err(|err| miette::miette!("{err}"))?
-        .filter_map(|entry| {
-            // entry? inside filter_map must be handled manually
-            let path = entry.ok()?.path();
-            let extension = path.extension()?.to_str()?;
-            mucad_lang_base::MUCAD_EXTENSIONS
-                .contains(&extension)
-                .then_some(path)
-        })
-        .collect())
+    mu_files(std::path::Path::new("examples"))
+}
+
+/// The µcad files in `dir` and its sub-folders.
+fn mu_files(dir: &std::path::Path) -> miette::Result<Vec<std::path::PathBuf>> {
+    let mut files = Vec::new();
+    for entry in std::fs::read_dir(dir).map_err(|err| miette::miette!("{err}"))? {
+        let path = entry.map_err(|err| miette::miette!("{err}"))?.path();
+        if path.is_dir() {
+            files.extend(mu_files(&path)?);
+        } else if path
+            .extension()
+            .and_then(|extension| extension.to_str())
+            .is_some_and(|extension| mucad_lang_base::MUCAD_EXTENSIONS.contains(&extension))
+        {
+            files.push(path);
+        }
+    }
+    Ok(files)
 }
 
 /// Test minimize/restoring window
