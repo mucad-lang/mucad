@@ -13,8 +13,9 @@ export default defineConfig({
     strictPort: true,
     // The examples are loaded from the repository's `examples` folder.
     fs: { allow: ["../.."] },
-    // The Rust code is rebuilt by Tauri.
-    watch: { ignored: ["**/src-tauri/**"] },
+    // The Rust code is rebuilt by Tauri. The examples are no code of the app: saving one in the
+    // app would reload the page, which cancels its loads, e.g. of the compiler.
+    watch: { ignored: ["**/src-tauri/**", "**/examples/*.mu"] },
   },
   resolve: {
     // Only the UMD build of dockview-core includes its stylesheet.
