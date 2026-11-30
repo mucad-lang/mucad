@@ -7,11 +7,13 @@ mod code_snippets;
 mod language;
 mod links;
 mod markers;
+mod todos;
 
 pub use code_snippets::CodeSnippets;
 pub use language::{builtin_markdown, language_hooks};
 pub use links::Links;
 pub use markers::{Markers, NamedHook};
+pub use todos::Todos;
 
 use mdbook_preprocessor::errors::Result;
 

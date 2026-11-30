@@ -42,6 +42,7 @@ impl Default for Mucad {
         Self {
             // The markers first, whose Markdown may contain code blocks and library symbols.
             hooks: vec![
+                Box::new(Todos),
                 Box::new(Markers(language_hooks().into())),
                 Box::new(Links::default()),
                 Box::new(CodeSnippets),
