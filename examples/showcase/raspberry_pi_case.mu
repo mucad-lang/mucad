@@ -1,15 +1,9 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: MIT
 
-//! A case for the Raspberry Pi 4 Model B: a base with openings for all ports and a lid with
-//! vents and a slot for the GPIO header.
+//! A case for the Raspberry Pi 4 Model B.
 //!
-//! The board sits on four standoffs and is screwed to them with M2.5 screws. The lid has a lip,
-//! which fits into the base. The lid is lifted to show the board inside.
-//!
-//! The positions of the holes and the ports are taken from the mechanical drawing of the
-//! Raspberry Pi 4, measured from the bottom left corner of the board, with the USB and Ethernet
-//! ports on the right and the USB-C and HDMI ports at the bottom.
+//! The base and lid parts are exported into separate STL files.
 
 use std::geo2d::*;
 use std::geo3d::*;
@@ -49,19 +43,13 @@ const PLAY = 0.2mm;
 const EXPLODE = 30mm;
 
 /// The height of the bottom of the board.
-fn board_bottom() -> Length {
-    return FLOOR + STANDOFF;
-}
+fn board_bottom() -> Length { FLOOR + STANDOFF }
 
 /// The height of the top of the board, on which the ports sit.
-fn board_top() -> Length {
-    return board_bottom() + PCB;
-}
+fn board_top() -> Length { board_bottom() + PCB }
 
 /// The height of the case without the lid.
-fn base_height() -> Length {
-    return FLOOR + INNER_HEIGHT;
-}
+fn base_height() -> Length { FLOOR + INNER_HEIGHT }
 
 /// Move a part from the bottom left corner of the board to its place in the case.
 op on_board(x: Length, y: Length, z = 0mm) {
@@ -148,6 +136,7 @@ part Openings() {
 fn holes_x() -> [Length] {
     return [3.5mm, 61.5mm];
 }
+
 fn holes_y() -> [Length] {
     return [3.5mm, 52.5mm];
 }
@@ -192,55 +181,13 @@ part PiBoard() {
     ).extrude(PCB).translate(z = board_bottom());
 }
 
-/// Simple models of the ports, the GPIO header and the processor on the board.
-part PiPorts() {
-    z = board_top();
-    {
-        // USB and Ethernet, which stand out over the right edge.
-        Cube(size_x = 17.5mm, size_y = 13.1mm, size_z = 16mm).on_board(
-            x = 78.25mm,
-            y = [9mm, 27mm],
-            z = z + 8mm,
-        );
-        Cube(size_x = 21mm, size_y = 16mm, size_z = 13.5mm).on_board(
-            x = 76.5mm,
-            y = 45.75mm,
-            z = z + 6.75mm,
-        );
-        // USB-C, micro HDMI and audio at the bottom edge.
-        Cube(size_x = 9mm, size_y = 7.5mm, size_z = 3.2mm).on_board(
-            x = 11.2mm,
-            y = 3mm,
-            z = z + 1.6mm,
-        );
-        Cube(size_x = 7.5mm, size_y = 6.5mm, size_z = 3mm).on_board(
-            x = [26mm, 39.5mm],
-            y = 2.5mm,
-            z = z + 1.5mm,
-        );
-        Cylinder(d = 6mm, h = 12mm).rotate(x = 90°).on_board(x = 53.5mm, y = 6mm, z = z + 3mm);
-        // The GPIO header and the processor.
-        Cube(size_x = 51mm, size_y = 5mm, size_z = 8.5mm).on_board(
-            x = 32.5mm,
-            y = 52.5mm,
-            z = z + 4.25mm,
-        );
-        Cube(size_x = 15mm, size_y = 15mm, size_z = 2.4mm).on_board(
-            x = 30mm,
-            y = 30mm,
-            z = z + 1.2mm,
-        );
-    }.union();
-}
-
+#[export("base.stl")]
 #[color = "#F2F2F2"]
 Base();
 
+#[export("lid.stl")]
 #[color = "#C51A4A"]
 Lid();
 
 #[color = "#1E7B3A"]
 PiBoard();
-
-#[color = "#B8BCC2"]
-PiPorts();
