@@ -37,4 +37,4 @@ part Brick(columns: Integer, rows: Integer, base_height: Length) {
     }.align(Z);
 }
 
-Brick([1..4], [1..4], BASE_HEIGHT * [1..4]).distribute_grid(27cm, 27cm, 8, 8);
+Brick([1..3], [1..4], BASE_HEIGHT * [1..3]).distribute_grid(20cm, 20cm, 6, 6).center();

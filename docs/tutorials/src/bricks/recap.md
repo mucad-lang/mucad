@@ -1,7 +1,6 @@
 # Recap
 
-<mucad-codesnippet layout="viewer-only" src="brick_parametric.mu">
-</mucad-codesnippet>
+<mucad-viewer src="brick_parametric.mu" style="height: 300px"></mucad-viewer>
 
 Congratulations, you have now successfully finished this tutorial!
 
