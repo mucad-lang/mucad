@@ -4,7 +4,8 @@ Edit, display and export a µcad file in a native window: the code editor and th
 [web components](../web-components) in a [Tauri](https://tauri.app/) app.
 
 - One µcad file at a time: new, open, save, save as and export of its model
-- It starts with a new file `Untitled.mu`, whose code is a random example of the repository
+- It starts with the most recent file, which is opened or saved, without one with a new file
+  `Untitled.mu`, whose code is a random example of the repository
 - The code is compiled after each change, its model is shown beside it, its diagnostics and
   printed lines below it, while there are any
 - The window title shows the name of the file, `●` marks unsaved changes, which are not lost

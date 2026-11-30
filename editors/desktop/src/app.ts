@@ -12,7 +12,15 @@ import {
   examples,
   wasmCompiler,
 } from "mucad-web-components";
-import { confirm, openFile, readFile, saveFile, saveFileAs, writeFile } from "./native";
+import {
+  confirm,
+  openFile,
+  readFile,
+  readRecentFile,
+  saveFile,
+  saveFileAs,
+  writeFile,
+} from "./native";
 
 /** The time after the last edit, before the code is compiled again. */
 const COMPILE_DELAY_MS = 500;
@@ -68,8 +76,8 @@ interface OpenFile {
 /**
  * Start the desktop app in `root`, e.g. `document.body`, which it fills: one µcad file in the
  * editor, its model in the viewer, its diagnostics and its printed lines in a dock, which hides
- * them while they are empty. It starts with a new file, whose code is a random example of the
- * repository as start code.
+ * them while they are empty. It starts with the most recent file, which is opened or saved, or
+ * without one with a new file, whose code is a random example of the repository as start code.
  */
 export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   root.classList.add("mucad-app");
@@ -231,7 +239,8 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
     if (!(await discardChanges())) event.preventDefault();
   });
 
+  const recent = await readRecentFile();
   const example = examples[Math.floor(Math.random() * examples.length)];
-  show({ code: example?.code ?? "" });
+  show(recent ?? { code: example?.code ?? "" });
   return app;
 }
