@@ -403,7 +403,7 @@ fn mouse_button(button: i16) -> Option<MouseButton> {
 }
 
 /// The modifiers of the bits [`CTRL`], [`SHIFT`], [`ALT`] and [`META`].
-fn to_modifiers(bits: u8) -> Modifiers {
+pub(crate) fn to_modifiers(bits: u8) -> Modifiers {
     Modifiers {
         ctrl: bits & CTRL != 0,
         shift: bits & SHIFT != 0,

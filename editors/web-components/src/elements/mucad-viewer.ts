@@ -130,6 +130,11 @@ export class MucadViewer extends MucadElement {
     this.viewer?.resetCamera();
   }
 
+  /** Show or hide the grid, like the key `g`. */
+  toggleGrid() {
+    this.viewer?.toggleGrid();
+  }
+
   /**
    * Free the view with its WebGL context, e.g. before the viewer is removed, which cannot show
    * models afterwards. A viewer is not freed, when it is removed, because it may be moved, e.g.

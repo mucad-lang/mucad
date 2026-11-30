@@ -1,11 +1,45 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! The parameters of the grid shader of the viewers, see [`crate::shaders::Grid`].
+//! The grid of the viewers: the parameters of its shader, see [`crate::shaders::Grid`], and the
+//! action, which shows or hides it.
 
 use glam::Vec3;
 
-use crate::{CameraController, Theme};
+use crate::{Action, Binding, BindingKind, CameraController, KeyBinding, Modifiers, Theme};
+
+/// The action, which shows or hides the grid, by default with the key `g`.
+///
+/// The viewers register it in their [`ActionRegistry`](crate::ActionRegistry) and toggle their
+/// grid, when [`key_action`](crate::ActionRegistry::key_action) finds it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ToggleGrid;
+
+impl Action for ToggleGrid {
+    fn id(&self) -> &'static str {
+        "toggle_grid"
+    }
+
+    fn label(&self) -> &'static str {
+        "Toggle grid"
+    }
+
+    fn description(&self) -> &'static str {
+        "Show or hide the grid."
+    }
+
+    fn kind(&self) -> BindingKind {
+        BindingKind::Key
+    }
+
+    fn default_bindings(&self) -> Vec<Binding> {
+        vec![Binding::Key(KeyBinding::new(Modifiers::NONE, "g"))]
+    }
+
+    fn basic(&self) -> bool {
+        true
+    }
+}
 
 /// The parameters of the grid shader, `GridConfig` of [`crate::shaders::Grid`] with the same
 /// layout, which a test checks.

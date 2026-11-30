@@ -51,6 +51,8 @@ export class Viewer {
   private model = new THREE.Group();
   /** The grid of the Bevy viewer, which is shown with a model. */
   private grid = new Grid();
+  /** Whether the grid is shown with a model, the key `g` toggles it. */
+  private gridShown = true;
   /** The kind of the shown model, whose direction the camera was reset to. */
   private kind?: ModelKind;
   /** Resizes the view with its element. */
@@ -64,6 +66,9 @@ export class Viewer {
     const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
     this.composer = new EffectComposer(this.renderer, target);
     this.controls = new CameraControls(this.renderer.domElement);
+    this.controls.addEventListener("action", (event) => {
+      if ((event as CustomEvent<string>).detail === "toggle_grid") this.toggleGrid();
+    });
     this.renderPass = new RenderPass(this.scene, this.controls.camera);
     this.composer.addPass(this.renderPass);
     this.composer.addPass(new OutputPass());
@@ -224,7 +229,14 @@ export class Viewer {
         this.controls.setBounds(center, radius);
       }
     }
-    this.grid.mesh.visible = true;
+    this.grid.mesh.visible = this.gridShown;
+  }
+
+  /** Show or hide the grid, like the key `g`. */
+  toggleGrid() {
+    this.gridShown = !this.gridShown;
+    // The grid appears with the first model.
+    this.grid.mesh.visible = this.gridShown && this.kind !== undefined;
   }
 
   /** Move the camera to see the whole model in the standard view of its kind. */

@@ -22,7 +22,7 @@ use bevy::{
 };
 use std::any::Any;
 
-use mu::viewer::{Action, Binding, BindingKind, GridConfig, KeyBinding, Modifiers};
+use mu::viewer::{GridConfig, ToggleGrid};
 use mucad_driver::prelude as mu;
 
 #[derive(Component)]
@@ -34,35 +34,6 @@ use crate::{
     view_model::ViewModel,
     *,
 };
-
-/// The action, which shows or hides the grid, by default with the key `g`.
-pub struct ToggleGrid;
-
-impl Action for ToggleGrid {
-    fn id(&self) -> &'static str {
-        "toggle_grid"
-    }
-
-    fn label(&self) -> &'static str {
-        "Toggle grid"
-    }
-
-    fn description(&self) -> &'static str {
-        "Show or hide the grid."
-    }
-
-    fn kind(&self) -> BindingKind {
-        BindingKind::Key
-    }
-
-    fn default_bindings(&self) -> Vec<Binding> {
-        vec![Binding::Key(KeyBinding::new(Modifiers::NONE, "g"))]
-    }
-
-    fn basic(&self) -> bool {
-        true
-    }
-}
 
 /// Show or hide the grid with the bindings of [`ToggleGrid`] in the [`Actions`].
 pub fn toggle_grid(
