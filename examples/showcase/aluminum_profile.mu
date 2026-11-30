@@ -51,11 +51,8 @@ sketch TSlot() {
 sketch CellCuts(cx: Integer, cy: Integer, nx: Integer, ny: Integer) {
     pos     = [-1, 1] * GRID * 34%;
     bore    = Circle(d = BORE);
-    hollows = RoundedRect(size = HOLLOW, radius = 1.5mm).translate(
-        x = pos,
-        y = pos,
-    );
-    slot = TSlot();
+    hollows = RoundedRect(size = HOLLOW, radius = 1.5mm).translate(x = pos, y = pos);
+    slot    = TSlot();
     {
         bore;
         hollows;
@@ -88,4 +85,4 @@ part AluminumProfile(nx = 1, ny = 1, length = 100mm) {
 }
 
 #[color = "#C9CDD2"]
-AluminumProfile([1..2], [1..2]).distribute_grid(200mm, 200mm, 2 , 2); // 40x40
+AluminumProfile([1..2], [1..2]).distribute_grid(200mm, 200mm, 2, 2); // 40x40
