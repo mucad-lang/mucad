@@ -4,6 +4,7 @@ Edit, display and export a µcad file in a native window: the code editor and th
 [web components](../web-components) in a [Tauri](https://tauri.app/) app.
 
 - One µcad file at a time: new, open, save, save as and export of its model
+- Format on Save, which is on by default, formats the code before it is saved
 - It starts with the most recent file, which is opened or saved, without one with a new file
   `Untitled.mu`, whose code is a random example of the repository
 - The code is compiled after each change, its model is shown beside it, its diagnostics and
@@ -18,7 +19,7 @@ The standard menu:
 | Menu | Items |
 |---|---|
 | File | New (Ctrl+N), Open… (Ctrl+O), Save (Ctrl+S), Save As… (Ctrl+Shift+S), Export… (Ctrl+E), Quit (Ctrl+Q) |
-| Edit | Undo (Ctrl+Z), Redo (Ctrl+Shift+Z), Cut, Copy, Paste, Select All, Format (Ctrl+Shift+F) |
+| Edit | Undo (Ctrl+Z), Redo (Ctrl+Shift+Z), Cut, Copy, Paste, Select All, Format (Ctrl+Shift+F), Format on Save |
 | Design | Compile (F5, also Ctrl+Enter in the code) |
 | View | Reset Camera |
 | Help | Documentation, Report a Bug, About µcad |

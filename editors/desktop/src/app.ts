@@ -19,6 +19,7 @@ import {
   readRecentFile,
   saveFile,
   saveFileAs,
+  setMenuChecked,
   writeFile,
 } from "./native";
 
@@ -27,6 +28,9 @@ const COMPILE_DELAY_MS = 500;
 
 /** The name of a new file, which has not been saved. */
 const UNTITLED = "Untitled.mu";
+
+/** The key of the setting Format on Save in the local storage, `false` switches it off. */
+const AUTO_FORMAT = "autoFormat";
 
 /** The dock with the panels of the code, the view, the diagnostics and the console. */
 const TEMPLATE = `
@@ -47,10 +51,15 @@ export interface DesktopApp {
   open(): Promise<void>;
   /** Open the file `path`, e.g. a dropped file, after asking to discard the unsaved changes. */
   openPath(path: string): Promise<void>;
-  /** Save the file, a new file as the file, which the user chooses. */
+  /**
+   * Save the file, a new file as the file, which the user chooses, formatted with Format on
+   * Save.
+   */
   save(): Promise<void>;
-  /** Save the code as the file, which the user chooses. */
+  /** Save the code as the file, which the user chooses, formatted with Format on Save. */
   saveAs(): Promise<void>;
+  /** Switch Format on Save on or off, which is stored. */
+  toggleAutoFormat(): void;
   /** Export the model, e.g. as STL. */
   exportModel(): Promise<void>;
   /** Close the window, after asking to discard the unsaved changes. */
@@ -125,6 +134,20 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   let timer: number | undefined;
   /** Whether the camera looks at the whole model after the next compilation, e.g. of a new file. */
   let fitView = false;
+  /** Whether the code is formatted, before it is saved, by default on like in the web app. */
+  let autoFormat = localStorage.getItem(AUTO_FORMAT) !== "false";
+
+  /** Show the setting Format on Save in the menu. */
+  function updateAutoFormat() {
+    setMenuChecked("auto_format", autoFormat).catch((error) => showError(errorMessage(error)));
+  }
+  updateAutoFormat();
+
+  /** The code to save, formatted with Format on Save. */
+  async function codeToSave(): Promise<string> {
+    if (autoFormat) await editor.format();
+    return editor.value;
+  }
 
   /** The name of the file, e.g. `brick.mu`. */
   const name = () => file.path?.split(/[\\/]/).pop() ?? UNTITLED;
@@ -203,18 +226,23 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
     }),
     save: shown(async () => {
       if (!file.path) return app.saveAs();
-      const code = editor.value;
+      const code = await codeToSave();
       await writeFile(file.path, code);
       file = { path: file.path, code };
       updateTitle();
     }),
     saveAs: shown(async () => {
-      const code = editor.value;
+      const code = await codeToSave();
       const path = await saveFileAs(name(), code);
       if (!path) return;
       file = { path, code };
       updateTitle();
     }),
+    toggleAutoFormat: () => {
+      autoFormat = !autoFormat;
+      localStorage.setItem(AUTO_FORMAT, String(autoFormat));
+      updateAutoFormat();
+    },
     exportModel: () => exporter.export(),
     quit: () => getCurrentWindow().close(),
     undo: () => editor.editor.trigger("menu", "undo", null),

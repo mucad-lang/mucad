@@ -133,6 +133,12 @@ async fn save_file(app: tauri::AppHandle, request: Request<'_>) -> Result<bool, 
     Ok(true)
 }
 
+/// Set the check mark of the check item `id` of the menu, e.g. `auto_format`.
+#[tauri::command]
+fn set_menu_checked(app: tauri::AppHandle, id: String, checked: bool) -> Result<(), String> {
+    menu::set_checked(&app, &id, checked).map_err(|error| error.to_string())
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -149,6 +155,7 @@ fn main() {
             read_recent_file,
             save_file,
             save_file_as,
+            set_menu_checked,
             write_file
         ])
         .run(tauri::generate_context!())

@@ -5,12 +5,16 @@
 //! On macOS, About and Quit are in the menu of the app in front of them.
 //!
 //! The items of the actions of the app are sent as event `menu` with their ID to the frontend,
-//! e.g. `save`. Cut, copy, paste and select all are native, the links of Help are opened in the
+//! e.g. `save`, also of the setting Format on Save, whose check mark the frontend sets, see
+//! [`set_checked`]. Cut, copy, paste and select all are native, the links of Help are opened in the
 //! browser.
 
 use tauri::{
     AppHandle, Emitter, Runtime,
-    menu::{AboutMetadata, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu},
+    menu::{
+        AboutMetadata, CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem,
+        Submenu,
+    },
 };
 use tauri_plugin_opener::OpenerExt;
 
@@ -80,6 +84,14 @@ pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             &PredefinedMenuItem::select_all(app, None)?,
             &separator()?,
             &item("format", "Format", Some("CmdOrCtrl+Shift+F"))?,
+            &CheckMenuItem::with_id(
+                app,
+                "auto_format",
+                "Format on Save",
+                true,
+                true,
+                None::<&str>,
+            )?,
         ],
     )?;
     let design = Submenu::with_items(
@@ -121,6 +133,21 @@ pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     }
     menus.extend([&file as &dyn IsMenuItem<R>, &edit, &design, &view, &help]);
     Menu::with_items(app, &menus)
+}
+
+/// Set the check mark of the check item `id` of a menu of the app, e.g. `auto_format`.
+pub fn set_checked<R: Runtime>(app: &AppHandle<R>, id: &str, checked: bool) -> tauri::Result<()> {
+    let Some(menu) = app.menu() else {
+        return Ok(());
+    };
+    for item in menu.items()? {
+        if let Some(item) = item.as_submenu().and_then(|submenu| submenu.get(id))
+            && let Some(check) = item.as_check_menuitem()
+        {
+            check.set_checked(checked)?;
+        }
+    }
+    Ok(())
 }
 
 /// Open the links of Help in the browser, send the other items to the frontend.
