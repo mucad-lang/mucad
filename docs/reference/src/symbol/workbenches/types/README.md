@@ -7,8 +7,8 @@ The workbench types are `sketch`, `part` and `op`.
 ## Output
 
 The models of the statements without name are the output of a workbench: a sketch must output
-2D models, a part 3D models. Named statements and properties are no output, operations are not
-checked.
+2D models, a part 3D models. Named statements and properties are no output, and the output of
+operations is not checked.
 
 ```mu,workbench_outputs
 sketch A() {

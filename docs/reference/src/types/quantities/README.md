@@ -12,15 +12,15 @@ ratio = 25%;      // 0.25
 
 <!-- TODO -->
 
-Each quantity has a base unit (e.g. `Length`, `Angle` as type).
+Each quantity type, e.g. `Length` or `Angle`, has a base unit.
 *Scalars* are quantities without a unit.
 
-During compilation, a unit of a quantity will be converted to its base unit, e.g. `1in` is `25.4mm`
+During compilation, a unit of a quantity will be converted to its base unit, e.g. `1in` is `25.4mm`.
 Internally, quantities are represented as 128-bit fixed-point values.
 
 ## Units
 
-Quantities are equal, if their values in the base unit are equal.
+Quantities are equal if their values in the base unit are equal.
 
 ```mu,unit_conversion
 assert_eq(6cm - 2cm,  0.04m);

@@ -1,6 +1,6 @@
 # Aliases
 
-Aliases are symbols, the make other symbols available under a different, preferably shorter, name. 
+Aliases are symbols that make other symbols available under a different, preferably shorter, name.
 Aliases are defined by the `use` keyword.
 
 ```mu,alias_function
@@ -17,7 +17,7 @@ Disc(r = 5mm).translate(x = 1mm);
 
 <!-- TODO -->
 
-## Explicit aliases 
+## Explicit aliases
 
 ```mu,aliases
 use Circle as Disc;

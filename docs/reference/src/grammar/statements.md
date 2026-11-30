@@ -5,7 +5,7 @@
 ```mu,statements
 use std::geo2d::Circle;  // An alias definition
 const SIZE   = 10mm;     // A constant definition
-half: Length = SIZE / 2; // An local assignment statement
+half: Length = SIZE / 2; // A local assignment statement
 Circle(r = half);        // An expression statement
 ```
 

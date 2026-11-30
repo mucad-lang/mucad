@@ -1,6 +1,6 @@
 # Operations
 
-An operation transforms the models, which it is called on, which are its `@input`.
+An operation transforms the models it is called on, its `@input`.
 
 ```mu,operation
 op twice(distance: Length) {

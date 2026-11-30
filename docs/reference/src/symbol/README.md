@@ -28,8 +28,8 @@ assert_eq(double(double), 6);
 
 ## Prelude
 
-The symbols of the prelude of the standard library can be used by name. Own symbols have
-priority over the prelude.
+The symbols of the prelude of the standard library can be used by name. Symbols defined in the
+program have priority over the prelude.
 
 ```mu,prelude
 Circle(radius = 1mm).translate(x = 1mm).hull();

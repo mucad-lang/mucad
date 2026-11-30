@@ -1,12 +1,12 @@
 # Attributes
 
-Attributes add information to symbols, which they create.
+Attributes add information to the symbols of definitions.
 
 <!-- TODO -->
 
 ## API stability
 
-The `#[experimental]`, `#[deprecated]` and `#[introduced(...)]` attributes attach status about the API stability for each symbol.
+The `#[experimental]`, `#[deprecated]` and `#[introduced(...)]` attributes attach the status of its API stability to a symbol.
 
 ```mu,metadata_attributes
 #[introduced("0.6.0")]

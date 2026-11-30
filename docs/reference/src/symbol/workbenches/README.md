@@ -1,8 +1,9 @@
 # Workbenches
 
-A *workbench* creates parameteric models.
+A *workbench* creates parametric models.
 
-A `sketch` creates 2D, a `part` 3D geometry, an `op` transforms models,  see [Workbench Types](./types/README.md)
+A `sketch` creates 2D geometry, a `part` 3D geometry, and an `op` transforms models, see
+[Workbench Types](./types/README.md).
 
 <!-- TODO -->
 

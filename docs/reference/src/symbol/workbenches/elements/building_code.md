@@ -1,6 +1,6 @@
 # Building Code
 
-The *building code* is a list of a statements to create the models of a workbench from its parameters.
+The *building code* is a list of statements to create the models of a workbench from its parameters.
 
 ```mu,building_code
 use std::geo2d::*;

@@ -10,7 +10,7 @@ print("a \"quoted\" word");
 ```
 
 Anything inside `{…}` is considered an expression. The expression inside a format string must
-be `bodyless`, this means it must not contain any `{}` braces. Moreover, the expression can
+be `bodyless`, which means it must not contain any `{}` braces. Moreover, the expression can
 have an optional format specification: `{expr:0width.precision}`.
 
 ```mu,format_specification

@@ -14,6 +14,6 @@ const SIZE = 10mm; // A line comment.
 There are four syntax variants for comments, with different semantics:
 
 * Line comments: `//`. These comments will be ignored by the compiler.
-* Block comments: `/* ... */`. The comments will be ignored by the compiler.
+* Block comments: `/* ... */`. These comments will be ignored by the compiler.
 * Doc comments: `///`. These comments will be attached to a definition.
-* Inner doc comments: `//!`. These comments can be attached inside a definition.
+* Inner doc comments: `//!`. These comments are attached from inside a definition.

@@ -16,8 +16,8 @@ s = sign(-2.0);
 <!-- TODO -->
 
 The function can return a result via:
-* The `return` keyword: `f(a: Integer) -> Integer { return a; }`.
-* The tail expression: `f(a: Integer) -> Integer { a }`.
+* The `return` keyword: `fn f(a: Integer) -> Integer { return a; }`.
+* The tail expression: `fn f(a: Integer) -> Integer { a }`.
   Using the tail expression is preferred.
 
-Functions must have a result type. Function without result type (e.g. `std::print`) are *built-in* and *impure*.
+Functions must have a result type. Functions without a result type (e.g. `std::print`) are *built-in* and *impure*.

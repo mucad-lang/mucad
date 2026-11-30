@@ -1,6 +1,6 @@
 # Workbench Elements
 
-A workbench element can be of *initialize*, *building code* and *properties*.
+The elements of a workbench are *initializers*, *building code* and *properties*.
 
 ```mu,workbench_elements
 use std::geo2d::*;

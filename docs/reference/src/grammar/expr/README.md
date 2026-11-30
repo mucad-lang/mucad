@@ -5,10 +5,10 @@ An expression is a syntax element that is evaluated to a value, e.g. a number `4
 
 ```mu,expressions
 size   = 10mm;     // Literals
-half   = size / 2; // Binary operations for arithmetics.
+half   = size / 2; // Binary operations for arithmetic.
 point  = (x = half, y = 0mm); // Tuple expressions
-circle = Circle(r = half).translate(x = point.x); // Calls and method call to express models.
-kind   = if size > 5mm { // If expressions
+circle = Circle(r = half).translate(x = point.x); // Calls and method calls to express models.
+kind   = if size > 5mm { // If expression
     "large"
 } else {
     "small"

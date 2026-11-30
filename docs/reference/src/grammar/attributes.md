@@ -11,4 +11,4 @@ Circle(r = 5mm);
 Rect(10mm).translate(x = 10mm);
 ```
 
-To get a list of which attributes exist, see [Attributes](../symbol/attributes/README.md).
+For a list of the existing attributes, see [Attributes](../symbol/attributes/README.md).

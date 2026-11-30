@@ -5,9 +5,9 @@ values, which a *list expression* writes in square brackets `[]`.
 
 ```mu,lists
 numbers = [1, 2, 3];   // A list of three integers.
-lengths = [1, 2, 3]mm; // A list of three lengths in `mm`
-range   = [1..4];      // A range expression will result into a list of `[1, 2, 3, 4]`
-first   = numbers[0];  // Access to the first alement of list.
+lengths = [1, 2, 3]mm; // A list of three lengths in `mm`.
+range   = [1..4];      // A range expression results in the list `[1, 2, 3, 4]`.
+first   = numbers[0];  // Access to the first element of the list.
 ```
 
 ## Element access

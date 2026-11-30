@@ -10,7 +10,7 @@ fn area(r: Length) -> Area {
     return r * r * std::math::PI;
 }
 
-/// Workbench defintion for a disc with a radius.
+/// Workbench definition for a disc with a radius.
 pub sketch Disc(radius: Length) {
     std::geo2d::Circle(radius);
 }
@@ -115,7 +115,7 @@ parts::Square();
 
 ## Documentation and attributes
 
-Symbols can be annotated with documentation `///` and attributes `#![...]`.
+Symbols can be annotated with documentation `///` and attributes `#[...]`.
 
 ```mu,documentation_and_attributes
 /// A disc with a radius.
