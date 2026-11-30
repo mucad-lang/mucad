@@ -4,7 +4,7 @@ Calling a function matches the arguments, runs the body and returns the result.
 
 ```mu,function
 fn dist(a: Length, b: Length) -> Length {
-    a - b;
+    a - b
 }
 
 // Call the function with positional arguments.
