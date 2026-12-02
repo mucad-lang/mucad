@@ -1,6 +1,7 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   Dock,
@@ -31,6 +32,12 @@ const UNTITLED = "Untitled.mu";
 
 /** The key of the setting Format on Save in the local storage, `false` switches it off. */
 const AUTO_FORMAT = "autoFormat";
+
+/** The key of the zoom of the UI in the local storage. */
+const ZOOM = "zoom";
+
+/** The zoom levels of the UI, like in browsers, `1` is the actual size. */
+const ZOOM_LEVELS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 
 /** The dock with the panels of the code, the view, the diagnostics and the console. */
 const TEMPLATE = `
@@ -72,6 +79,12 @@ export interface DesktopApp {
   compile(): void;
   /** Format the code. */
   format(): Promise<void>;
+  /** Zoom into the UI, its text and its panels, one level. */
+  zoomIn(): void;
+  /** Zoom out of the UI one level. */
+  zoomOut(): void;
+  /** Show the UI in its actual size. */
+  resetZoom(): void;
   /** Look at the whole model. */
   resetCamera(): void;
 }
@@ -142,6 +155,26 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
     setMenuChecked("auto_format", autoFormat).catch((error) => showError(errorMessage(error)));
   }
   updateAutoFormat();
+
+  /** The zoom of the UI, one of the zoom levels. */
+  let zoom = Number(localStorage.getItem(ZOOM) ?? 1);
+  if (!ZOOM_LEVELS.includes(zoom)) zoom = 1;
+
+  /** Zoom the UI to `level`, e.g. `1.25`, and store its zoom. */
+  function setZoom(level: number) {
+    zoom = level;
+    localStorage.setItem(ZOOM, String(zoom));
+    getCurrentWebview()
+      .setZoom(zoom)
+      .catch((error) => showError(errorMessage(error)));
+  }
+
+  /** Zoom the UI by `steps` levels, negative to zoom out, at most to the first or last level. */
+  function zoomBy(steps: number) {
+    const level = ZOOM_LEVELS.indexOf(zoom) + steps;
+    setZoom(ZOOM_LEVELS[Math.max(0, Math.min(level, ZOOM_LEVELS.length - 1))] ?? 1);
+  }
+  if (zoom !== 1) setZoom(zoom);
 
   /** The code to save, formatted with Format on Save. */
   async function codeToSave(): Promise<string> {
@@ -249,8 +282,21 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
     redo: () => editor.editor.trigger("menu", "redo", null),
     compile: compileNow,
     format: () => editor.format(),
+    zoomIn: () => zoomBy(1),
+    zoomOut: () => zoomBy(-1),
+    resetZoom: () => setZoom(1),
     resetCamera: () => viewer.resetCamera(),
   };
+
+  // Ctrl++ (or Ctrl+=) and Ctrl+- zoom the UI, unless the focused viewer zooms its camera with
+  // them, which prevents their default.
+  window.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || !(event.ctrlKey || event.metaKey) || event.altKey) return;
+    if (event.key === "+" || event.key === "=") app.zoomIn();
+    else if (event.key === "-") app.zoomOut();
+    else return;
+    event.preventDefault();
+  });
 
   // Compile after each change, at once with Ctrl+Enter or a stepped literal.
   editor.addEventListener("code-change", (event) => {

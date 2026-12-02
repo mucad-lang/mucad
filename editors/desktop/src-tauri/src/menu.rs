@@ -104,7 +104,15 @@ pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         app,
         "View",
         true,
-        &[&item("reset_camera", "Reset Camera", None)?],
+        &[
+            // Ctrl++ and Ctrl+- are no accelerators, which the viewer would not get to zoom the
+            // camera, the frontend handles them.
+            &item("zoom_in", "Zoom UI In", None)?,
+            &item("zoom_out", "Zoom UI Out", None)?,
+            &item("reset_zoom", "Reset UI Zoom", Some("CmdOrCtrl+0"))?,
+            &separator()?,
+            &item("reset_camera", "Reset Camera", None)?,
+        ],
     )?;
     let (documentation, report_bug, help_separator) = (
         item("documentation", "Documentation", None)?,

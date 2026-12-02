@@ -21,6 +21,9 @@ const MENU: Record<string, () => unknown> = {
   redo: app.redo,
   format: app.format,
   compile: app.compile,
+  zoom_in: app.zoomIn,
+  zoom_out: app.zoomOut,
+  reset_zoom: app.resetZoom,
   reset_camera: app.resetCamera,
 } satisfies Record<string, DesktopApp[keyof DesktopApp]>;
 
