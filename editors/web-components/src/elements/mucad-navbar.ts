@@ -15,6 +15,8 @@ const TEMPLATE = `
     <img alt="µcad" />
     <span class="version"></span>
   </a>
+  <span class="actions"></span>
+  <span class="status"></span>
   <span class="documents dropdown">
     <input
       class="document-name"
@@ -26,23 +28,37 @@ const TEMPLATE = `
     <mucad-button class="document-list-button" title="Show the documents" aria-expanded="false">▾</mucad-button>
     <div class="document-list dropdown-panel" role="listbox" hidden></div>
   </span>
-  <span class="actions"></span>
-  <span class="status"></span>
   <div class="menu">
-    <mucad-button class="save" title="Save, format and compile the code">
-      Save <kbd class="shortcut-key">S</kbd>
-    </mucad-button>
-    <mucad-button class="compile">Compile <kbd class="shortcut-key">Enter</kbd></mucad-button>
-    <label class="toggle" title="Compile after each change">
-      <input type="checkbox" class="auto-update" checked />
-      Auto-update
-    </label>
-    <select class="theme" title="The theme of the colors" aria-label="Theme">
-      <option value="dark">Dark</option>
-      <option value="light">Light</option>
-      <option value="system">System</option>
-    </select>
-    <mucad-button class="format">Format <kbd class="shortcut-key">F</kbd></mucad-button>
+    <span class="code-menu dropdown">
+      <mucad-button class="code-button" title="Save, compile and format the code" aria-expanded="false">
+        Code ▾
+      </mucad-button>
+      <div class="code-panel dropdown-panel" hidden>
+        <mucad-button class="save" title="Save the code, format and compile it">
+          Save <kbd class="shortcut-key">S</kbd>
+        </mucad-button>
+        <mucad-button class="compile">Compile <kbd class="shortcut-key">Enter</kbd></mucad-button>
+        <label class="toggle" title="Compile after each change">
+          <input type="checkbox" class="auto-update" checked />
+          Auto-update
+        </label>
+        <mucad-button class="format">Format <kbd class="shortcut-key">F</kbd></mucad-button>
+        <label class="toggle" title="Format the code, when it is saved">
+          <input type="checkbox" class="auto-format" checked />
+          Auto-format
+        </label>
+      </div>
+    </span>
+    <span class="view-menu dropdown">
+      <mucad-button class="view-button" title="The theme of the colors" aria-expanded="false">
+        View ▾
+      </mucad-button>
+      <div class="view-panel dropdown-panel" role="radiogroup" aria-label="Theme" hidden>
+        <label class="toggle"><input type="radio" name="mucad-theme" value="system" />System</label>
+        <label class="toggle"><input type="radio" name="mucad-theme" value="dark" checked />Dark</label>
+        <label class="toggle"><input type="radio" name="mucad-theme" value="light" />Light</label>
+      </div>
+    </span>
     <nav class="links"></nav>
   </div>
   <mucad-button class="menu-button" title="Menu" aria-expanded="false">☰</mucad-button>
@@ -53,16 +69,17 @@ const TEMPLATE = `
 const MODIFIER = /macintosh|mac os x/i.test(navigator.userAgent) ? "⌘" : "Ctrl+";
 
 /**
- * `<mucad-navbar>`: the navigation bar of an editor with the logo and the version, the name
- * field and the list of the documents, the actions Save, Compile, Auto-update, the theme and
- * Format and the status, e.g. `3D model`. On phones, the actions and links are a menu on the right.
+ * `<mucad-navbar>`: the navigation bar of an editor with the logo and the version, the menu Code
+ * with Save, Compile, Auto-update, Format and Auto-format, the name field and the list of the
+ * documents, the menu View with the theme, and the status, e.g. `3D model`. On phones, the
+ * menus and links are a menu on the right.
  *
- * The children of the app with `slot="actions"`, e.g. a share menu, are behind Format, the ones
- * with `slot="links"` are on the right.
+ * The children of the app with `slot="actions"`, e.g. a share menu, are behind the menu View,
+ * the ones with `slot="links"` are on the right.
  *
  * Events:
  * - `save`, `compile`, `format` of the buttons,
- * - `auto-update` when it is switched, see `autoUpdate`,
+ * - `auto-update` and `auto-format` when they are switched, see `autoUpdate` and `autoFormat`,
  * - `theme` when another theme is chosen, see `theme`,
  * - `open-document`, `delete-document` with the key of the document as `detail.key`,
  * - `rename-document` with the new name as `detail.name`, see `refresh()`.
@@ -109,18 +126,36 @@ export class MucadNavbar extends MucadElement {
     this.element<HTMLInputElement>(".auto-update").checked = autoUpdate;
   }
 
+  /** Whether to format the code, when it is saved. */
+  get autoFormat(): boolean {
+    return this.element<HTMLInputElement>(".auto-format").checked;
+  }
+
+  set autoFormat(autoFormat: boolean) {
+    this.element<HTMLInputElement>(".auto-format").checked = autoFormat;
+  }
+
   /** The chosen theme, e.g. `system`, see `chooseTheme`. */
   get theme(): ThemeChoice {
-    return this.element<HTMLSelectElement>(".theme").value as ThemeChoice;
+    return this.element<HTMLInputElement>(".view-panel input:checked").value as ThemeChoice;
   }
 
   set theme(choice: ThemeChoice) {
-    this.element<HTMLSelectElement>(".theme").value = choice;
+    for (const input of this.querySelectorAll<HTMLInputElement>(".view-panel input")) {
+      input.checked = input.value === choice;
+    }
   }
 
   /** Mark that the code has changed since it was compiled, e.g. without auto-update. */
   set compileModified(modified: boolean) {
     this.element(".compile").classList.toggle("btn-bright", modified);
+    this.markCodeMenu();
+  }
+
+  /** Mark the menu Code, while one of its buttons is marked, e.g. Save after a change. */
+  private markCodeMenu() {
+    const marked = !!this.querySelector(".code-panel .btn-bright");
+    this.element(".code-button").classList.toggle("btn-bright", marked);
   }
 
   /** Show the status, e.g. `3D model` or `Errors`. */
@@ -138,6 +173,7 @@ export class MucadNavbar extends MucadElement {
     if (globalThis.document.activeElement !== name) name.value = document?.name ?? "";
     const modified = !!document && !!documents?.isModified(document);
     this.element(".save").classList.toggle("btn-bright", modified);
+    this.markCodeMenu();
     this.element(".documents").classList.toggle("modified", modified);
     if (!this.element<HTMLElement>(".document-list").hidden) this.renderDocumentList();
   }
@@ -153,7 +189,17 @@ export class MucadNavbar extends MucadElement {
     this.element(".compile").addEventListener("click", () => this.emit("compile"));
     this.element(".format").addEventListener("click", () => this.emit("format"));
     this.element(".auto-update").addEventListener("change", () => this.emit("auto-update"));
-    this.element(".theme").addEventListener("change", () => this.emit("theme"));
+    this.element(".auto-format").addEventListener("change", () => this.emit("auto-format"));
+    this.element(".view-panel").addEventListener("change", () => this.emit("theme"));
+
+    // The menus Code and View, which are hidden after an action, but not after a switch.
+    for (const name of ["code", "view"]) {
+      const panel = this.element<HTMLElement>(`.${name}-panel`);
+      const show = dropdown(this.element(`.${name}-button`), panel);
+      panel.addEventListener("click", (event) => {
+        if ((event.target as Element).closest(".button")) show(false);
+      });
+    }
 
     // A new name is applied with Enter or by leaving the name field, Escape restores the name.
     name.addEventListener("change", () => this.emit("rename-document", { name: name.value }));
@@ -174,9 +220,11 @@ export class MucadNavbar extends MucadElement {
       (open) => menu.classList.toggle("open", open),
       () => menu.classList.contains("open"),
     );
-    // The menu is hidden after an action or link, but not after switching auto-update.
+    // The menu is hidden after an action or link, but not after a switch or opening a menu.
     menu.addEventListener("click", (event) => {
-      if ((event.target as Element).closest(".button, a")) this.showMenu(false);
+      const target = event.target as Element;
+      if (target.closest(".code-button, .view-button")) return;
+      if (target.closest(".button, a")) this.showMenu(false);
     });
   }
 
@@ -239,6 +287,7 @@ declare global {
     compile: CustomEvent<undefined>;
     format: CustomEvent<undefined>;
     "auto-update": CustomEvent<undefined>;
+    "auto-format": CustomEvent<undefined>;
     theme: CustomEvent<undefined>;
     "open-document": CustomEvent<{ key: string }>;
     "rename-document": CustomEvent<{ name: string }>;

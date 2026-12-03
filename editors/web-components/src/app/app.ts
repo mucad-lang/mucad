@@ -101,6 +101,7 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
   navbar.documents = documents;
   navbar.version = compiler.version;
   navbar.autoUpdate = platform.setting("autoUpdate") !== "false";
+  navbar.autoFormat = platform.setting("autoFormat") !== "false";
 
   /** The pending compilation after an edit. */
   let timer: number | undefined;
@@ -192,11 +193,12 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
   }
 
   /**
-   * Save the shown document, which formats and compiles it and, with `urlLinks`, shows its link
-   * in the URL. An example or shared code is copied into an own document.
+   * Save the shown document, which compiles it, formats it with auto-format and, with
+   * `urlLinks`, shows its link in the URL. An example or shared code is copied into an own
+   * document.
    */
   async function save() {
-    await editor.format();
+    if (navbar.autoFormat) await editor.format();
     try {
       await documents.save(editor.value);
     } catch (error) {
@@ -207,7 +209,11 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
   }
 
   /** The code and the name of a shared link in the URL, without one neither code nor error. */
-  async function sharedLink(): Promise<{ code?: string; name?: string; error?: string }> {
+  async function sharedLink(): Promise<{
+    code?: string;
+    name?: string;
+    error?: string;
+  }> {
     const link = share.linkInUrl(new URL(location.href));
     if (link === undefined) return {};
     try {
@@ -330,6 +336,9 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
   navbar.addEventListener("theme", () => {
     chooseTheme(navbar.theme);
     platform.setSetting("theme", navbar.theme);
+  });
+  navbar.addEventListener("auto-format", () => {
+    platform.setSetting("autoFormat", String(navbar.autoFormat));
   });
   navbar.addEventListener("auto-update", () => {
     platform.setSetting("autoUpdate", String(navbar.autoUpdate));
