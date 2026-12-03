@@ -8,3 +8,14 @@ body {
   margin: 0;
   height: 100%;
 }
+
+/* The code below its search bar. */
+.code {
+  display: flex;
+  flex-direction: column;
+}
+
+.code mucad-editor {
+  flex: 1;
+  min-height: 0;
+}

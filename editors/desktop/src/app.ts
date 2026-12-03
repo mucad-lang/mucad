@@ -8,6 +8,7 @@ import {
   type MucadConsole,
   type MucadDiagnostics,
   type MucadEditor,
+  type MucadSearchBar,
   type MucadViewer,
   errorMessage,
   examples,
@@ -39,11 +40,17 @@ const ZOOM = "zoom";
 /** The zoom levels of the UI, like in browsers, `1` is the actual size. */
 const ZOOM_LEVELS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 
-/** The dock with the panels of the code, the view, the diagnostics and the console. */
+/**
+ * The dock with the panels of the code below its search bar, the view, the diagnostics and the
+ * console.
+ */
 const TEMPLATE = `
 <main id="dock"></main>
 <div hidden>
-  <mucad-editor id="editor" class="panel"></mucad-editor>
+  <div id="code" class="panel code">
+    <mucad-search-bar id="search"></mucad-search-bar>
+    <mucad-editor id="editor"></mucad-editor>
+  </div>
   <mucad-viewer id="view" class="panel"></mucad-viewer>
   <mucad-diagnostics id="diagnostics" class="panel"></mucad-diagnostics>
   <mucad-console id="console" class="panel"></mucad-console>
@@ -79,6 +86,10 @@ export interface DesktopApp {
   compile(): void;
   /** Format the code. */
   format(): Promise<void>;
+  /** Open or close the search in the code. */
+  find(): void;
+  /** Open or close the search in the code with replacing. */
+  replace(): void;
   /** Zoom into the UI, its text and its panels, one level. */
   zoomIn(): void;
   /** Zoom out of the UI one level. */
@@ -106,13 +117,15 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   root.innerHTML = TEMPLATE;
   const element = <T extends HTMLElement>(id: string) => root.querySelector(`#${id}`) as T;
   const editor = element<MucadEditor>("editor");
+  const search = element<MucadSearchBar>("search");
+  search.editor = editor;
   const viewer = element<MucadViewer>("view");
   const diagnostics = element<MucadDiagnostics>("diagnostics");
   const output = element<MucadConsole>("console");
   const dock = new Dock(
     element("dock"),
     [
-      { id: "editor", title: "Code", element: editor },
+      { id: "editor", title: "Code", element: element("code") },
       { id: "view", title: "View", element: viewer },
       { id: "diagnostics", title: "Diagnostics", element: diagnostics },
       { id: "console", title: "Console", element: output },
@@ -180,6 +193,21 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   async function codeToSave(): Promise<string> {
     if (autoFormat) await editor.format();
     return editor.value;
+  }
+
+  /**
+   * Undo or redo the last edit of the code, or of the text in the search bar, which has the focus.
+   * The shortcuts of the menu get the keys before the inputs of the search bar.
+   */
+  function undoRedo(command: "undo" | "redo") {
+    if (document.activeElement === search) document.execCommand(command);
+    else editor.editor.trigger("menu", command, null);
+  }
+
+  /** Open or close the search, with replacing with `replace`, in front of the code. */
+  function toggleSearch(replace: boolean) {
+    dock.show("editor");
+    search.toggle(replace);
   }
 
   /** The name of the file, e.g. `brick.mu`. */
@@ -278,10 +306,12 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
     },
     exportModel: () => exporter.export(),
     quit: () => getCurrentWindow().close(),
-    undo: () => editor.editor.trigger("menu", "undo", null),
-    redo: () => editor.editor.trigger("menu", "redo", null),
+    undo: () => undoRedo("undo"),
+    redo: () => undoRedo("redo"),
     compile: compileNow,
     format: () => editor.format(),
+    find: () => toggleSearch(false),
+    replace: () => toggleSearch(true),
     zoomIn: () => zoomBy(1),
     zoomOut: () => zoomBy(-1),
     resetZoom: () => setZoom(1),

@@ -20,6 +20,8 @@ const MENU: Record<string, () => unknown> = {
   undo: app.undo,
   redo: app.redo,
   format: app.format,
+  find: app.find,
+  replace: app.replace,
   compile: app.compile,
   zoom_in: app.zoomIn,
   zoom_out: app.zoomOut,

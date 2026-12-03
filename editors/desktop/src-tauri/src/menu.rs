@@ -83,6 +83,14 @@ pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             &PredefinedMenuItem::paste(app, None)?,
             &PredefinedMenuItem::select_all(app, None)?,
             &separator()?,
+            &item("find", "Find", Some("CmdOrCtrl+F"))?,
+            // Cmd+H hides the app on macOS.
+            &item(
+                "replace",
+                "Replace",
+                Some(if mac { "Cmd+Alt+F" } else { "Ctrl+H" }),
+            )?,
+            &separator()?,
             &item("format", "Format", Some("CmdOrCtrl+Shift+F"))?,
             &CheckMenuItem::with_id(
                 app,

@@ -5,6 +5,9 @@ Edit, display and export a µcad file in a native window: the code editor and th
 
 - One µcad file at a time: new, open, save, save as and export of its model
 - Format on Save, which is on by default, formats the code before it is saved
+- A search bar above the code, Ctrl+F opens and closes it, Ctrl+H with replacing: Enter and
+  Shift+Enter go to the next and previous match, Alt+C, Alt+W and Alt+R switch matching the case,
+  whole words and regular expressions
 - It starts with the most recent file, which is opened or saved, without one with a new file
   `Untitled.mu`, whose code is a random example of the repository
 - The code is compiled after each change, its model is shown beside it, its diagnostics and
@@ -21,12 +24,13 @@ The standard menu:
 | Menu | Items |
 |---|---|
 | File | New (Ctrl+N), Open… (Ctrl+O), Save (Ctrl+S), Save As… (Ctrl+Shift+S), Export… (Ctrl+E), Quit (Ctrl+Q) |
-| Edit | Undo (Ctrl+Z), Redo (Ctrl+Shift+Z), Cut, Copy, Paste, Select All, Format (Ctrl+Shift+F), Format on Save |
+| Edit | Undo (Ctrl+Z), Redo (Ctrl+Shift+Z), Cut, Copy, Paste, Select All, Find (Ctrl+F), Replace (Ctrl+H), Format (Ctrl+Shift+F), Format on Save |
 | Design | Compile (F5, also Ctrl+Enter in the code) |
 | View | Zoom UI In (Ctrl++), Zoom UI Out (Ctrl+-), Reset UI Zoom (Ctrl+0), Reset Camera |
 | Help | Documentation, Report a Bug, About µcad |
 
-On macOS, the shortcuts use Cmd instead of Ctrl, About and Quit are in the menu of the app.
+On macOS, the shortcuts use Cmd instead of Ctrl, Replace is Cmd+Alt+F, About and Quit are in
+the menu of the app.
 
 ## Build
 
