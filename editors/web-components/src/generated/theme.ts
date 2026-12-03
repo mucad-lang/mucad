@@ -15,4 +15,9 @@ export const theme = {
   error: "#E5534B",
   warning: "#D29922",
   advice: "#4FA8D1",
+  background: "#020D1A",
+  model: "#E6F4FF",
+  edge: "#020D1A",
+  grid: "#33556D",
+  axis: "#E6F4FF",
 } as const;

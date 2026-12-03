@@ -36,6 +36,16 @@ pub struct Theme {
     pub warning: Color,
     /// The color of advices, e.g. in a list of diagnostics.
     pub advice: Color,
+    /// The background of the scenes of the viewers.
+    pub background: Color,
+    /// The color of models without a color.
+    pub model: Color,
+    /// The color of the edges of 3D models.
+    pub edge: Color,
+    /// The color of the grid and of the outlines of 2D models.
+    pub grid: Color,
+    /// The color of the X and Y axes of the grid.
+    pub axis: Color,
 }
 
 /// The dark theme.
@@ -52,6 +62,8 @@ fn hex(hex: &str) -> Color {
 
 impl Theme {
     /// The dark theme, the default: bright text and models on a dark blue background.
+    ///
+    /// The colors of the scenes are the ones of the text, e.g. `model` is `brighter`.
     pub fn dark() -> Self {
         Self {
             name: "dark".into(),
@@ -65,11 +77,16 @@ impl Theme {
             error: hex("#E5534B"),
             warning: hex("#D29922"),
             advice: hex("#4FA8D1"),
+            background: hex("#020D1A"),
+            model: hex("#E6F4FF"),
+            edge: hex("#020D1A"),
+            grid: hex("#33556D"),
+            axis: hex("#E6F4FF"),
         }
     }
 
-    /// The light theme: dark text and models on a light background, with darker variants of the
-    /// accents of the dark theme, which can be read on it, e.g. `signal`.
+    /// The light theme: dark text on a light background, with darker variants of the accents of
+    /// the dark theme, which can be read on it, e.g. `signal`, and gray models with dark edges.
     ///
     /// The names stay the ones of the dark theme, e.g. `brighter` is the text with the most
     /// contrast, here the darkest one, and `darker` the one with the least contrast.
@@ -86,6 +103,11 @@ impl Theme {
             error: hex("#C42B23"),
             warning: hex("#8A6100"),
             advice: hex("#2A6F9A"),
+            background: hex("#F5F8FB"),
+            model: hex("#A9BCCB"),
+            edge: hex("#0B1E2E"),
+            grid: hex("#8FA5B8"),
+            axis: hex("#3D5A70"),
         }
     }
 }

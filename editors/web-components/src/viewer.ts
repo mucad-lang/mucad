@@ -73,7 +73,7 @@ export class Viewer {
     this.composer.addPass(this.renderPass);
     this.composer.addPass(new OutputPass());
 
-    this.scene.background = new THREE.Color(theme.primary);
+    this.scene.background = new THREE.Color(theme.background);
     this.scene.add(this.model);
     // The models are lit by their material like in the Bevy viewer, the scene has no lights.
     this.grid.mesh.visible = false;
@@ -138,7 +138,7 @@ export class Viewer {
   show3d(meshes: MeshData[]) {
     this.replace(
       meshes.flatMap((mesh) => {
-        const { color, opacity = 1 } = colorParameters(mesh.color, theme.brighter);
+        const { color, opacity = 1 } = colorParameters(mesh.color, theme.model);
         // The lighting of the Bevy viewer.
         const material = new ModelMaterial(new THREE.Color(color), opacity);
         const surface = new THREE.Mesh(
@@ -149,7 +149,7 @@ export class Viewer {
         // The contour edges and the smooth edges on the silhouette like in the Bevy viewer.
         const edges = new THREE.LineSegments(
           edgeGeometry(mesh.edges),
-          new EdgeMaterial(new THREE.Color(theme.primary)),
+          new EdgeMaterial(new THREE.Color(theme.edge)),
         );
         return [surface, edges];
       }),
@@ -160,8 +160,8 @@ export class Viewer {
   /**
    * Show 2D sketches as filled triangles with outlines.
    *
-   * Sketches without a color are filled in the brighter color. Their outlines are outside of them
-   * in the darker color with half opacity, like `bevy_mod_outline` in the Bevy viewer: the lines
+   * Sketches without a color are filled in the model color. Their outlines are outside of them
+   * in the grid color with half opacity, like `bevy_mod_outline` in the Bevy viewer: the lines
    * are drawn before the fill, which covers their inner half.
    */
   show2d(sketches: SketchData[]) {
@@ -170,7 +170,7 @@ export class Viewer {
         const fill = new THREE.Mesh(
           geometry(sketch.triangles),
           new THREE.MeshBasicMaterial({
-            ...colorParameters(sketch.color, theme.brighter),
+            ...colorParameters(sketch.color, theme.model),
             side: THREE.DoubleSide,
             // Drawn after the outline in the transparent objects, also when it is opaque.
             transparent: true,
@@ -186,7 +186,7 @@ export class Viewer {
         const outline = new LineSegments2(
           new LineSegmentsGeometry().setPositions(points),
           new LineMaterial({
-            color: theme.darker,
+            color: theme.grid,
             transparent: true,
             opacity: 0.5,
             depthWrite: false,

@@ -49,7 +49,7 @@ pub fn initialize_processor(mut state: ResMut<crate::view_model::ViewModel>) {
     state
         .processor
         .send_request(ProcessorRequest::Initialize {
-            config: state.config.clone(),
+            config: Box::new(state.config.clone()),
         })
         .expect("No error");
 
@@ -181,7 +181,7 @@ pub fn handle_processor_responses(
                 let _ = edge_materials.insert(
                     crate::material::EDGE_MATERIAL_UUID,
                     EdgeMaterial {
-                        color: ToBevy::<Color>::to_bevy(view_model.config.theme.primary).into(),
+                        color: ToBevy::<Color>::to_bevy(view_model.config.theme.edge).into(),
                     },
                 );
                 // A model is spawned as one entity per mesh, which share the model's material.

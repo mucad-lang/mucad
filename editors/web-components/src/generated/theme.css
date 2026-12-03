@@ -6,12 +6,17 @@
 /* The colors of the µcad theme. */
 :root {
   --advice: #4FA8D1;
+  --axis: #E6F4FF;
+  --background: #020D1A;
   --bright: #82A8C4;
   --brighter: #E6F4FF;
   --complementary: #C5221F;
   --darker: #33556D;
+  --edge: #020D1A;
   --error: #E5534B;
+  --grid: #33556D;
   --guide: #00B4D8;
+  --model: #E6F4FF;
   --primary: #020D1A;
   --signal: #FF9F0A;
   --warning: #D29922;

@@ -147,7 +147,7 @@ impl Plugin for MucadPlugin {
     fn build(&self, app: &mut App) {
         app.init_asset::<view_model::ModelViewState>()
             .add_message::<view_model::ViewerEvent>()
-            .insert_resource(ClearColor(self.config.theme.primary.to_bevy()))
+            .insert_resource(ClearColor(self.config.theme.background.to_bevy()))
             .insert_resource(ViewModel::new(self.input.clone(), self.config.clone()))
             .add_plugins(processor::ProcessorPlugin)
             .add_plugins(material::MaterialPlugin)
