@@ -11,7 +11,6 @@
  * the platform.
  */
 
-import "./generated/theme.css";
 import "./style.css";
 
 export * from "./app/app";
@@ -39,6 +38,7 @@ export * from "./search";
 export * from "./services/documents";
 export * as share from "./services/share";
 export * from "./generated/theme";
+export * from "./theme";
 export * from "./grid";
 export * from "./model-material";
 export * from "./viewer";

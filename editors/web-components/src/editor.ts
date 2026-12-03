@@ -12,7 +12,8 @@ import type {
   Severity,
   SteppedLiteral,
 } from "./compiler/types";
-import { theme } from "./generated/theme";
+import { type ThemeColors, type ThemeName, themes } from "./generated/theme";
+import { onThemeChange, themeName } from "./theme";
 import "./editor.css";
 
 /** A Monaco editor of µcad code. */
@@ -70,29 +71,41 @@ function registerLanguage() {
   });
 }
 
-/** Define the editor theme from the µcad theme. */
-function defineTheme() {
+/** The Monaco theme of the µcad theme `name`, e.g. `mucad-light`. */
+const monacoTheme = (name: ThemeName) => `${LANGUAGE}-${name}`;
+
+/**
+ * Define the Monaco themes of the µcad themes, and switch the editors with the theme of the
+ * page.
+ */
+function defineThemes() {
   const color = (hex: string) => hex.slice(1);
-  monaco.editor.defineTheme(LANGUAGE, {
-    base: "vs-dark",
-    inherit: true,
-    rules: [
-      { token: "keyword", foreground: color(theme.guide), fontStyle: "bold" },
-      { token: "type", foreground: color(theme.signal) },
-      { token: "number", foreground: color(theme.signal) },
-      { token: "string", foreground: color(theme.bright) },
-      { token: "comment", foreground: color(theme.darker), fontStyle: "italic" },
-      { token: "annotation", foreground: color(theme.bright) },
-      { token: "identifier", foreground: color(theme.brighter) },
-    ],
-    colors: {
-      "editor.background": theme.primary,
-      "editor.foreground": theme.brighter,
-      "editorLineNumber.foreground": theme.darker,
-      "editorCursor.foreground": theme.signal,
-      "editor.selectionBackground": theme.darker,
-    },
-  });
+  for (const [name, theme] of Object.entries(themes) as [ThemeName, ThemeColors][]) {
+    monaco.editor.defineTheme(monacoTheme(name), {
+      base: name === "light" ? "vs" : "vs-dark",
+      inherit: true,
+      rules: [
+        { token: "keyword", foreground: color(theme.guide), fontStyle: "bold" },
+        { token: "type", foreground: color(theme.signal) },
+        { token: "number", foreground: color(theme.signal) },
+        { token: "string", foreground: color(theme.bright) },
+        { token: "comment", foreground: color(theme.darker), fontStyle: "italic" },
+        { token: "annotation", foreground: color(theme.bright) },
+        { token: "identifier", foreground: color(theme.brighter) },
+      ],
+      colors: {
+        "editor.background": theme.primary,
+        "editor.foreground": theme.brighter,
+        "editorLineNumber.foreground": theme.darker,
+        "editorCursor.foreground": theme.signal,
+        "editor.selectionBackground": theme.darker,
+        // The matches of the search, see `search.ts`.
+        "editorOverviewRuler.findMatchForeground": `${theme.signal}80`,
+      },
+    });
+  }
+  // The theme of Monaco is the one of all its editors.
+  onThemeChange((_colors, name) => monaco.editor.setTheme(monacoTheme(name)));
 }
 
 /** The owner of the markers of the compiler. */
@@ -160,13 +173,13 @@ let registered = false;
 export function createEditor(element: HTMLElement, onChange: (code: string) => void): CodeEditor {
   if (!registered) {
     registerLanguage();
-    defineTheme();
+    defineThemes();
     registerCompletion();
     registered = true;
   }
   const editor = monaco.editor.create(element, {
     language: LANGUAGE,
-    theme: LANGUAGE,
+    theme: monacoTheme(themeName()),
     automaticLayout: true,
     minimap: { enabled: false },
     fixedOverflowWidgets: true,

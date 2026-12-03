@@ -113,6 +113,22 @@ impl Theme {
 }
 
 impl Theme {
+    /// The built-in themes: [`Theme::dark`], the default, and [`Theme::light`].
+    pub fn themes() -> [Self; 2] {
+        [Self::dark(), Self::light()]
+    }
+
+    /// The built-in theme `name`, e.g. `light`, see [`Theme::themes`].
+    pub fn by_name(name: &str) -> Option<Self> {
+        Self::themes().into_iter().find(|theme| theme.name == name)
+    }
+
+    /// Whether the background is dark, e.g. for the native controls of a page.
+    pub fn is_dark(&self) -> bool {
+        let Color { r, g, b, .. } = self.primary;
+        0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5
+    }
+
     /// The theme in TOML, missing entries are the defaults.
     pub fn from_toml(toml: &str) -> Result<Self, toml::de::Error> {
         toml::from_str(toml)
@@ -123,11 +139,13 @@ impl Theme {
         toml::to_string(self)
     }
 
-    /// The colors of the TOML of the theme as CSS custom properties of `:root`, e.g.
-    /// `--primary: #020D1A;`, in alphabetical order.
-    pub fn to_css(&self) -> Result<String, toml::ser::Error> {
+    /// The colors of the TOML of the theme as CSS custom properties of `selector`, e.g.
+    /// `--primary: #020D1A;`, in alphabetical order, after its `color-scheme`, `dark` or `light`,
+    /// for the native controls.
+    pub fn to_css(&self, selector: &str) -> Result<String, toml::ser::Error> {
         let table = toml::Table::try_from(self)?;
-        let mut css = String::from(":root {\n");
+        let scheme = if self.is_dark() { "dark" } else { "light" };
+        let mut css = format!("{selector} {{\n  color-scheme: {scheme};\n");
         for (name, value) in &table {
             if name == "name" {
                 continue;
@@ -176,10 +194,25 @@ mod tests {
         }
     }
 
+    /// The built-in themes are found by their names, and know whether they are dark.
+    #[test]
+    fn themes() {
+        assert_eq!(Theme::by_name("light"), Some(Theme::light()));
+        assert_eq!(Theme::by_name("dark"), Some(Theme::dark()));
+        assert_eq!(Theme::by_name("sepia"), None);
+        assert!(Theme::dark().is_dark());
+        assert!(!Theme::light().is_dark());
+        let css = Theme::light().to_css("[data-theme]").expect("CSS");
+        assert!(
+            css.starts_with("[data-theme] {\n  color-scheme: light;\n"),
+            "{css}"
+        );
+    }
+
     #[test]
     fn css() {
-        let css = Theme::default().to_css().expect("CSS");
-        assert!(css.starts_with(":root {\n"), "{css}");
+        let css = Theme::default().to_css(":root").expect("CSS");
+        assert!(css.starts_with(":root {\n  color-scheme: dark;\n"), "{css}");
         assert!(css.contains("  --primary: #020D1A;\n"), "{css}");
         assert!(css.contains("  --brighter: #E6F4FF;\n"), "{css}");
         assert!(!css.contains("name"), "{css}");

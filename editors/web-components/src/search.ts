@@ -23,7 +23,11 @@ const WORD_SEPARATORS = "`~!@#$%^&*()-=+[{]}\\|;:'\",.<>/?";
 const MATCH: monaco.editor.IModelDecorationOptions = {
   className: "mucad-search-match",
   stickiness: monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
-  overviewRuler: { color: "#FF9F0A80", position: monaco.editor.OverviewRulerLane.Center },
+  overviewRuler: {
+    // The color of the theme of the editor, see `editor.ts`.
+    color: { id: "editorOverviewRuler.findMatchForeground" },
+    position: monaco.editor.OverviewRulerLane.Center,
+  },
 };
 
 /** The decoration of the current match, which is selected. */

@@ -33,7 +33,9 @@ impl ActionRegistry {
     /// does not.
     #[wasm_bindgen(js_name = keyAction)]
     pub fn key_action(&self, key: &str, modifiers: u8) -> Option<String> {
-        let action = self.0.key_action(key, crate::navigation::to_modifiers(modifiers))?;
+        let action = self
+            .0
+            .key_action(key, crate::navigation::to_modifiers(modifiers))?;
         Some(action.id().into())
     }
 

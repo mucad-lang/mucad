@@ -12,10 +12,10 @@ import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.j
 import { creaseAngle } from "mucad-wasm";
 import { CameraControls, type StandardView } from "./camera-controls";
 import type { Color, Geometry, MeshData, SketchData, Triangles } from "./compiler/types";
-import { theme } from "./generated/theme";
 import { Grid } from "./grid";
 import { EdgeMaterial, edgeGeometry, updateEdgeCamera } from "./edge-material";
 import { ModelMaterial, modelGeometry, updateModelCamera } from "./model-material";
+import { onThemeChange, themeColors, themeName } from "./theme";
 
 
 /** The width of the outlines of 2D sketches in pixels outside of them, like in the Bevy viewer. */
@@ -57,6 +57,10 @@ export class Viewer {
   private kind?: ModelKind;
   /** Resizes the view with its element. */
   private resizeObserver: ResizeObserver;
+  /** The shown geometry, which is shown again in the colors of another theme. */
+  private geometry?: Geometry;
+  /** Stops coloring the scene after the changes of the theme. */
+  private stopThemeChange: () => void;
 
   constructor(private element: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer();
@@ -73,7 +77,11 @@ export class Viewer {
     this.composer.addPass(this.renderPass);
     this.composer.addPass(new OutputPass());
 
-    this.scene.background = new THREE.Color(theme.background);
+    this.applyTheme();
+    this.stopThemeChange = onThemeChange(() => {
+      this.applyTheme();
+      if (this.geometry) this.show(this.geometry);
+    });
     this.scene.add(this.model);
     // The models are lit by their material like in the Bevy viewer, the scene has no lights.
     this.grid.mesh.visible = false;
@@ -95,6 +103,7 @@ export class Viewer {
   dispose() {
     this.renderer.setAnimationLoop(null);
     this.resizeObserver.disconnect();
+    this.stopThemeChange();
     this.clear();
     this.grid.dispose();
     this.controls.dispose();
@@ -122,8 +131,18 @@ export class Viewer {
     this.composer.render();
   }
 
-  /** Show the geometry of a model, or remove the model without geometry. */
+  /** Color the background and the grid in the colors of the theme of the page. */
+  private applyTheme() {
+    this.scene.background = new THREE.Color(themeColors().background);
+    this.controls.setTheme(themeName());
+  }
+
+  /**
+   * Show the geometry of a model, or remove the model without geometry, in the colors of the
+   * theme of the page.
+   */
   show(geometry: Geometry) {
+    this.geometry = geometry;
     switch (geometry.kind) {
       case "3d":
         return this.show3d(geometry.meshes);
@@ -138,7 +157,7 @@ export class Viewer {
   show3d(meshes: MeshData[]) {
     this.replace(
       meshes.flatMap((mesh) => {
-        const { color, opacity = 1 } = colorParameters(mesh.color, theme.model);
+        const { color, opacity = 1 } = colorParameters(mesh.color, themeColors().model);
         // The lighting of the Bevy viewer.
         const material = new ModelMaterial(new THREE.Color(color), opacity);
         const surface = new THREE.Mesh(
@@ -149,7 +168,7 @@ export class Viewer {
         // The contour edges and the smooth edges on the silhouette like in the Bevy viewer.
         const edges = new THREE.LineSegments(
           edgeGeometry(mesh.edges),
-          new EdgeMaterial(new THREE.Color(theme.edge)),
+          new EdgeMaterial(new THREE.Color(themeColors().edge)),
         );
         return [surface, edges];
       }),
@@ -170,7 +189,7 @@ export class Viewer {
         const fill = new THREE.Mesh(
           geometry(sketch.triangles),
           new THREE.MeshBasicMaterial({
-            ...colorParameters(sketch.color, theme.model),
+            ...colorParameters(sketch.color, themeColors().model),
             side: THREE.DoubleSide,
             // Drawn after the outline in the transparent objects, also when it is opaque.
             transparent: true,
@@ -186,7 +205,7 @@ export class Viewer {
         const outline = new LineSegments2(
           new LineSegmentsGeometry().setPositions(points),
           new LineMaterial({
-            color: theme.grid,
+            color: themeColors().grid,
             transparent: true,
             opacity: 0.5,
             depthWrite: false,

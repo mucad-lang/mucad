@@ -129,6 +129,15 @@ fn grid_config() {
     // The view direction is normalized.
     let view = glam::Vec3::from_slice(&config[2..5]);
     assert!((view.length() - 1.0).abs() < 1e-5);
+
+    // The grid color follows the theme, an unknown theme is ignored.
+    let grid = |navigation: &CameraNavigation| navigation.grid_config()[5..8].to_vec();
+    let dark = grid(&navigation);
+    assert!(navigation.set_theme("light"));
+    assert_ne!(grid(&navigation), dark);
+    assert!(!navigation.set_theme("sepia"));
+    assert!(navigation.set_theme("dark"));
+    assert_eq!(grid(&navigation), dark);
 }
 
 #[test]
@@ -171,11 +180,18 @@ fn actions() {
 #[test]
 fn toggle_grid() {
     let actions = ActionRegistry::new();
-    assert_eq!(actions.ids().last().map(String::as_str), Some("toggle_grid"));
+    assert_eq!(
+        actions.ids().last().map(String::as_str),
+        Some("toggle_grid")
+    );
     assert_eq!(actions.key_action("g", 0).as_deref(), Some("toggle_grid"));
     assert_eq!(actions.key_action("g", CTRL), None);
     assert_eq!(actions.key_action("f", 0).as_deref(), Some("zoom_fit"));
-    assert!(actions.help_markdown(true).contains("| Toggle grid | `g` |"));
+    assert!(
+        actions
+            .help_markdown(true)
+            .contains("| Toggle grid | `g` |")
+    );
 
     let mut navigation = CameraNavigation::new(WIDTH, HEIGHT, &actions);
     assert!(!navigation.key_down("g", 0));
