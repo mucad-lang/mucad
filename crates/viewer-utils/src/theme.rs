@@ -8,8 +8,9 @@ use serde::{Deserialize, Serialize};
 
 /// The color theme of the µcad viewers and editors.
 ///
-/// Its default is the only definition of the theme colors in the workspace. It is read from
-/// TOML, missing entries are the defaults, colors are written in hex like `#RRGGBB`.
+/// [`Theme::dark`], the default, and [`Theme::light`] are the only definitions of the theme
+/// colors in the workspace. It is read from TOML, missing entries are the ones of the default,
+/// colors are written in hex like `#RRGGBB`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Theme {
@@ -37,11 +38,23 @@ pub struct Theme {
     pub advice: Color,
 }
 
+/// The dark theme.
 impl Default for Theme {
     fn default() -> Self {
-        let hex = |s| Color::from_hex_str(s).expect("A valid hex color");
+        Self::dark()
+    }
+}
+
+/// A color of a theme, which is valid hex.
+fn hex(hex: &str) -> Color {
+    Color::from_hex_str(hex).expect("A valid hex color")
+}
+
+impl Theme {
+    /// The dark theme, the default: bright text and models on a dark blue background.
+    pub fn dark() -> Self {
         Self {
-            name: "default".into(),
+            name: "dark".into(),
             primary: hex("#020D1A"),
             bright: hex("#82A8C4"),
             brighter: hex("#E6F4FF"),
@@ -52,6 +65,27 @@ impl Default for Theme {
             error: hex("#E5534B"),
             warning: hex("#D29922"),
             advice: hex("#4FA8D1"),
+        }
+    }
+
+    /// The light theme: dark text and models on a light background, with darker variants of the
+    /// accents of the dark theme, which can be read on it, e.g. `signal`.
+    ///
+    /// The names stay the ones of the dark theme, e.g. `brighter` is the text with the most
+    /// contrast, here the darkest one, and `darker` the one with the least contrast.
+    pub fn light() -> Self {
+        Self {
+            name: "light".into(),
+            primary: hex("#F5F8FB"),
+            bright: hex("#3D5A70"),
+            brighter: hex("#0B1E2E"),
+            darker: hex("#8FA5B8"),
+            complementary: hex("#B71C1A"),
+            signal: hex("#AD5900"),
+            guide: hex("#00779E"),
+            error: hex("#C42B23"),
+            warning: hex("#8A6100"),
+            advice: hex("#2A6F9A"),
         }
     }
 }
@@ -102,6 +136,22 @@ mod tests {
         assert_eq!(theme.error, Color::rgba(1.0, 0.0, 0.0, 128.0 / 255.0));
         assert_eq!(theme.primary, Theme::default().primary);
         assert!(Theme::from_toml("signal = \"reddish\"").is_err());
+    }
+
+    /// The default is the dark theme, the light one differs in all colors.
+    #[test]
+    fn dark_and_light() {
+        assert_eq!(Theme::default(), Theme::dark());
+        let (dark, light) = (Theme::dark(), Theme::light());
+        assert_eq!(
+            Theme::from_toml(&light.to_toml().expect("TOML")).expect("A theme"),
+            light
+        );
+        let dark = toml::Table::try_from(dark).expect("A table");
+        let light = toml::Table::try_from(light).expect("A table");
+        for (name, color) in &dark {
+            assert_ne!(Some(color), light.get(name), "{name}");
+        }
     }
 
     #[test]
