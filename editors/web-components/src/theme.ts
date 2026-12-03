@@ -8,7 +8,7 @@
 
 import "./generated/mucad-dark.css";
 import "./generated/mucad-light.css";
-import { type ThemeColors, type ThemeName, themes } from "./generated/theme";
+import { type Theme, type ThemeName, themes } from "./generated/theme";
 
 /** The attribute of `<html>` with the name of the theme, the default one without it. */
 const ATTRIBUTE = "data-mucad-theme";
@@ -30,8 +30,8 @@ export function themeName(): ThemeName {
   return isThemeName(name) ? name : DEFAULT_THEME;
 }
 
-/** The colors of the theme of the page. */
-export function themeColors(): ThemeColors {
+/** The theme of the page, e.g. its colors. */
+export function currentTheme(): Theme {
   return themes[themeName()];
 }
 
@@ -43,11 +43,11 @@ export function setTheme(name: ThemeName) {
 }
 
 /**
- * Call `callback` with the colors and the name of the theme after each change of the theme,
- * e.g. to color a scene again. Returns the function, which stops it, e.g. when it is disposed.
+ * Call `callback` with the theme and its name after each change of the theme, e.g. to color a
+ * scene again. Returns the function, which stops it, e.g. when it is disposed.
  */
-export function onThemeChange(callback: (colors: ThemeColors, name: ThemeName) => void) {
-  const listener = () => callback(themeColors(), themeName());
+export function onThemeChange(callback: (theme: Theme, name: ThemeName) => void) {
+  const listener = () => callback(currentTheme(), themeName());
   document.addEventListener(CHANGE, listener);
   return () => document.removeEventListener(CHANGE, listener);
 }

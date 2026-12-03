@@ -15,7 +15,7 @@ import type { Color, Geometry, MeshData, SketchData, Triangles } from "./compile
 import { Grid } from "./grid";
 import { EdgeMaterial, edgeGeometry, updateEdgeCamera } from "./edge-material";
 import { ModelMaterial, modelGeometry, updateModelCamera } from "./model-material";
-import { onThemeChange, themeColors, themeName } from "./theme";
+import { currentTheme, onThemeChange, themeName } from "./theme";
 
 
 /** The width of the outlines of 2D sketches in pixels outside of them, like in the Bevy viewer. */
@@ -133,7 +133,7 @@ export class Viewer {
 
   /** Color the background and the grid in the colors of the theme of the page. */
   private applyTheme() {
-    this.scene.background = new THREE.Color(themeColors().background);
+    this.scene.background = new THREE.Color(currentTheme().background);
     this.controls.setTheme(themeName());
   }
 
@@ -157,7 +157,7 @@ export class Viewer {
   show3d(meshes: MeshData[]) {
     this.replace(
       meshes.flatMap((mesh) => {
-        const { color, opacity = 1 } = colorParameters(mesh.color, themeColors().model);
+        const { color, opacity = 1 } = colorParameters(mesh.color, currentTheme().model);
         // The lighting of the Bevy viewer.
         const material = new ModelMaterial(new THREE.Color(color), opacity);
         const surface = new THREE.Mesh(
@@ -168,7 +168,7 @@ export class Viewer {
         // The contour edges and the smooth edges on the silhouette like in the Bevy viewer.
         const edges = new THREE.LineSegments(
           edgeGeometry(mesh.edges),
-          new EdgeMaterial(new THREE.Color(themeColors().edge)),
+          new EdgeMaterial(new THREE.Color(currentTheme().edge)),
         );
         return [surface, edges];
       }),
@@ -189,7 +189,7 @@ export class Viewer {
         const fill = new THREE.Mesh(
           geometry(sketch.triangles),
           new THREE.MeshBasicMaterial({
-            ...colorParameters(sketch.color, themeColors().model),
+            ...colorParameters(sketch.color, currentTheme().model),
             side: THREE.DoubleSide,
             // Drawn after the outline in the transparent objects, also when it is opaque.
             transparent: true,
@@ -205,7 +205,7 @@ export class Viewer {
         const outline = new LineSegments2(
           new LineSegmentsGeometry().setPositions(points),
           new LineMaterial({
-            color: themeColors().grid,
+            color: currentTheme().grid,
             transparent: true,
             opacity: 0.5,
             depthWrite: false,

@@ -12,7 +12,7 @@ import type {
   Severity,
   SteppedLiteral,
 } from "./compiler/types";
-import { type ThemeColors, type ThemeName, themes } from "./generated/theme";
+import { type Theme, type ThemeName, themes } from "./generated/theme";
 import { onThemeChange, themeName } from "./theme";
 import "./editor.css";
 
@@ -80,9 +80,9 @@ const monacoTheme = (name: ThemeName) => `${LANGUAGE}-${name}`;
  */
 function defineThemes() {
   const color = (hex: string) => hex.slice(1);
-  for (const [name, theme] of Object.entries(themes) as [ThemeName, ThemeColors][]) {
+  for (const [name, theme] of Object.entries(themes) as [ThemeName, Theme][]) {
     monaco.editor.defineTheme(monacoTheme(name), {
-      base: name === "light" ? "vs" : "vs-dark",
+      base: theme.dark ? "vs-dark" : "vs",
       inherit: true,
       rules: [
         { token: "keyword", foreground: color(theme.guide), fontStyle: "bold" },
@@ -105,7 +105,7 @@ function defineThemes() {
     });
   }
   // The theme of Monaco is the one of all its editors.
-  onThemeChange((_colors, name) => monaco.editor.setTheme(monacoTheme(name)));
+  onThemeChange((_theme, name) => monaco.editor.setTheme(monacoTheme(name)));
 }
 
 /** The owner of the markers of the compiler. */

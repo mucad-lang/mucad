@@ -16,6 +16,9 @@ use serde::{Deserialize, Serialize};
 pub struct Theme {
     /// The name of the theme.
     pub name: String,
+    /// Whether the theme is dark: light text on a dark background, e.g. for the native controls
+    /// and the base theme of a code editor.
+    pub dark: bool,
     /// The background.
     pub primary: Color,
     /// A bright color, e.g. for text and models.
@@ -67,6 +70,7 @@ impl Theme {
     pub fn dark() -> Self {
         Self {
             name: "dark".into(),
+            dark: true,
             primary: hex("#020D1A"),
             bright: hex("#82A8C4"),
             brighter: hex("#E6F4FF"),
@@ -93,6 +97,7 @@ impl Theme {
     pub fn light() -> Self {
         Self {
             name: "light".into(),
+            dark: false,
             primary: hex("#F5F8FB"),
             bright: hex("#3D5A70"),
             brighter: hex("#0B1E2E"),
@@ -123,12 +128,6 @@ impl Theme {
         Self::themes().into_iter().find(|theme| theme.name == name)
     }
 
-    /// Whether the background is dark, e.g. for the native controls of a page.
-    pub fn is_dark(&self) -> bool {
-        let Color { r, g, b, .. } = self.primary;
-        0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5
-    }
-
     /// The theme in TOML, missing entries are the defaults.
     pub fn from_toml(toml: &str) -> Result<Self, toml::de::Error> {
         toml::from_str(toml)
@@ -140,11 +139,11 @@ impl Theme {
     }
 
     /// The colors of the TOML of the theme as CSS custom properties of `selector`, e.g.
-    /// `--primary: #020D1A;`, in alphabetical order, after its `color-scheme`, `dark` or `light`,
-    /// for the native controls.
+    /// `--primary: #020D1A;`, in alphabetical order, after its `color-scheme`, `dark` or `light`
+    /// like the theme, for the native controls.
     pub fn to_css(&self, selector: &str) -> Result<String, toml::ser::Error> {
         let table = toml::Table::try_from(self)?;
-        let scheme = if self.is_dark() { "dark" } else { "light" };
+        let scheme = if self.dark { "dark" } else { "light" };
         let mut css = format!("{selector} {{\n  color-scheme: {scheme};\n");
         for (name, value) in &table {
             if name == "name" {
@@ -194,14 +193,14 @@ mod tests {
         }
     }
 
-    /// The built-in themes are found by their names, and know whether they are dark.
+    /// The built-in themes are found by their names, and their CSS has their color scheme.
     #[test]
     fn themes() {
         assert_eq!(Theme::by_name("light"), Some(Theme::light()));
         assert_eq!(Theme::by_name("dark"), Some(Theme::dark()));
         assert_eq!(Theme::by_name("sepia"), None);
-        assert!(Theme::dark().is_dark());
-        assert!(!Theme::light().is_dark());
+        assert!(Theme::dark().dark);
+        assert!(!Theme::light().dark);
         let css = Theme::light().to_css("[data-theme]").expect("CSS");
         assert!(
             css.starts_with("[data-theme] {\n  color-scheme: light;\n"),

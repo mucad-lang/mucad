@@ -70,36 +70,51 @@ fn theme_css(theme: &Theme) -> Result<String, Box<dyn Error>> {
     ))
 }
 
-/// The colors of the themes as TypeScript constant `themes`, e.g.
-/// `dark: { primary: "#020D1A", … }`, and their interface `ThemeColors`.
+/// The themes as TypeScript constant `themes`, e.g. `dark: { dark: true, primary: "#020D1A", … }`,
+/// and their interface `Theme`.
 fn themes_ts() -> Result<String, Box<dyn Error>> {
-    // The colors of a theme as TOML, in the order of the struct, without the name.
-    let colors = |theme: &Theme| -> Result<Vec<(String, String)>, Box<dyn Error>> {
+    // The members of a theme as TOML, in the order of the struct, without the name, e.g.
+    // `("primary", "\"#020D1A\"")` or `("dark", "true")`.
+    let members = |theme: &Theme| -> Result<Vec<(String, String)>, Box<dyn Error>> {
         let toml: toml_edit::DocumentMut = theme.to_toml()?.parse()?;
         Ok(toml
             .iter()
             .filter(|(name, _)| *name != "name")
-            .filter_map(|(name, item)| Some((name.to_string(), item.as_str()?.to_string())))
+            .filter_map(|(name, item)| {
+                let value = item.as_value()?;
+                let ts = match value.as_bool() {
+                    Some(flag) => flag.to_string(),
+                    None => format!("\"{}\"", value.as_str()?),
+                };
+                Some((name.to_string(), ts))
+            })
             .collect())
     };
-    let members: String = colors(&Theme::default())?
+    let interface: String = members(&Theme::default())?
         .iter()
-        .map(|(name, _)| format!("  {name}: string;\n"))
+        .map(|(name, value)| {
+            let ty = if value.starts_with('"') {
+                "string"
+            } else {
+                "boolean"
+            };
+            format!("  {name}: {ty};\n")
+        })
         .collect();
     let mut themes = String::new();
     for theme in Theme::themes() {
         themes += &format!("  {}: {{\n", theme.name);
-        for (name, color) in colors(&theme)? {
-            themes += &format!("    {name}: \"{color}\",\n");
+        for (name, value) in members(&theme)? {
+            themes += &format!("    {name}: {value},\n");
         }
         themes += "  },\n";
     }
     Ok(format!(
         "// {note}\n\
          \n\
-         /** The colors of a µcad theme, e.g. `primary`, the background. */\n\
-         export interface ThemeColors {{\n\
-         {members}\
+         /** A µcad theme: whether it is dark, and its colors, e.g. `primary`, the background. */\n\
+         export interface Theme {{\n\
+         {interface}\
          }}\n\
          \n\
          /**\n \
@@ -108,7 +123,7 @@ fn themes_ts() -> Result<String, Box<dyn Error>> {
           */\n\
          export const themes = {{\n\
          {themes}\
-         }} satisfies Record<string, ThemeColors>;\n\
+         }} satisfies Record<string, Theme>;\n\
          \n\
          /** The name of a µcad theme, e.g. `light`. */\n\
          export type ThemeName = keyof typeof themes;\n",
