@@ -22,6 +22,7 @@ import { examples as repositoryExamples } from "../examples";
 import type { Platform } from "../platform";
 import { Documents, type Example } from "../services/documents";
 import * as share from "../services/share";
+import { DEFAULT_THEME, chooseTheme, isThemeChoice } from "../theme";
 import "../style.css";
 import "./app.css";
 import TEMPLATE from "./app.html?raw";
@@ -63,6 +64,11 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
   const output = element<MucadConsole>("console");
   const exportButton = element<MucadExportButton>("export");
   const shareMenu = element<MucadShareMenu>("share");
+
+  // The stored theme, before anything is shown.
+  const storedTheme = platform.setting("theme");
+  navbar.theme = isThemeChoice(storedTheme) ? storedTheme : DEFAULT_THEME;
+  chooseTheme(navbar.theme);
 
   const dock = new Dock(
     element("dock"),
@@ -321,6 +327,10 @@ export async function startApp(root: HTMLElement, options: AppOptions): Promise<
   navbar.addEventListener("save", () => void save());
   navbar.addEventListener("compile", compileNow);
   navbar.addEventListener("format", () => void editor.format());
+  navbar.addEventListener("theme", () => {
+    chooseTheme(navbar.theme);
+    platform.setSetting("theme", navbar.theme);
+  });
   navbar.addEventListener("auto-update", () => {
     platform.setSetting("autoUpdate", String(navbar.autoUpdate));
     // Changes made without auto-update are compiled, when it is switched on.

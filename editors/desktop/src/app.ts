@@ -9,6 +9,12 @@ import {
   type MucadDiagnostics,
   type MucadEditor,
   type MucadSearchBar,
+  type ThemeChoice,
+  DEFAULT_THEME,
+  THEME_CHOICES,
+  chooseTheme,
+  isThemeChoice,
+  themes,
   type MucadViewer,
   errorMessage,
   examples,
@@ -33,6 +39,9 @@ const UNTITLED = "Untitled.mu";
 
 /** The key of the setting Format on Save in the local storage, `false` switches it off. */
 const AUTO_FORMAT = "autoFormat";
+
+/** The key of the chosen theme in the local storage, e.g. `system`. */
+const THEME = "theme";
 
 /** The key of the zoom of the UI in the local storage. */
 const ZOOM = "zoom";
@@ -74,6 +83,8 @@ export interface DesktopApp {
   saveAs(): Promise<void>;
   /** Switch Format on Save on or off, which is stored. */
   toggleAutoFormat(): void;
+  /** Change the theme, e.g. to `system`, which is stored. */
+  chooseTheme(choice: ThemeChoice): void;
   /** Export the model, e.g. as STL. */
   exportModel(): Promise<void>;
   /** Close the window, after asking to discard the unsaved changes. */
@@ -139,6 +150,27 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
     dock.setVisible("console", !output.empty);
   }
   updatePanels();
+
+  /**
+   * Change the theme to `choice`, also of the window, e.g. of its native dialogs, and show it in
+   * the menu.
+   */
+  function applyTheme(choice: ThemeChoice) {
+    chooseTheme(choice);
+    // The window follows the system without a theme.
+    const windowTheme = choice === "system" ? null : themes[choice].dark ? "dark" : "light";
+    getCurrentWindow()
+      .setTheme(windowTheme)
+      .catch((error) => showError(errorMessage(error)));
+    for (const other of THEME_CHOICES) {
+      setMenuChecked(`theme_${other}`, other === choice).catch((error) =>
+        showError(errorMessage(error)),
+      );
+    }
+  }
+  // The stored theme, before the compiler is loaded.
+  const storedTheme = localStorage.getItem(THEME);
+  applyTheme(isThemeChoice(storedTheme) ? storedTheme : DEFAULT_THEME);
 
   const compiler = await wasmCompiler();
   const session = compiler.session();
@@ -299,6 +331,10 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
       file = { path, code };
       updateTitle();
     }),
+    chooseTheme: (choice) => {
+      localStorage.setItem(THEME, choice);
+      applyTheme(choice);
+    },
     toggleAutoFormat: () => {
       autoFormat = !autoFormat;
       localStorage.setItem(AUTO_FORMAT, String(autoFormat));

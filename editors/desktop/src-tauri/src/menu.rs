@@ -5,9 +5,9 @@
 //! On macOS, About and Quit are in the menu of the app in front of them.
 //!
 //! The items of the actions of the app are sent as event `menu` with their ID to the frontend,
-//! e.g. `save`, also of the setting Format on Save, whose check mark the frontend sets, see
-//! [`set_checked`]. Cut, copy, paste and select all are native, the links of Help are opened in the
-//! browser.
+//! e.g. `save`, also of the setting Format on Save and of the themes, whose check marks the
+//! frontend sets, see [`set_checked`]. Cut, copy, paste and select all are native, the links of
+//! Help are opened in the browser.
 
 use tauri::{
     AppHandle, Emitter, Runtime,
@@ -108,6 +108,20 @@ pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         true,
         &[&item("compile", "Compile", Some("F5"))?],
     )?;
+    // The frontend sets the check mark of the chosen theme.
+    let theme_item = |id: &str, text: &str| {
+        CheckMenuItem::with_id(app, id, text, true, id == "theme_dark", None::<&str>)
+    };
+    let theme = Submenu::with_items(
+        app,
+        "Theme",
+        true,
+        &[
+            &theme_item("theme_dark", "Dark")?,
+            &theme_item("theme_light", "Light")?,
+            &theme_item("theme_system", "System")?,
+        ],
+    )?;
     let view = Submenu::with_items(
         app,
         "View",
@@ -118,6 +132,8 @@ pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             &item("zoom_in", "Zoom UI In", None)?,
             &item("zoom_out", "Zoom UI Out", None)?,
             &item("reset_zoom", "Reset UI Zoom", Some("CmdOrCtrl+0"))?,
+            &separator()?,
+            &theme,
             &separator()?,
             &item("reset_camera", "Reset Camera", None)?,
         ],
@@ -151,14 +167,18 @@ pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     Menu::with_items(app, &menus)
 }
 
-/// Set the check mark of the check item `id` of a menu of the app, e.g. `auto_format`.
+/// Set the check mark of the check item `id` of a menu of the app, e.g. `auto_format`, also in
+/// a submenu of a menu, e.g. `theme_dark` in View → Theme.
 pub fn set_checked<R: Runtime>(app: &AppHandle<R>, id: &str, checked: bool) -> tauri::Result<()> {
     let Some(menu) = app.menu() else {
         return Ok(());
     };
-    for item in menu.items()? {
-        if let Some(item) = item.as_submenu().and_then(|submenu| submenu.get(id))
-            && let Some(check) = item.as_check_menuitem()
+    let mut items = menu.items()?;
+    while let Some(item) = items.pop() {
+        if let Some(submenu) = item.as_submenu() {
+            items.extend(submenu.items()?);
+        } else if let Some(check) = item.as_check_menuitem()
+            && check.id() == id
         {
             check.set_checked(checked)?;
         }

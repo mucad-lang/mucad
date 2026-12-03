@@ -3,6 +3,7 @@
 
 import logo from "../assets/logo.svg";
 import type { Documents } from "../services/documents";
+import type { ThemeChoice } from "../theme";
 import { MucadElement, defineElement, dropdown } from "./element";
 import "./mucad-button";
 import "./navbar.css";
@@ -36,6 +37,11 @@ const TEMPLATE = `
       <input type="checkbox" class="auto-update" checked />
       Auto-update
     </label>
+    <select class="theme" title="The theme of the colors" aria-label="Theme">
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+      <option value="system">System</option>
+    </select>
     <mucad-button class="format">Format <kbd class="shortcut-key">F</kbd></mucad-button>
     <nav class="links"></nav>
   </div>
@@ -48,8 +54,8 @@ const MODIFIER = /macintosh|mac os x/i.test(navigator.userAgent) ? "⌘" : "Ctrl
 
 /**
  * `<mucad-navbar>`: the navigation bar of an editor with the logo and the version, the name
- * field and the list of the documents, the actions Save, Compile, Auto-update and Format and
- * the status, e.g. `3D model`. On phones, the actions and links are a menu on the right.
+ * field and the list of the documents, the actions Save, Compile, Auto-update, the theme and
+ * Format and the status, e.g. `3D model`. On phones, the actions and links are a menu on the right.
  *
  * The children of the app with `slot="actions"`, e.g. a share menu, are behind Format, the ones
  * with `slot="links"` are on the right.
@@ -57,6 +63,7 @@ const MODIFIER = /macintosh|mac os x/i.test(navigator.userAgent) ? "⌘" : "Ctrl
  * Events:
  * - `save`, `compile`, `format` of the buttons,
  * - `auto-update` when it is switched, see `autoUpdate`,
+ * - `theme` when another theme is chosen, see `theme`,
  * - `open-document`, `delete-document` with the key of the document as `detail.key`,
  * - `rename-document` with the new name as `detail.name`, see `refresh()`.
  */
@@ -102,6 +109,15 @@ export class MucadNavbar extends MucadElement {
     this.element<HTMLInputElement>(".auto-update").checked = autoUpdate;
   }
 
+  /** The chosen theme, e.g. `system`, see `chooseTheme`. */
+  get theme(): ThemeChoice {
+    return this.element<HTMLSelectElement>(".theme").value as ThemeChoice;
+  }
+
+  set theme(choice: ThemeChoice) {
+    this.element<HTMLSelectElement>(".theme").value = choice;
+  }
+
   /** Mark that the code has changed since it was compiled, e.g. without auto-update. */
   set compileModified(modified: boolean) {
     this.element(".compile").classList.toggle("btn-bright", modified);
@@ -137,6 +153,7 @@ export class MucadNavbar extends MucadElement {
     this.element(".compile").addEventListener("click", () => this.emit("compile"));
     this.element(".format").addEventListener("click", () => this.emit("format"));
     this.element(".auto-update").addEventListener("change", () => this.emit("auto-update"));
+    this.element(".theme").addEventListener("change", () => this.emit("theme"));
 
     // A new name is applied with Enter or by leaving the name field, Escape restores the name.
     name.addEventListener("change", () => this.emit("rename-document", { name: name.value }));
@@ -222,6 +239,7 @@ declare global {
     compile: CustomEvent<undefined>;
     format: CustomEvent<undefined>;
     "auto-update": CustomEvent<undefined>;
+    theme: CustomEvent<undefined>;
     "open-document": CustomEvent<{ key: string }>;
     "rename-document": CustomEvent<{ name: string }>;
     "delete-document": CustomEvent<{ key: string }>;

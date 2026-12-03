@@ -51,3 +51,37 @@ export function onThemeChange(callback: (theme: Theme, name: ThemeName) => void)
   document.addEventListener(CHANGE, listener);
   return () => document.removeEventListener(CHANGE, listener);
 }
+
+/** The choice of the theme by the user: a theme, or `system`, the one of the system. */
+export type ThemeChoice = ThemeName | "system";
+
+/** The choices of the theme: the themes and `system`. */
+export const THEME_CHOICES = [...Object.keys(themes), "system"] as ThemeChoice[];
+
+/** Whether `choice` is a choice of the theme, e.g. a stored one. */
+export function isThemeChoice(choice: string | null | undefined): choice is ThemeChoice {
+  return choice === "system" || isThemeName(choice);
+}
+
+/** Whether the system prefers a light theme, e.g. in its settings. */
+const SYSTEM_LIGHT = window.matchMedia("(prefers-color-scheme: light)");
+
+/** Follows the theme of the system with the choice `system`. */
+let followSystem: (() => void) | undefined;
+
+/**
+ * Change the theme of the page to the one of `choice`. With `system`, it is the first dark or
+ * light theme like the system, and follows the changes of the system.
+ */
+export function chooseTheme(choice: ThemeChoice) {
+  if (followSystem) SYSTEM_LIGHT.removeEventListener("change", followSystem);
+  followSystem = undefined;
+  if (choice !== "system") return setTheme(choice);
+  followSystem = () => {
+    const dark = !SYSTEM_LIGHT.matches;
+    const name = (Object.keys(themes) as ThemeName[]).find((name) => themes[name].dark === dark);
+    setTheme(name ?? DEFAULT_THEME);
+  };
+  SYSTEM_LIGHT.addEventListener("change", followSystem);
+  followSystem();
+}
