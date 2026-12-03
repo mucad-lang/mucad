@@ -7,7 +7,7 @@
 //! The items of the actions of the app are sent as event `menu` with their ID to the frontend,
 //! e.g. `save`, also of the setting Format on Save and of the themes, whose check marks the
 //! frontend sets, see [`set_checked`]. Cut, copy, paste and select all are native, the links of
-//! Help are opened in the browser.
+//! Help are opened in the browser, New Window starts another process of the app.
 
 use tauri::{
     AppHandle, Emitter, Runtime,
@@ -48,8 +48,9 @@ pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let mac = cfg!(target_os = "macos");
 
     let mut file_items: Vec<&dyn IsMenuItem<R>> = Vec::new();
-    let (new, open) = (
+    let (new, new_window, open) = (
         item("new", "New", Some("CmdOrCtrl+N"))?,
+        item("new_window", "New Window", Some("CmdOrCtrl+Shift+N"))?,
         item("open", "Open…", Some("CmdOrCtrl+O"))?,
     );
     let (save, save_as) = (
@@ -60,6 +61,7 @@ pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let separators = [separator()?, separator()?, separator()?];
     file_items.extend([
         &new as &dyn IsMenuItem<R>,
+        &new_window,
         &open,
         &separators[0],
         &save,
@@ -186,9 +188,16 @@ pub fn set_checked<R: Runtime>(app: &AppHandle<R>, id: &str, checked: bool) -> t
     Ok(())
 }
 
-/// Open the links of Help in the browser, send the other items to the frontend.
+/// Open the links of Help in the browser, start the process of a new window, send the other
+/// items to the frontend.
 pub fn on_menu_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     let url = match event.id().as_ref() {
+        "new_window" => {
+            if let Err(error) = crate::new_window() {
+                eprintln!("Cannot open a new window: {error}");
+            }
+            return;
+        }
         "documentation" => DOCUMENTATION_URL,
         "report_bug" => ISSUES_URL,
         id => {

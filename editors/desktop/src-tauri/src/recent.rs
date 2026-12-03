@@ -3,6 +3,8 @@
 
 //! The recent files of the desktop app, which are stored in its config folder, the most recent
 //! one first, e.g. to open it, when the app starts.
+//!
+//! Each window of the app is a process, which changes the stored recent files of the others.
 
 use std::{
     path::{Path, PathBuf},
@@ -27,17 +29,7 @@ impl RecentFiles {
     /// Load the recent files of the config folder `dir`, none without a config folder or a store.
     pub fn load(dir: Option<PathBuf>) -> Self {
         let store = dir.map(|dir| dir.join(STORE));
-        let files = store
-            .as_ref()
-            .and_then(|store| std::fs::read_to_string(store).ok())
-            .map(|text| {
-                text.lines()
-                    .filter(|line| !line.is_empty())
-                    .map(PathBuf::from)
-                    .take(MAX_RECENT_FILES)
-                    .collect()
-            })
-            .unwrap_or_default();
+        let files = store.as_deref().map(read).unwrap_or_default();
         Self {
             store,
             files: Mutex::new(files),
@@ -70,15 +62,17 @@ impl RecentFiles {
 
     /// Change the recent files with `change` and store them.
     ///
-    /// The recent files are a convenience, so an error of the store is ignored.
+    /// The stored recent files are read before, which another process, e.g. another window,
+    /// may have changed. The recent files are a convenience, so an error of the store is ignored.
     fn update(&self, change: impl FnOnce(&mut Vec<PathBuf>)) {
         let Ok(mut files) = self.files.lock() else {
             return;
         };
-        change(&mut files);
         let Some(store) = &self.store else {
-            return;
+            return change(&mut files);
         };
+        *files = read(store);
+        change(&mut files);
         // Paths, which are no Unicode, cannot be stored in lines of text.
         let text: String = files
             .iter()
@@ -90,6 +84,19 @@ impl RecentFiles {
         }
         let _ = std::fs::write(store, text);
     }
+}
+
+/// Read the stored recent files, none without a store.
+fn read(store: &Path) -> Vec<PathBuf> {
+    std::fs::read_to_string(store)
+        .map(|text| {
+            text.lines()
+                .filter(|line| !line.is_empty())
+                .map(PathBuf::from)
+                .take(MAX_RECENT_FILES)
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -138,6 +145,23 @@ mod tests {
         let files = recent.files();
         assert_eq!(files.len(), MAX_RECENT_FILES);
         assert_eq!(files[0], PathBuf::from(format!("/{MAX_RECENT_FILES}.mu")));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// The recent files, which another process stored, are kept.
+    #[test]
+    fn other_process() {
+        let dir = config_dir("other");
+        let (recent, other) = (
+            RecentFiles::load(Some(dir.clone())),
+            RecentFiles::load(Some(dir.clone())),
+        );
+        recent.add(Path::new("/a.mu"));
+        other.add(Path::new("/b.mu"));
+        assert_eq!(
+            RecentFiles::load(Some(dir.clone())).files(),
+            [PathBuf::from("/b.mu"), PathBuf::from("/a.mu")]
+        );
         let _ = std::fs::remove_dir_all(dir);
     }
 

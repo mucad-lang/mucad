@@ -3,7 +3,8 @@
 Edit, display and export a µcad file in a native window: the code editor and the viewer of the
 [web components](../web-components) in a [Tauri](https://tauri.app/) app.
 
-- One µcad file at a time: new, open, save, save as and export of its model
+- One µcad file per window: new, open, save, save as and export of its model. New Window opens
+  another window with a new file, which is a process of its own, Quit closes only its window
 - Format on Save, which is on by default, formats the code before it is saved
 - A search bar above the code, Ctrl+F opens and closes it, Ctrl+H with replacing: Enter and
   Shift+Enter go to the next and previous match, Alt+C, Alt+W and Alt+R switch matching the case,
@@ -24,7 +25,7 @@ The standard menu:
 
 | Menu | Items |
 |---|---|
-| File | New (Ctrl+N), Open… (Ctrl+O), Save (Ctrl+S), Save As… (Ctrl+Shift+S), Export… (Ctrl+E), Quit (Ctrl+Q) |
+| File | New (Ctrl+N), New Window (Ctrl+Shift+N), Open… (Ctrl+O), Save (Ctrl+S), Save As… (Ctrl+Shift+S), Export… (Ctrl+E), Quit (Ctrl+Q) |
 | Edit | Undo (Ctrl+Z), Redo (Ctrl+Shift+Z), Cut, Copy, Paste, Select All, Find (Ctrl+F), Replace (Ctrl+H), Format (Ctrl+Shift+F), Format on Save |
 | Design | Compile (F5, also Ctrl+Enter in the code) |
 | View | Zoom UI In (Ctrl++), Zoom UI Out (Ctrl+-), Reset UI Zoom (Ctrl+0), Theme (Dark, Light, System), Reset Camera |
