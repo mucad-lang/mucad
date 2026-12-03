@@ -17,7 +17,7 @@ use mucad_lang_types::{
     model::{ModelNodeId, ModelType, NodeExt},
 };
 
-use crate::{RenderAttributes, RenderResolution};
+use crate::{RenderAttributes, RenderError, RenderResolution, RenderResult};
 
 /// Geometry output to be stored in the render cache.
 #[non_exhaustive]
@@ -145,34 +145,51 @@ impl GeometryOutputs {
         Self::from_iter(self.into_iter().filter(|geo| geo.id.is_none()))
     }
 
-    /// Extract 2D geometries from outputs
-    pub fn to_2d(&self) -> core::Geometries2D {
-        // TODO geometry type check
-
-        core::Geometries2D::new(
-            self.outputs
-                .iter()
-                .filter_map(|output| match &output.geometry {
-                    core::Geometry::Geometry2D(geo2d) => Some(geo2d.clone()),
-                    core::Geometry::Geometry3D(_) => None,
-                })
-                .collect(),
-        )
+    /// The 2D geometries of the outputs, which fails if one of them is 3D.
+    pub fn to_2d(&self) -> RenderResult<core::Geometries2D> {
+        match self.geometry_type {
+            GeometryType::Empty | GeometryType::Geometry2D => Ok(core::Geometries2D::new(
+                self.outputs
+                    .iter()
+                    .filter_map(|output| match &output.geometry {
+                        core::Geometry::Geometry2D(geo2d) => Some(geo2d.clone()),
+                        core::Geometry::Geometry3D(_) => None,
+                    })
+                    .collect(),
+            )),
+            _ => Err(self.invalid_type()),
+        }
     }
 
-    /// Extract 3D geometries from outputs
-    pub fn to_3d(&self) -> core::Geometries3D {
-        // TODO geometry type check
+    /// The 3D geometries of the outputs, which fails if one of them is 2D.
+    pub fn to_3d(&self) -> RenderResult<core::Geometries3D> {
+        match self.geometry_type {
+            GeometryType::Empty | GeometryType::Geometry3D => Ok(core::Geometries3D::new(
+                self.outputs
+                    .iter()
+                    .filter_map(|output| match &output.geometry {
+                        core::Geometry::Geometry2D(_) => None,
+                        core::Geometry::Geometry3D(geo3d) => Some(geo3d.clone()),
+                    })
+                    .collect(),
+            )),
+            _ => Err(self.invalid_type()),
+        }
+    }
 
-        core::Geometries3D::new(
-            self.outputs
-                .iter()
-                .filter_map(|output| match &output.geometry {
-                    core::Geometry::Geometry2D(_) => None,
-                    core::Geometry::Geometry3D(geo3d) => Some(geo3d.clone()),
-                })
-                .collect(),
-        )
+    /// The error, that the type of the outputs is invalid, e.g. 2D and 3D for a boolean operation.
+    pub fn invalid_type(&self) -> RenderError {
+        RenderError::InvalidOutputType(self.model_type())
+    }
+
+    /// The model type of the outputs, e.g. [`ModelType::Any`] for 2D and 3D geometries.
+    pub fn model_type(&self) -> ModelType {
+        match self.geometry_type {
+            GeometryType::Empty => ModelType::NotDetermined,
+            GeometryType::Geometry2D => ModelType::Geometry2D,
+            GeometryType::Geometry3D => ModelType::Geometry3D,
+            GeometryType::Mixed => ModelType::Any,
+        }
     }
 
     /// Return geometry type.

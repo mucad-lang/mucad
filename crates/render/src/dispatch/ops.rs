@@ -3,11 +3,9 @@
 
 use mucad_builtin::mu;
 use mucad_core::{self as core, CalcBounds2D, Extrude, Geometry, GeometryType, UnaryBooleanOp};
-use mucad_lang_types::{math::IntoFloat, model::ModelType};
+use mucad_lang_types::math::IntoFloat;
 
-use crate::{
-    GeometryOutput, GeometryOutputs, GeometryTree, Render, RenderContext, RenderError, RenderResult,
-};
+use crate::{GeometryOutput, GeometryOutputs, GeometryTree, Render, RenderContext, RenderResult};
 
 fn boolean_op(
     tree: &GeometryTree,
@@ -17,6 +15,12 @@ fn boolean_op(
 ) -> RenderResult {
     let outputs = context.collect_outputs(tree).primary();
     use GeometryType::*;
+
+    // 2D and 3D geometries are not combined, e.g. `Circle(4mm) - Sphere(3mm)`, also not of
+    // differently colored parts of a union.
+    if matches!(outputs.ty(), Mixed) {
+        return Err(outputs.invalid_type());
+    }
 
     // A union normally produces a single geometry output. Keep independently
     // colored parts separate by unioning each color group on its own.
@@ -70,10 +74,10 @@ fn boolean_op(
     }
 
     Ok(match outputs.ty() {
-        Geometry2D => Geometry::geo2d(outputs.to_2d().boolean_op(op)).into(),
-        Geometry3D => Geometry::geo3d(outputs.to_3d().boolean_op(op)).into(),
-        Empty => GeometryOutputs::default(),
-        Mixed => todo!("Error handling: Mixed geometry"),
+        Geometry2D => Geometry::geo2d(outputs.to_2d()?.boolean_op(op)).into(),
+        Geometry3D => Geometry::geo3d(outputs.to_3d()?.boolean_op(op)).into(),
+        // Mixed outputs are an error above.
+        Empty | Mixed => GeometryOutputs::default(),
     })
 }
 
@@ -118,10 +122,10 @@ impl Render for mu::ops::Hull {
         use core::geo2d::ConvexHull;
 
         Ok(match outputs.ty() {
-            Geometry2D => Geometry::geo2d(outputs.to_2d().union().convex_hull()).into(),
-            Geometry3D => Geometry::geo3d(outputs.to_3d().union().convex_hull()).into(),
+            Geometry2D => Geometry::geo2d(outputs.to_2d()?.union().convex_hull()).into(),
+            Geometry3D => Geometry::geo3d(outputs.to_3d()?.union().convex_hull()).into(),
             Empty => GeometryOutputs::default(),
-            Mixed => todo!("Error handling: Mixed geometry"),
+            Mixed => return Err(outputs.invalid_type()),
         })
     }
 }
@@ -132,7 +136,7 @@ impl Render for mu::ops::Extrude {
         tree: &GeometryTree,
         context: &mut RenderContext,
     ) -> RenderResult<GeometryOutputs> {
-        let multi_polygon = context.collect_outputs(tree).primary().to_2d().union();
+        let multi_polygon = context.collect_outputs(tree).primary().to_2d()?.union();
 
         Ok(GeometryOutput::from(multi_polygon.linear_extrude(
             mucad_core::Length::mm(self.height.as_mm()),
@@ -150,7 +154,7 @@ impl Render for mu::ops::Revolve {
         tree: &GeometryTree,
         context: &mut RenderContext,
     ) -> RenderResult<GeometryOutputs> {
-        let multi_polygon = context.collect_outputs(tree).primary().to_2d().union();
+        let multi_polygon = context.collect_outputs(tree).primary().to_2d()?.union();
         let radius = multi_polygon.calc_bounds_2d().radius();
 
         Ok(GeometryOutput::from(multi_polygon.revolve_extrude(
@@ -168,7 +172,7 @@ impl Render for mu::ops::Buffer {
         context: &mut RenderContext,
     ) -> RenderResult<GeometryOutputs> {
         use core::geo2d::Buffer;
-        let multi_polygon = context.collect_outputs(tree).primary().to_2d().union();
+        let multi_polygon = context.collect_outputs(tree).primary().to_2d()?.union();
 
         Ok(GeometryOutput::geo2d(multi_polygon.buffer(self.distance.as_mm())).into())
     }
@@ -185,10 +189,10 @@ impl Render for mu::ops::Center {
         use GeometryType::*;
 
         Ok(match outputs.ty() {
-            Geometry2D => Geometry::geo2d(outputs.to_2d()).center().into(),
-            Geometry3D => Geometry::geo3d(outputs.to_3d()).center().into(),
+            Geometry2D => Geometry::geo2d(outputs.to_2d()?).center().into(),
+            Geometry3D => Geometry::geo3d(outputs.to_3d()?).center().into(),
             Empty => GeometryOutputs::default(),
-            Mixed => todo!("Error handling: Mixed geometry"),
+            Mixed => return Err(outputs.invalid_type()),
         })
     }
 }
@@ -204,10 +208,10 @@ fn map_geometries(
     use GeometryType::*;
 
     match outputs.ty() {
-        Geometry2D => Ok(Geometry::geo2d(geo2d(outputs.to_2d())).into()),
-        Geometry3D => Ok(Geometry::geo3d(geo3d(outputs.to_3d())).into()),
+        Geometry2D => Ok(Geometry::geo2d(geo2d(outputs.to_2d()?)).into()),
+        Geometry3D => Ok(Geometry::geo3d(geo3d(outputs.to_3d()?)).into()),
         Empty => Ok(GeometryOutputs::default()),
-        Mixed => Err(RenderError::InvalidOutputType(ModelType::Any)),
+        Mixed => Err(outputs.invalid_type()),
     }
 }
 
@@ -325,7 +329,7 @@ impl Render for mu::ops::Spiralize {
         tree: &GeometryTree,
         context: &mut RenderContext,
     ) -> RenderResult<GeometryOutputs> {
-        let multi_polygon = context.collect_outputs(tree).primary().to_2d().union();
+        let multi_polygon = context.collect_outputs(tree).primary().to_2d()?.union();
         let mut bounds = multi_polygon.calc_bounds_2d();
         bounds.extend_by_point(core::DVec2::new(0.0, 0.0));
         // The profile is moved away from the axis by up to the larger radius.

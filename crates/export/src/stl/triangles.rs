@@ -61,8 +61,15 @@ impl AsTriangleIterator for Geometry {
 
 impl AsTriangleIterator for GeometryOutputs {
     fn triangle_iter(&self) -> TriangleIter {
+        // The triangles of the 3D geometries, 2D geometries have none.
         let primary = self.clone().primary();
-        primary.to_3d().triangle_iter()
+        Box::new(
+            primary
+                .iter()
+                .flat_map(|output| output.geometry.triangle_iter())
+                .collect::<Vec<_>>()
+                .into_iter(),
+        )
     }
 }
 
