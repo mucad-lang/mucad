@@ -106,6 +106,21 @@ impl Color {
         }
     }
 
+    /// The color in hex like `#RRGGBB`, or `#RRGGBBAA` if it is transparent.
+    pub fn to_hex(&self) -> String {
+        let channel = |c: f32| (c.clamp(0.0, 1.0) * 255.0).round() as u8;
+        let (r, g, b, a) = (
+            channel(self.r),
+            channel(self.g),
+            channel(self.b),
+            channel(self.a),
+        );
+        match a {
+            255 => format!("#{r:02X}{g:02X}{b:02X}"),
+            a => format!("#{r:02X}{g:02X}{b:02X}{a:02X}"),
+        }
+    }
+
     /// Return color as SVG color.
     pub fn to_svg_color(&self) -> String {
         let r = (self.r * 255.0) as u8;
@@ -166,6 +181,22 @@ impl FromStr for Color {
     }
 }
 
+/// A color as string in hex, see [`Color::to_hex`], e.g. in TOML.
+impl serde::Serialize for Color {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&self.to_hex())
+    }
+}
+
+/// A color from a string in hex or a name, see [`Color::from_str`], e.g. `#FF9F0A` or `red`.
+impl<'de> serde::Deserialize<'de> for Color {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let s = String::deserialize(deserializer)?;
+        s.parse()
+            .map_err(|error| serde::de::Error::custom(format!("invalid color `{s}`: {error}")))
+    }
+}
+
 /// A color as `r, g, b, a` from `0.0` to `1.0`.
 impl From<Color> for [f32; 4] {
     fn from(color: Color) -> Self {
@@ -189,4 +220,20 @@ pub enum ParseColorError {
     /// Error parsing integer.
     #[error("Error parsing integer literal: {0}")]
     ParseIntError(#[from] std::num::ParseIntError),
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The hex has alpha only if the color is transparent, and is parsed to the same color.
+    #[test]
+    fn hex() {
+        let color = Color::from_hex_str("#FF9F0A").expect("A valid hex color");
+        assert_eq!(color.to_hex(), "#FF9F0A");
+        assert_eq!(Color::rgba(1.0, 0.0, 0.0, 0.5).to_hex(), "#FF000080");
+        assert_eq!(Color::TRANSPARENT.to_hex(), "#00000000");
+        let transparent = Color::from_hex_str("#33556D80").expect("A valid hex color");
+        assert_eq!(transparent.to_hex(), "#33556D80");
+    }
 }

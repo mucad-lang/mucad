@@ -5301,6 +5301,7 @@ dependencies = [
  "manifold-rust",
  "miette",
  "mucad-hash",
+ "serde",
  "strum",
  "svgtypes",
  "test-case",

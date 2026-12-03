@@ -23,6 +23,7 @@ manifold-rust = { version = "0.19" }
 strum = { version = "0.28", features = ["derive"] }
 thiserror = "2.0"
 miette = "7.6.0"
+serde = "1.0"
 bezier-rs = "0.5"
 svgtypes = "0.16.1"
 

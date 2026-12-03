@@ -16,34 +16,24 @@ pub struct Theme {
     /// The name of the theme.
     pub name: String,
     /// The background.
-    #[serde(with = "hex")]
     pub primary: Color,
     /// A bright color, e.g. for text and models.
-    #[serde(with = "hex")]
     pub bright: Color,
     /// The brightest color, e.g. for highlighted text and lights.
-    #[serde(with = "hex")]
     pub brighter: Color,
     /// A dark color, e.g. for the grid and panels.
-    #[serde(with = "hex")]
     pub darker: Color,
     /// The complementary color, e.g. for errors, operators and intersections.
-    #[serde(with = "hex")]
     pub complementary: Color,
     /// The signal color, e.g. for selections and buttons.
-    #[serde(with = "hex")]
     pub signal: Color,
     /// The color of guides, e.g. inference lines.
-    #[serde(with = "hex")]
     pub guide: Color,
     /// The color of errors, e.g. in a list of diagnostics.
-    #[serde(with = "hex")]
     pub error: Color,
     /// The color of warnings, e.g. in a list of diagnostics.
-    #[serde(with = "hex")]
     pub warning: Color,
     /// The color of advices, e.g. in a list of diagnostics.
-    #[serde(with = "hex")]
     pub advice: Color,
 }
 
@@ -95,35 +85,24 @@ impl Theme {
     }
 }
 
-/// Colors in TOML as hex, e.g. `#RRGGBB`, or `#RRGGBBAA` with alpha, also by name, e.g. `red`.
-mod hex {
-    use mucad_core::Color;
-    use serde::{Deserialize, Deserializer, Serializer};
-
-    pub fn serialize<S: Serializer>(color: &Color, serializer: S) -> Result<S::Ok, S::Error> {
-        let component = |c: f32| (c.clamp(0.0, 1.0) * 255.0).round() as u8;
-        let mut hex = format!(
-            "#{:02X}{:02X}{:02X}",
-            component(color.r),
-            component(color.g),
-            component(color.b)
-        );
-        if component(color.a) != 255 {
-            hex.push_str(&format!("{:02X}", component(color.a)));
-        }
-        serializer.serialize_str(&hex)
-    }
-
-    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Color, D::Error> {
-        let s = String::deserialize(deserializer)?;
-        s.parse()
-            .map_err(|error| serde::de::Error::custom(format!("invalid color `{s}`: {error}")))
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The colors are written in hex and read in hex or by name, with alpha.
+    #[test]
+    fn toml() {
+        let theme = Theme::default();
+        let toml = theme.to_toml().expect("TOML");
+        assert!(toml.contains("signal = \"#FF9F0A\""), "{toml}");
+        assert_eq!(Theme::from_toml(&toml).expect("A theme"), theme);
+
+        let theme = Theme::from_toml("signal = \"red\"\nerror = \"#FF000080\"").expect("A theme");
+        assert_eq!(theme.signal, Color::RED);
+        assert_eq!(theme.error, Color::rgba(1.0, 0.0, 0.0, 128.0 / 255.0));
+        assert_eq!(theme.primary, Theme::default().primary);
+        assert!(Theme::from_toml("signal = \"reddish\"").is_err());
+    }
 
     #[test]
     fn css() {
