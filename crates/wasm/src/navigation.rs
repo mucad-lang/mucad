@@ -73,6 +73,8 @@ impl Selection {
 #[wasm_bindgen]
 pub struct CameraNavigation {
     navigation: Navigation,
+    /// The theme of the colors of the grid.
+    theme: Theme,
 }
 
 #[wasm_bindgen]
@@ -85,6 +87,7 @@ impl CameraNavigation {
         let actions = Arc::new(actions.registry().clone());
         Self {
             navigation: Navigation::new(DVec2::new(width, height), Controls::default(), actions),
+            theme: Theme::default(),
         }
     }
 
@@ -284,16 +287,24 @@ impl CameraNavigation {
         self.navigation.controller_mut().reset_pivot();
     }
 
-    /// The parameters of the grid shader for the camera with the colors of the default theme,
+    /// Set the theme of the colors of the grid to the built-in theme `name`, e.g. `light`.
+    /// Returns whether there is such a theme, otherwise the theme stays.
+    #[wasm_bindgen(js_name = setTheme)]
+    pub fn set_theme(&mut self, name: &str) -> bool {
+        let Some(theme) = Theme::by_name(name) else {
+            return false;
+        };
+        self.theme = theme;
+        true
+    }
+
+    /// The parameters of the grid shader for the camera with the colors of the theme,
     /// like in the Bevy viewer: the members of `GridConfig` as floats one after another, e.g.
     /// `[radius, zoom_level, view_angle.x, view_angle.y, …]`, see `grid.uniformBlocks` of the
     /// generated `grid.ts` of the web components.
     #[wasm_bindgen(js_name = gridConfig)]
     pub fn grid_config(&self) -> Vec<f32> {
-        grid_floats(&GridConfig::new(
-            self.navigation.controller(),
-            &Theme::default(),
-        ))
+        grid_floats(&GridConfig::new(self.navigation.controller(), &self.theme))
     }
 
     /// The changes since the last call: `zoomLevelChanged` and `pivotChanged`.

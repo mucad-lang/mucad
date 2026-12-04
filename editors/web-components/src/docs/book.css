@@ -7,7 +7,7 @@
  * the books, which `docs/theme/head.hbs` loads.
  */
 
-@import "../generated/theme.css";
+@import "../generated/mucad-dark.css";
 
 html.navy {
   --panel-border: color-mix(in srgb, var(--darker) 60%, transparent);

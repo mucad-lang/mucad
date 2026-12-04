@@ -218,7 +218,7 @@ fn render_revolve_and_spiral_direction() {
 /// The 2D geometries of the rendered `code`, e.g. a polygon, and the bounds.
 fn render_2d(code: &str) -> (Vec<mucad_core::Geometry2D>, mucad_core::Bounds3D) {
     let tree = Session::new().render(code);
-    let geometries = tree.root().outputs.to_2d().to_vec();
+    let geometries = tree.root().outputs.to_2d().expect("2D").to_vec();
     (geometries, tree.bounds())
 }
 
@@ -280,4 +280,26 @@ fn render_svg_path_invalid() {
         "{:?}",
         tree.bounds()
     );
+}
+
+/// 2D and 3D geometries are not combined, which is a render error instead of a panic.
+#[test]
+fn mixed_geometry() {
+    for code in [
+        "Circle(4mm) - std::geo3d::Sphere(3mm);",
+        "Circle(4mm) | std::geo3d::Sphere(3mm);",
+        "{ Circle(4mm); std::geo3d::Sphere(3mm); }.std::ops::hull();",
+        "{ Circle(4mm); std::geo3d::Sphere(3mm); }.std::ops::center();",
+        "std::geo3d::Sphere(3mm).extrude(1mm);",
+    ] {
+        let mut session = Session::new();
+        let (model, diags) = session.compiler.compile(code).expect("A model");
+        assert!(!diags.has_errors(), "{code}: {diags:?}");
+        let issues = match session.renderer.render(&model) {
+            Ok((_, issues)) | Err(issues) => issues,
+        };
+        assert!(issues.has_errors(), "{code}");
+        let message = format!("{issues:?}");
+        assert!(message.contains("InvalidOutputType"), "{code}: {message}");
+    }
 }

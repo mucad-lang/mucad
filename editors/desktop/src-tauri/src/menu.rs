@@ -5,9 +5,9 @@
 //! On macOS, About and Quit are in the menu of the app in front of them.
 //!
 //! The items of the actions of the app are sent as event `menu` with their ID to the frontend,
-//! e.g. `save`, also of the setting Format on Save, whose check mark the frontend sets, see
-//! [`set_checked`]. Cut, copy, paste and select all are native, the links of Help are opened in the
-//! browser.
+//! e.g. `save`, also of the setting Format on Save and of the themes, whose check marks the
+//! frontend sets, see [`set_checked`]. Cut, copy, paste and select all are native, the links of
+//! Help are opened in the browser, New Window starts another process of the app.
 
 use tauri::{
     AppHandle, Emitter, Runtime,
@@ -48,8 +48,9 @@ pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let mac = cfg!(target_os = "macos");
 
     let mut file_items: Vec<&dyn IsMenuItem<R>> = Vec::new();
-    let (new, open) = (
+    let (new, new_window, open) = (
         item("new", "New", Some("CmdOrCtrl+N"))?,
+        item("new_window", "New Window", Some("CmdOrCtrl+Shift+N"))?,
         item("open", "Open…", Some("CmdOrCtrl+O"))?,
     );
     let (save, save_as) = (
@@ -60,6 +61,7 @@ pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let separators = [separator()?, separator()?, separator()?];
     file_items.extend([
         &new as &dyn IsMenuItem<R>,
+        &new_window,
         &open,
         &separators[0],
         &save,
@@ -83,6 +85,14 @@ pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             &PredefinedMenuItem::paste(app, None)?,
             &PredefinedMenuItem::select_all(app, None)?,
             &separator()?,
+            &item("find", "Find", Some("CmdOrCtrl+F"))?,
+            // Cmd+H hides the app on macOS.
+            &item(
+                "replace",
+                "Replace",
+                Some(if mac { "Cmd+Alt+F" } else { "Ctrl+H" }),
+            )?,
+            &separator()?,
             &item("format", "Format", Some("CmdOrCtrl+Shift+F"))?,
             &CheckMenuItem::with_id(
                 app,
@@ -100,11 +110,35 @@ pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         true,
         &[&item("compile", "Compile", Some("F5"))?],
     )?;
+    // The frontend sets the check mark of the chosen theme.
+    let theme_item = |id: &str, text: &str| {
+        CheckMenuItem::with_id(app, id, text, true, id == "theme_dark", None::<&str>)
+    };
+    let theme = Submenu::with_items(
+        app,
+        "Theme",
+        true,
+        &[
+            &theme_item("theme_dark", "Dark")?,
+            &theme_item("theme_light", "Light")?,
+            &theme_item("theme_system", "System")?,
+        ],
+    )?;
     let view = Submenu::with_items(
         app,
         "View",
         true,
-        &[&item("reset_camera", "Reset Camera", None)?],
+        &[
+            // Ctrl++ and Ctrl+- are no accelerators, which the viewer would not get to zoom the
+            // camera, the frontend handles them.
+            &item("zoom_in", "Zoom UI In", None)?,
+            &item("zoom_out", "Zoom UI Out", None)?,
+            &item("reset_zoom", "Reset UI Zoom", Some("CmdOrCtrl+0"))?,
+            &separator()?,
+            &theme,
+            &separator()?,
+            &item("reset_camera", "Reset Camera", None)?,
+        ],
     )?;
     let (documentation, report_bug, help_separator) = (
         item("documentation", "Documentation", None)?,
@@ -135,14 +169,18 @@ pub fn menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     Menu::with_items(app, &menus)
 }
 
-/// Set the check mark of the check item `id` of a menu of the app, e.g. `auto_format`.
+/// Set the check mark of the check item `id` of a menu of the app, e.g. `auto_format`, also in
+/// a submenu of a menu, e.g. `theme_dark` in View → Theme.
 pub fn set_checked<R: Runtime>(app: &AppHandle<R>, id: &str, checked: bool) -> tauri::Result<()> {
     let Some(menu) = app.menu() else {
         return Ok(());
     };
-    for item in menu.items()? {
-        if let Some(item) = item.as_submenu().and_then(|submenu| submenu.get(id))
-            && let Some(check) = item.as_check_menuitem()
+    let mut items = menu.items()?;
+    while let Some(item) = items.pop() {
+        if let Some(submenu) = item.as_submenu() {
+            items.extend(submenu.items()?);
+        } else if let Some(check) = item.as_check_menuitem()
+            && check.id() == id
         {
             check.set_checked(checked)?;
         }
@@ -150,9 +188,16 @@ pub fn set_checked<R: Runtime>(app: &AppHandle<R>, id: &str, checked: bool) -> t
     Ok(())
 }
 
-/// Open the links of Help in the browser, send the other items to the frontend.
+/// Open the links of Help in the browser, start the process of a new window, send the other
+/// items to the frontend.
 pub fn on_menu_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     let url = match event.id().as_ref() {
+        "new_window" => {
+            if let Err(error) = crate::new_window() {
+                eprintln!("Cannot open a new window: {error}");
+            }
+            return;
+        }
         "documentation" => DOCUMENTATION_URL,
         "report_bug" => ISSUES_URL,
         id => {

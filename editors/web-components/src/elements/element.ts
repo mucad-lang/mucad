@@ -7,7 +7,8 @@
  */
 
 import BUTTONS_CSS from "../buttons.css?inline";
-import { theme } from "../generated/theme";
+// The colors of the themes as CSS custom properties of the page, which the shadow roots inherit.
+import "../theme";
 
 /** The style sheets of the shadow roots by their CSS, which their elements share. */
 const styleSheets = new Map<string, CSSStyleSheet>();
@@ -22,16 +23,6 @@ function styleSheet(css: string): CSSStyleSheet {
   }
   return sheet;
 }
-
-/**
- * The colors of the µcad theme as custom properties of each element, e.g. `--signal`, also on
- * pages without the theme, e.g. in the documentation.
- */
-const THEME_CSS = `:host {
-${Object.entries(theme)
-  .map(([name, color]) => `  --${name}: ${color};`)
-  .join("\n")}
-}`;
 
 /** The detail of the event `type`, which is declared in `HTMLElementEventMap`. */
 type EventDetail<K extends keyof HTMLElementEventMap> =
@@ -70,12 +61,12 @@ export abstract class MucadElement extends HTMLElement {
   }
 
   /**
-   * The shadow root with the colors of the µcad theme, e.g. `var(--signal)`, the buttons of
-   * `buttons.css` and the style sheet `style`.
+   * The shadow root with the buttons of `buttons.css` and the style sheet `style`. It inherits
+   * the colors of the µcad theme of the page, e.g. `var(--signal)`, which change with it.
    */
   protected createShadow(style: string): ShadowRoot {
     const shadow = this.attachShadow({ mode: "open" });
-    shadow.adoptedStyleSheets = [THEME_CSS, BUTTONS_CSS, style].map(styleSheet);
+    shadow.adoptedStyleSheets = [BUTTONS_CSS, style].map(styleSheet);
     return shadow;
   }
 }

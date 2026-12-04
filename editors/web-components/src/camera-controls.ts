@@ -163,6 +163,11 @@ export class CameraControls extends EventTarget {
       : this.orthographicCamera;
   }
 
+  /** Color the grid in the colors of the theme `name`, e.g. `light`. */
+  setTheme(name: string) {
+    this.run((navigation) => navigation.setTheme(name));
+  }
+
   /** Change between the orthographic and the perspective projection, like the key `p`. */
   toggleProjection() {
     this.run((navigation) => navigation.toggleProjection());

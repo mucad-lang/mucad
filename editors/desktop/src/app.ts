@@ -1,12 +1,20 @@
 // Copyright © 2026 The µcad authors <info@mucad.org>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   Dock,
   type MucadConsole,
   type MucadDiagnostics,
   type MucadEditor,
+  type MucadSearchBar,
+  type ThemeChoice,
+  DEFAULT_THEME,
+  THEME_CHOICES,
+  chooseTheme,
+  isThemeChoice,
+  themes,
   type MucadViewer,
   errorMessage,
   examples,
@@ -32,11 +40,26 @@ const UNTITLED = "Untitled.mu";
 /** The key of the setting Format on Save in the local storage, `false` switches it off. */
 const AUTO_FORMAT = "autoFormat";
 
-/** The dock with the panels of the code, the view, the diagnostics and the console. */
+/** The key of the chosen theme in the local storage, e.g. `system`. */
+const THEME = "theme";
+
+/** The key of the zoom of the UI in the local storage. */
+const ZOOM = "zoom";
+
+/** The zoom levels of the UI, like in browsers, `1` is the actual size. */
+const ZOOM_LEVELS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+
+/**
+ * The dock with the panels of the code below its search bar, the view, the diagnostics and the
+ * console.
+ */
 const TEMPLATE = `
 <main id="dock"></main>
 <div hidden>
-  <mucad-editor id="editor" class="panel"></mucad-editor>
+  <div id="code" class="panel code">
+    <mucad-search-bar id="search"></mucad-search-bar>
+    <mucad-editor id="editor"></mucad-editor>
+  </div>
   <mucad-viewer id="view" class="panel"></mucad-viewer>
   <mucad-diagnostics id="diagnostics" class="panel"></mucad-diagnostics>
   <mucad-console id="console" class="panel"></mucad-console>
@@ -60,6 +83,8 @@ export interface DesktopApp {
   saveAs(): Promise<void>;
   /** Switch Format on Save on or off, which is stored. */
   toggleAutoFormat(): void;
+  /** Change the theme, e.g. to `system`, which is stored. */
+  chooseTheme(choice: ThemeChoice): void;
   /** Export the model, e.g. as STL. */
   exportModel(): Promise<void>;
   /** Close the window, after asking to discard the unsaved changes. */
@@ -72,6 +97,16 @@ export interface DesktopApp {
   compile(): void;
   /** Format the code. */
   format(): Promise<void>;
+  /** Open or close the search in the code. */
+  find(): void;
+  /** Open or close the search in the code with replacing. */
+  replace(): void;
+  /** Zoom into the UI, its text and its panels, one level. */
+  zoomIn(): void;
+  /** Zoom out of the UI one level. */
+  zoomOut(): void;
+  /** Show the UI in its actual size. */
+  resetZoom(): void;
   /** Look at the whole model. */
   resetCamera(): void;
 }
@@ -93,13 +128,15 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   root.innerHTML = TEMPLATE;
   const element = <T extends HTMLElement>(id: string) => root.querySelector(`#${id}`) as T;
   const editor = element<MucadEditor>("editor");
+  const search = element<MucadSearchBar>("search");
+  search.editor = editor;
   const viewer = element<MucadViewer>("view");
   const diagnostics = element<MucadDiagnostics>("diagnostics");
   const output = element<MucadConsole>("console");
   const dock = new Dock(
     element("dock"),
     [
-      { id: "editor", title: "Code", element: editor },
+      { id: "editor", title: "Code", element: element("code") },
       { id: "view", title: "View", element: viewer },
       { id: "diagnostics", title: "Diagnostics", element: diagnostics },
       { id: "console", title: "Console", element: output },
@@ -113,6 +150,27 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
     dock.setVisible("console", !output.empty);
   }
   updatePanels();
+
+  /**
+   * Change the theme to `choice`, also of the window, e.g. of its native dialogs, and show it in
+   * the menu.
+   */
+  function applyTheme(choice: ThemeChoice) {
+    chooseTheme(choice);
+    // The window follows the system without a theme.
+    const windowTheme = choice === "system" ? null : themes[choice].dark ? "dark" : "light";
+    getCurrentWindow()
+      .setTheme(windowTheme)
+      .catch((error) => showError(errorMessage(error)));
+    for (const other of THEME_CHOICES) {
+      setMenuChecked(`theme_${other}`, other === choice).catch((error) =>
+        showError(errorMessage(error)),
+      );
+    }
+  }
+  // The stored theme, before the compiler is loaded.
+  const storedTheme = localStorage.getItem(THEME);
+  applyTheme(isThemeChoice(storedTheme) ? storedTheme : DEFAULT_THEME);
 
   const compiler = await wasmCompiler();
   const session = compiler.session();
@@ -143,10 +201,45 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
   }
   updateAutoFormat();
 
+  /** The zoom of the UI, one of the zoom levels. */
+  let zoom = Number(localStorage.getItem(ZOOM) ?? 1);
+  if (!ZOOM_LEVELS.includes(zoom)) zoom = 1;
+
+  /** Zoom the UI to `level`, e.g. `1.25`, and store its zoom. */
+  function setZoom(level: number) {
+    zoom = level;
+    localStorage.setItem(ZOOM, String(zoom));
+    getCurrentWebview()
+      .setZoom(zoom)
+      .catch((error) => showError(errorMessage(error)));
+  }
+
+  /** Zoom the UI by `steps` levels, negative to zoom out, at most to the first or last level. */
+  function zoomBy(steps: number) {
+    const level = ZOOM_LEVELS.indexOf(zoom) + steps;
+    setZoom(ZOOM_LEVELS[Math.max(0, Math.min(level, ZOOM_LEVELS.length - 1))] ?? 1);
+  }
+  if (zoom !== 1) setZoom(zoom);
+
   /** The code to save, formatted with Format on Save. */
   async function codeToSave(): Promise<string> {
     if (autoFormat) await editor.format();
     return editor.value;
+  }
+
+  /**
+   * Undo or redo the last edit of the code, or of the text in the search bar, which has the focus.
+   * The shortcuts of the menu get the keys before the inputs of the search bar.
+   */
+  function undoRedo(command: "undo" | "redo") {
+    if (document.activeElement === search) document.execCommand(command);
+    else editor.editor.trigger("menu", command, null);
+  }
+
+  /** Open or close the search, with replacing with `replace`, in front of the code. */
+  function toggleSearch(replace: boolean) {
+    dock.show("editor");
+    search.toggle(replace);
   }
 
   /** The name of the file, e.g. `brick.mu`. */
@@ -238,6 +331,10 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
       file = { path, code };
       updateTitle();
     }),
+    chooseTheme: (choice) => {
+      localStorage.setItem(THEME, choice);
+      applyTheme(choice);
+    },
     toggleAutoFormat: () => {
       autoFormat = !autoFormat;
       localStorage.setItem(AUTO_FORMAT, String(autoFormat));
@@ -245,12 +342,27 @@ export async function startDesktopApp(root: HTMLElement): Promise<DesktopApp> {
     },
     exportModel: () => exporter.export(),
     quit: () => getCurrentWindow().close(),
-    undo: () => editor.editor.trigger("menu", "undo", null),
-    redo: () => editor.editor.trigger("menu", "redo", null),
+    undo: () => undoRedo("undo"),
+    redo: () => undoRedo("redo"),
     compile: compileNow,
     format: () => editor.format(),
+    find: () => toggleSearch(false),
+    replace: () => toggleSearch(true),
+    zoomIn: () => zoomBy(1),
+    zoomOut: () => zoomBy(-1),
+    resetZoom: () => setZoom(1),
     resetCamera: () => viewer.resetCamera(),
   };
+
+  // Ctrl++ (or Ctrl+=) and Ctrl+- zoom the UI, unless the focused viewer zooms its camera with
+  // them, which prevents their default.
+  window.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || !(event.ctrlKey || event.metaKey) || event.altKey) return;
+    if (event.key === "+" || event.key === "=") app.zoomIn();
+    else if (event.key === "-") app.zoomOut();
+    else return;
+    event.preventDefault();
+  });
 
   // Compile after each change, at once with Ctrl+Enter or a stepped literal.
   editor.addEventListener("code-change", (event) => {

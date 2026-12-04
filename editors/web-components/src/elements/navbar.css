@@ -42,8 +42,8 @@ mucad-navbar .status.error {
 
 /* The name of the shown document and the button of the list of documents as one field. */
 mucad-navbar .documents {
-  /* Behind the logo, unlike the actions of the app. */
-  order: 0;
+  /* Behind the logo and the menu Code, in front of the other menus. */
+  order: 1;
   display: inline-flex;
   align-items: center;
 }
@@ -125,6 +125,12 @@ mucad-navbar .document-group {
   font-size: 0.8rem;
 }
 
+/* The items of the menus Code and View are a column, left-aligned like a menu. */
+mucad-navbar .code-panel,
+mucad-navbar .view-panel {
+  align-items: stretch;
+}
+
 /* The links on the right of the navigation bar, which wrap together. */
 mucad-navbar .links {
   display: flex;
@@ -143,6 +149,11 @@ mucad-navbar .menu {
 
 mucad-navbar .menu > :not(.links) {
   order: 1;
+}
+
+/* The menu Code is in front of the documents, whose code it saves and compiles. */
+mucad-navbar .menu > .code-menu {
+  order: 0;
 }
 
 /* The actions of the app, e.g. a share menu, are items of the navigation bar. */
@@ -218,6 +229,7 @@ mucad-navbar .menu-label {
     min-width: 0;
   }
 
+  mucad-navbar .documents,
   mucad-navbar .actions > *,
   mucad-navbar .status,
   mucad-navbar .links,
@@ -260,6 +272,12 @@ mucad-navbar .menu-label {
   mucad-navbar .menu .button,
   mucad-navbar .menu .btn-link {
     justify-content: center;
+  }
+
+  /* The menus Code and View open inside the menu. */
+  mucad-navbar .menu .dropdown-panel {
+    position: static;
+    margin-top: 0.3rem;
   }
 
   mucad-navbar .made-by,

@@ -196,25 +196,28 @@ impl Mucad {
     /// Render a 3D model into triangle meshes, one for each color.
     #[wasm_bindgen(js_name = renderMeshes)]
     pub fn render_meshes(&mut self) -> Result<Vec<geometry::Mesh>, String> {
-        Ok(geometry::by_color(self.render()?)
+        geometry::by_color(self.render()?)
             .into_iter()
             .map(|(color, outputs)| {
-                let mut mesh = geometry::Mesh::from(TriangleMesh::from(&outputs.to_3d()));
+                let geometries = outputs.to_3d().map_err(|error| error.to_string())?;
+                let mut mesh = geometry::Mesh::from(TriangleMesh::from(&geometries));
                 if let Some(color) = color {
                     mesh = mesh.with_color(color);
                 }
-                mesh
+                Ok(mesh)
             })
-            .collect())
+            .collect()
     }
 
     /// Render a 2D model into sketches, one for each color.
     #[wasm_bindgen(js_name = renderSketches)]
     pub fn render_sketches(&mut self) -> Result<Vec<geometry::Sketch>, String> {
-        Ok(geometry::by_color(self.render()?)
+        geometry::by_color(self.render()?)
             .into_iter()
-            .map(|(color, outputs)| geometry::Sketch::new(color, &outputs))
-            .collect())
+            .map(|(color, outputs)| {
+                geometry::Sketch::new(color, &outputs).map_err(|error| error.to_string())
+            })
+            .collect()
     }
 
     /// Export a 3D model as binary STL.

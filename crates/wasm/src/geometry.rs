@@ -192,17 +192,21 @@ impl Sketch {
 }
 
 impl Sketch {
-    pub fn new(color: Option<mu::Color>, outputs: &mu::render::GeometryOutputs) -> Self {
-        let geometries = outputs.to_2d();
+    /// The sketch of the 2D `outputs`, which fails for 3D ones.
+    pub fn new(
+        color: Option<mu::Color>,
+        outputs: &mu::render::GeometryOutputs,
+    ) -> mu::render::RenderResult<Self> {
+        let geometries = outputs.to_2d()?;
         let mut lines = Lines::default();
         geometries.iter().for_each(|geometry| lines.add(geometry));
         let multi_polygon = mu::core::MultiPolygon::from(geometries);
-        Self {
+        Ok(Self {
             triangles: Mesh::triangulate(&multi_polygon),
             polygons: multi_polygon.into(),
             lines,
             color: color.map(|c| c.into()),
-        }
+        })
     }
 }
 

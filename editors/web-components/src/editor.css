@@ -8,3 +8,14 @@
   left: 0;
   z-index: 20;
 }
+
+/* The matches of the search, see `search.ts`, the current one is also selected. */
+.mucad-search-match {
+  background: color-mix(in srgb, var(--signal) 25%, transparent);
+  border-radius: 2px;
+}
+
+.mucad-search-current {
+  outline: 1px solid var(--signal);
+  border-radius: 2px;
+}

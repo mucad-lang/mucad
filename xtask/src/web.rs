@@ -19,7 +19,10 @@ use crate::generated::Generated;
 const GENERATED_DIR: &str = "editors/web-components/src/generated";
 
 /// The source of the generated theme files.
-const THEME_SOURCE: &str = "`Theme::default()` of `mucad-viewer-utils`";
+const THEME_SOURCE: &str = "`Theme::themes()` of `mucad-viewer-utils`";
+
+/// The attribute of an element, whose theme is not the default one, e.g. of `<html>`.
+const THEME_ATTRIBUTE: &str = "data-mucad-theme";
 
 /// The note of a generated file, which says where it comes from, e.g. [`THEME_SOURCE`].
 fn note(source: &str) -> String {
@@ -33,43 +36,97 @@ pub fn web(check: bool) -> Result<(), Box<dyn Error>> {
 
 /// The generated files.
 fn generated_files() -> Result<Vec<Generated>, Box<dyn Error>> {
-    let theme = Theme::default();
     let dir = Path::new(GENERATED_DIR);
-    let mut files = vec![
-        Generated::css(dir.join("theme.css"), theme_css(&theme)?),
-        Generated::ts(dir.join("theme.ts"), theme_ts(&theme)?),
-    ];
+    let mut files = Theme::themes()
+        .iter()
+        .map(|theme| {
+            let path = dir.join(format!("mucad-{}.css", theme.name));
+            Ok(Generated::css(path, theme_css(theme)?))
+        })
+        .collect::<Result<Vec<_>, Box<dyn Error>>>()?;
+    files.push(Generated::ts(dir.join("theme.ts"), themes_ts()?));
     files.extend(shader_files(dir)?);
     Ok(files)
 }
 
-/// The colors of the theme as CSS custom properties, e.g. `--primary: #020D1A;`.
+/// The colors of `theme` as CSS custom properties, e.g. `--primary: #020D1A;`, of the elements
+/// with its name as [`THEME_ATTRIBUTE`], the default theme also of `:root`. Both files can be
+/// loaded, `<html data-mucad-theme="light">` switches the page to the light theme.
 fn theme_css(theme: &Theme) -> Result<String, Box<dyn Error>> {
+    let name = &theme.name;
+    let element = format!("[{THEME_ATTRIBUTE}=\"{name}\"]");
+    // The selector of `<html>` is more specific than `:root` of the default theme.
+    let selector = match *theme == Theme::default() {
+        true => format!(":root,\n{element}"),
+        false => format!(":root{element},\n{element}"),
+    };
     Ok(format!(
         "/* {note} */\n\
          \n\
-         /* The colors of the µcad theme. */\n\
+         /* The colors of the µcad theme `{name}`. */\n\
          {css}",
         note = note(THEME_SOURCE),
-        css = theme.to_css()?
+        css = theme.to_css(&selector)?
     ))
 }
 
-/// The colors of the theme as TypeScript constant `theme`, e.g. `primary: "#020D1A"`.
-fn theme_ts(theme: &Theme) -> Result<String, Box<dyn Error>> {
-    let toml: toml_edit::DocumentMut = theme.to_toml()?.parse()?;
-    let colors: String = toml
+/// The themes as TypeScript constant `themes`, e.g. `dark: { dark: true, primary: "#020D1A", … }`,
+/// and their interface `Theme`.
+fn themes_ts() -> Result<String, Box<dyn Error>> {
+    // The members of a theme as TOML, in the order of the struct, without the name, e.g.
+    // `("primary", "\"#020D1A\"")` or `("dark", "true")`.
+    let members = |theme: &Theme| -> Result<Vec<(String, String)>, Box<dyn Error>> {
+        let toml: toml_edit::DocumentMut = theme.to_toml()?.parse()?;
+        Ok(toml
+            .iter()
+            .filter(|(name, _)| *name != "name")
+            .filter_map(|(name, item)| {
+                let value = item.as_value()?;
+                let ts = match value.as_bool() {
+                    Some(flag) => flag.to_string(),
+                    None => format!("\"{}\"", value.as_str()?),
+                };
+                Some((name.to_string(), ts))
+            })
+            .collect())
+    };
+    let interface: String = members(&Theme::default())?
         .iter()
-        .filter(|(name, _)| *name != "name")
-        .filter_map(|(name, item)| Some(format!("  {name}: \"{}\",\n", item.as_str()?)))
+        .map(|(name, value)| {
+            let ty = if value.starts_with('"') {
+                "string"
+            } else {
+                "boolean"
+            };
+            format!("  {name}: {ty};\n")
+        })
         .collect();
+    let mut themes = String::new();
+    for theme in Theme::themes() {
+        themes += &format!("  {}: {{\n", theme.name);
+        for (name, value) in members(&theme)? {
+            themes += &format!("    {name}: {value},\n");
+        }
+        themes += "  },\n";
+    }
     Ok(format!(
         "// {note}\n\
          \n\
-         /** The colors of the µcad theme, also as CSS custom properties in `theme.css`. */\n\
-         export const theme = {{\n\
-         {colors}\
-         }} as const;\n",
+         /** A µcad theme: whether it is dark, and its colors, e.g. `primary`, the background. */\n\
+         export interface Theme {{\n\
+         {interface}\
+         }}\n\
+         \n\
+         /**\n \
+          * The µcad themes by their names, the first one is the default, also as CSS custom properties\n \
+          * in `mucad-<name>.css`.\n \
+          */\n\
+         export const themes = {{\n\
+         {themes}\
+         }} satisfies Record<string, Theme>;\n\
+         \n\
+         /** The name of a µcad theme, e.g. `light`. */\n\
+         export type ThemeName = keyof typeof themes;\n",
         note = note(THEME_SOURCE)
     ))
 }

@@ -30,7 +30,7 @@ impl ModelViewState {
         Self {
             outline_volume: OutlineVolume {
                 visible: matches!(info.output_type, mu::types::ModelType::Geometry2D),
-                colour: state.config.theme.darker.make_transparent(0.5).to_bevy(),
+                colour: state.config.theme.grid.make_transparent(0.5).to_bevy(),
                 width: 4.0,
             },
             // Explicit part colors are carried by the mesh vertex attribute. Keep the
@@ -38,7 +38,7 @@ impl ModelViewState {
             base_color: if info.color.is_some() {
                 Color::WHITE
             } else {
-                state.config.theme.brighter.to_bevy()
+                state.config.theme.model.to_bevy()
             },
             info,
             ..Default::default()

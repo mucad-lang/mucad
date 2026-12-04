@@ -17,6 +17,9 @@ WebAssembly (`crates/wasm`).
   with the code of the editor and shows its QR code with a PNG download, *Strip comments*
   shares the code without comments
 - Dockable panels with [Dockview](https://dockview.dev/)
+- The *Code* menu: Save, Compile, Auto-update, Format and Auto-format, which formats the code,
+  when it is saved, both on by default and stored
+- A dark and a light theme, or the one of the system, chosen in the *View* menu and stored
 
 The code is compiled again shortly after each edit, errors and warnings are shown in the
 diagnostics panel.

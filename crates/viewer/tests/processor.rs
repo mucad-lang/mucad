@@ -14,11 +14,11 @@ fn processor() -> ProcessorInterface {
     let processor = ProcessorInterface::run();
     processor
         .send_request(ProcessorRequest::Initialize {
-            config: Config {
+            config: Box::new(Config {
                 // The standard library of this repository (relative to `crates/viewer`).
                 search_paths: vec!["../std/lib".into()],
                 ..Default::default()
-            },
+            }),
         })
         .expect("No error");
     processor

@@ -16,8 +16,8 @@ pub enum ProcessorRequest {
     ///
     /// Request must only be sent once and sets the initialize flag to `true`.
     Initialize {
-        /// The initial config
-        config: Config,
+        /// The initial config, boxed, because it is much larger than the other requests.
+        config: Box<Config>,
     },
     /// Compile a file.
     CompileFile(std::path::PathBuf),

@@ -3,6 +3,8 @@
 
 //! µcad desktop app: a µcad file in the editor and the viewer of the web components in a native
 //! window, see `editors/web-components`, with native dialogs and files.
+//!
+//! Each window is a process of its own, File → New Window starts another one with a new file.
 
 // No additional console window on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -19,6 +21,23 @@ use tauri::{
     ipc::{InvokeBody, Request},
 };
 use tauri_plugin_dialog::{DialogExt, FilePath};
+
+/// The argument of the process of a new window, which starts with a new file instead of the
+/// most recent file.
+const NEW_WINDOW: &str = "--new-window";
+
+/// Whether the window starts with a new file, see [`NEW_WINDOW`].
+struct NewFile(bool);
+
+/// Start a new process of the app with a new window, which runs on after this one ends.
+fn new_window() -> std::io::Result<()> {
+    let mut child = std::process::Command::new(std::env::current_exe()?)
+        .arg(NEW_WINDOW)
+        .spawn()?;
+    // Waiting for the end of the process frees it, on Unix it stays a zombie until then.
+    std::thread::spawn(move || child.wait());
+    Ok(())
+}
 
 /// The path of a file of a dialog.
 fn path(path: FilePath) -> Result<PathBuf, String> {
@@ -43,11 +62,15 @@ fn read_file(recent: State<RecentFiles>, path: PathBuf) -> Result<Source, String
     Ok(source)
 }
 
-/// Read the most recent file, which can be read, `None` if there is none.
+/// Read the most recent file, which can be read, `None` if there is none or a new window starts
+/// with a new file.
 ///
 /// The recent files, which cannot be read anymore, e.g. deleted ones, are forgotten.
 #[tauri::command]
-fn read_recent_file(recent: State<RecentFiles>) -> Option<Source> {
+fn read_recent_file(recent: State<RecentFiles>, new_file: State<NewFile>) -> Option<Source> {
+    if new_file.0 {
+        return None;
+    }
     recent
         .files()
         .into_iter()
@@ -145,6 +168,7 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             app.manage(RecentFiles::load(app.path().app_config_dir().ok()));
+            app.manage(NewFile(std::env::args().any(|arg| arg == NEW_WINDOW)));
             Ok(())
         })
         .menu(menu::menu)

@@ -88,9 +88,9 @@ impl GridConfig {
             radius,
             zoom_level: window.max_element() / 20.0 * controller.zoom_level() as f32 / radius,
             view_angle: controller.camera().view_vector().normalize(),
-            grid_color: color(theme.darker),
-            x_axis_color: color(theme.brighter),
-            y_axis_color: color(theme.brighter),
+            grid_color: color(theme.grid),
+            x_axis_color: color(theme.axis),
+            y_axis_color: color(theme.axis),
         }
     }
 }
