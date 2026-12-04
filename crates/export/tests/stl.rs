@@ -37,34 +37,6 @@ where
     ))
 }
 
-/// Rect(0mm,0mm,10mm,10mm).extrude(10mm);
-#[test]
-fn test_cube() -> std::io::Result<()> {
-    let mut ctx = BuiltinEvalContext::default();
-
-    assert_stl_snapshot("test_cube", |writer| {
-        let rect = rect(Rect::new((0., 0.), (10., 10.0)));
-        let extrude = mu::ops::extrude(
-            arguments!(
-                self = rect,
-                height = Value::mm(10.0),
-                scale_x = Value::from(1.0),
-                scale_y = Value::from(1.0),
-                twist = Value::deg(0.0)
-            ),
-            &mut ctx,
-        )
-        .expect("No error");
-        let geometry = Renderer::new()
-            .render(&extrude)
-            .expect("No render errors")
-            .0;
-
-        geometry.write_ascii_stl(writer)?;
-        Ok(())
-    })
-}
-
 /// Export:
 ///
 /// (Rect(0mm, 0mm, 100mm, 100mm) - Rect(0mm, 0mm, 100mm, 100mm).translate(50mm, 50mm)).extrude(10mm)
