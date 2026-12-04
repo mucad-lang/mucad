@@ -55,10 +55,6 @@ default-members = [
     "crates/macros",
     "crates/render",
     "crates/std",
-    "crates/viewer",
-    "crates/viewer-utils",
-    "crates/wasm",
-
     "xtask",
 ]
 
