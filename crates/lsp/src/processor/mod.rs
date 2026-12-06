@@ -184,13 +184,13 @@ impl ProcessorController {
     }
 
     /// Run the processor thread, which compiles with the settings of `config`.
-    pub fn run(config: mu::DriverConfig) -> mu::Result<Self> {
+    pub fn run(config: mu::DriverConfig, output: mu::Output) -> mu::Result<Self> {
         let (request_sender, request_receiver): (_, Receiver<ProcessorRequest>) =
             crossbeam::channel::unbounded();
 
         std::thread::spawn(move || {
             let mut processor = Processor {
-                compiler: mu::Compiler::from_config(&config),
+                compiler: mu::Compiler::from_config(&config).with_output(output),
                 documents: Default::default(),
                 compiled: None,
             };

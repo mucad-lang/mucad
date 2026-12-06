@@ -24,7 +24,8 @@ pub fn build_lsp_service(
 ) -> mucad_driver::Result<(lsp::LspService<Service>, lsp::ClientSocket)> {
     log::info!("Starting LSP server");
 
-    let processor = processor::ProcessorController::run(config.driver)?;
+    let output = mucad_driver::prelude::Output::new(|s| log::info!("{s}"));
+    let processor = processor::ProcessorController::run(config.driver, output)?;
 
     Ok(
         lsp::LspService::build(|client| Service::new(client, processor, config.service))
