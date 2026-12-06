@@ -81,7 +81,7 @@ impl Mucad {
             ..Default::default()
         })
         .with_file_system(Arc::new(file_system))
-        .with_output(mu::eval::Output::new(move |line| {
+        .with_output(mu::Output::new(move |line| {
             if let Ok(mut lines) = lines.lock() {
                 lines.push(line.to_string());
             }
