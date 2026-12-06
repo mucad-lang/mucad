@@ -76,7 +76,7 @@ pub struct Compiler {
     /// The standard library, which is loaded once per compiler.
     std: Option<mu::base::LibraryId>,
     /// Where the printed lines of an evaluation go, e.g. of `print`, stdout by default.
-    output: mu::eval::Output,
+    output: mu::Output,
 }
 
 /// Symbols of the standard library which can be used by name, e.g. `Circle` instead of `std::geo2d::Circle`.
@@ -124,7 +124,7 @@ impl Compiler {
 
     /// Write the printed lines of evaluations to `output` instead of stdout, e.g. into the
     /// console of an editor.
-    pub fn with_output(mut self, output: mu::eval::Output) -> Self {
+    pub fn with_output(mut self, output: mu::Output) -> Self {
         self.output = output;
         self
     }

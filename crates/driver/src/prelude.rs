@@ -64,7 +64,7 @@ pub mod eval {
     pub use mucad_lang_eval::*;
 }
 
-pub use eval::EvalContext;
+pub use eval::{EvalContext, Output};
 
 /// Symbols from `mucad_lang_types`
 pub mod types {
