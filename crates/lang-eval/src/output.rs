@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 /// Where the lines go, which an evaluation prints, e.g. with `print`: to stdout by default, or
-/// e.g. into the console of an editor.
+/// e.g. into a log file or the console of an editor.
 #[derive(Clone)]
 pub struct Output(Arc<dyn Fn(&str) + Send + Sync>);
 
