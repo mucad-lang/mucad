@@ -47,6 +47,14 @@ pub type Scalar = fixed::FixedI128<fixed::types::extra::U64>;
 #[derive(Clone, Copy, Default, Hash, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Angle(pub Scalar);
 
+impl Angle {
+    /// Returns the angle as an Scalar in degrees (°).
+    pub fn as_deg(self) -> ScalarF {
+        let radians: ScalarF = self.0.to_num();
+        radians.to_degrees()
+    }
+}
+
 /// The radians, e.g. `1.5 rad`.
 impl std::fmt::Debug for Angle {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

@@ -7,10 +7,9 @@ use mucad_builtin::{BuiltinEvalContext, mu};
 use mucad_core::Rect;
 use mucad_export::{
     Export, Writer,
-    stl::{AsciiStlWriter, StlExporter, WriteAsciiStl},
+    stl::{AsciiStlWriter, StlExporter},
 };
 use mucad_lang_types::{ModelTree, Value, arguments, model::Element};
-use mucad_render::Renderer;
 
 use crate::common::{rect, target_dir};
 mod common;
