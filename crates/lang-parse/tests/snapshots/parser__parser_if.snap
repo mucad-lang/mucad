@@ -10,7 +10,7 @@ expression: output
     ),
     payload: (
         input_hash: "0x863acb36d7bd0fb1",
-        output_hash: "0xbdca1f0b8e501743",
+        output_hash: "0x3bcd2a95e30c724f",
         tree: (
             span: (
                 start: 0,
