@@ -1540,11 +1540,15 @@ fn parser<'tokens>()
         let near = binop(binary_param, &[Token::OperatorNear]);
         let xor = binop(near, &[Token::OperatorPowerXor, Token::OperatorXor]);
         let union_intersect = binop(xor, &[Token::OperatorUnion, Token::OperatorIntersect]);
-        let mul_div = binop(
+        let mul_div_rem = binop(
             union_intersect,
-            &[Token::OperatorMultiply, Token::OperatorDivide],
+            &[
+                Token::OperatorMultiply,
+                Token::OperatorDivide,
+                Token::OperatorRemainder,
+            ],
         );
-        let add_sub = binop(mul_div, &[Token::OperatorAdd, Token::OperatorSubtract]);
+        let add_sub = binop(mul_div_rem, &[Token::OperatorAdd, Token::OperatorSubtract]);
         let less_greater_eq = binop(
             add_sub,
             &[Token::OperatorLessEqual, Token::OperatorGreaterEqual],
