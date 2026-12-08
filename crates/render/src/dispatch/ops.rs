@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use mucad_builtin::mu;
-use mucad_core::{self as core, CalcBounds2D, Extrude, Geometry, GeometryType, UnaryBooleanOp};
+use mucad_core::{
+    self as core, CalcBounds2D, Extrude, Geometry, GeometryType, Manifold, ToPolygons,
+    UnaryBooleanOp,
+};
 use mucad_lang_types::math::IntoFloat;
 
 use crate::{GeometryOutput, GeometryOutputs, GeometryTree, Render, RenderContext, RenderResult};
@@ -136,13 +139,25 @@ impl Render for mu::ops::Extrude {
         tree: &GeometryTree,
         context: &mut RenderContext,
     ) -> RenderResult<GeometryOutputs> {
-        let multi_polygon = context.collect_outputs(tree).primary().to_2d()?.union();
+        let polygons = context
+            .collect_outputs(tree)
+            .primary()
+            .to_2d()?
+            .union()
+            .to_polygons();
 
-        Ok(GeometryOutput::from(multi_polygon.linear_extrude(
-            mucad_core::Length::mm(self.height.as_mm()),
-            self.scale_x.into_float(),
-            self.scale_y.into_float(),
-            core::Angle(self.twist.into_float()),
+        use mucad_core::Manifold;
+        let twist = self.twist.as_deg();
+        let height = self.height.as_mm();
+        let resolution = context.current_resolution(tree);
+        let n_divisions = ((twist.abs() / 360.0 * height / resolution.linear) as i32).max(0);
+
+        Ok(GeometryOutput::geo3d(Manifold::extrude(
+            &polygons,
+            height,
+            n_divisions,
+            twist,
+            (self.scale_x.into_float(), self.scale_y.into_float()).into(),
         ))
         .into())
     }
@@ -156,12 +171,10 @@ impl Render for mu::ops::Revolve {
     ) -> RenderResult<GeometryOutputs> {
         let multi_polygon = context.collect_outputs(tree).primary().to_2d()?.union();
         let radius = multi_polygon.calc_bounds_2d().radius();
-
-        Ok(GeometryOutput::from(multi_polygon.revolve_extrude(
-            core::Angle(self.angle.into_float()),
-            context.current_resolution(tree).circular_segments(radius) as usize,
-        ))
-        .into())
+        let circular_segments = context.current_resolution(tree).circular_segments(radius) as i32;
+        let polygons = multi_polygon.to_polygons();
+        let angle = self.angle.as_deg();
+        Ok(GeometryOutput::geo3d(Manifold::revolve(&polygons, circular_segments, angle)).into())
     }
 }
 

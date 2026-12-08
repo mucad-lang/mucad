@@ -3,8 +3,6 @@
 
 //! 3D extrusion algorithm.
 
-use std::f64::consts::PI;
-
 use geo::{MultiPolygon, TriangulateEarcut};
 
 use crate::*;
@@ -24,104 +22,14 @@ fn revolve_matrix(angle: Angle) -> DMat4 {
     DMat4::from_rotation_z(angle.0) * profile_to_xz
 }
 
-/// A type of an extrusion with certain parameters.
-pub enum Extrusion {
-    /// A linear extrusion.
-    Linear {
-        /// Extrusion height.
-        height: Length,
-        /// Scale in X direction (default is 1.0).
-        scale_x: Scalar,
-        /// Scale in Y direction (default is 1.0).
-        scale_y: Scalar,
-        /// Twist angle (default = °0).
-        twist: Angle,
-    },
-    /// Revolve extrusion.
-    Revolve {
-        /// Angle in radians.
-        angle: Angle,
-        /// Number of segments.
-        segments: usize,
-    },
-}
-
 /// Extrude.
 pub trait Extrude {
-    /// Perform an extrusion.
-    fn extrude(&self, extrusion: Extrusion) -> WithBounds3D<TriangleMesh> {
-        match extrusion {
-            Extrusion::Linear {
-                height,
-                scale_x,
-                scale_y,
-                twist,
-            } => self.linear_extrude(height, scale_x, scale_y, twist),
-            Extrusion::Revolve { angle, segments } => self.revolve_extrude(angle, segments),
-        }
-    }
-
     /// Extrude a single slice of the geometry with top and bottom plane.
     fn extrude_slice(&self, m_a: &DMat4, m_b: &DMat4) -> TriangleMesh;
 
     /// Generate the cap geometry.
     fn cap(&self, _m: &DMat4, _bottom: bool) -> TriangleMesh {
         TriangleMesh::default()
-    }
-
-    /// Perform a linear extrusion with a certain height.
-    fn linear_extrude(
-        &self,
-        height: Length,
-        scale_x: Scalar,
-        scale_y: Scalar,
-        twist: Angle,
-    ) -> WithBounds3D<TriangleMesh> {
-        let m_a = DMat4::IDENTITY;
-        let m_b = DMat4::from_rotation_z(twist.0)
-            * DMat4::from_translation(DVec3::new(0.0, 0.0, *height))
-            * DMat4::from_scale(DVec3::new(scale_x, scale_y, 1.0));
-        let mut mesh = self.extrude_slice(&m_a, &m_b);
-        mesh.append(&self.cap(&m_a, true));
-        mesh.append(&self.cap(&m_b, false));
-        let bounds = mesh.calc_bounds_3d();
-        mesh.repair(&bounds);
-        WithBounds3D::new(mesh, bounds)
-    }
-
-    /// Perform a revolve extrusion with a certain angle.
-    fn revolve_extrude(&self, angle: Angle, segments: usize) -> WithBounds3D<TriangleMesh> {
-        let mut mesh = TriangleMesh::default();
-        if segments < 2 {
-            return WithBounds3D::default();
-        }
-
-        let delta = angle / segments as Scalar;
-
-        let transforms: Vec<_> = (0..=segments)
-            .map(|i| revolve_matrix(delta * i as Scalar))
-            .collect();
-
-        // For each segment, extrude between slice i and i+1
-        for i in 0..segments {
-            let m_a = &transforms[i];
-            let m_b = &transforms[i + 1];
-            // The profile's normal points against the sweep, so slices run backwards.
-            let slice = self.extrude_slice(m_b, m_a);
-            mesh.append(&slice);
-        }
-
-        // Optionally add caps at start and end
-        if angle.0 < PI * 2.0 {
-            let m_start = &transforms[0];
-            let m_end = transforms.last().expect("Transform");
-            mesh.append(&self.cap(m_start, false));
-            mesh.append(&self.cap(m_end, true));
-        }
-
-        let bounds = mesh.calc_bounds_3d();
-        mesh.repair(&bounds);
-        WithBounds3D::new(mesh, bounds)
     }
 
     /// Perform a helix/spiral‐extrusion: rotate profile while translating upward,
