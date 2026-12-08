@@ -17,6 +17,7 @@ use test_case::test_case;
 #[test_case("quantity float", ".2mm")]
 #[test_case("basic addition", "1 + 1")]
 #[test_case("basic addition, no space", "1+1")]
+#[test_case("remainder", "1 %% 1")]
 #[test_case("addition identifier", "length + 1")]
 #[test_case("range", "[1..10]")]
 #[test_case("list", "[1,2,3,4]")]

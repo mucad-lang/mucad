@@ -1,0 +1,93 @@
+---
+source: crates/lang-parse/tests/parser.rs
+expression: output
+---
+(
+    header: (
+        magic: "µ",
+        version: ("0.7.1"),
+        kind: Ast,
+    ),
+    payload: (
+        input_hash: "0xd384c682c35f5949",
+        output_hash: "0xb9e8afd03b208690",
+        tree: (
+            span: (
+                start: 0,
+                end: 6,
+            ),
+            statements: (
+                span: (
+                    start: 0,
+                    end: 6,
+                ),
+                extras: (
+                    leading: ([]),
+                    trailing: ([]),
+                ),
+                statements: [],
+                tail: Some((
+                    span: (
+                        start: 0,
+                        end: 6,
+                    ),
+                    extras: (
+                        leading: ([]),
+                        trailing: ([]),
+                    ),
+                    attr: ([]),
+                    expr: BinaryOperation((
+                        span: (
+                            start: 0,
+                            end: 6,
+                        ),
+                        lhs: Literal((
+                            span: (
+                                start: 0,
+                                end: 2,
+                            ),
+                            extras: (
+                                leading: ([]),
+                                trailing: ([
+                                    Whitespace((" ")),
+                                ]),
+                            ),
+                            literal: Integer((
+                                span: (
+                                    start: 0,
+                                    end: 1,
+                                ),
+                                value: "1",
+                            )),
+                        )),
+                        op: (
+                            span: (
+                                start: 2,
+                                end: 4,
+                            ),
+                            value: Remainder,
+                        ),
+                        rhs: Literal((
+                            span: (
+                                start: 5,
+                                end: 6,
+                            ),
+                            extras: (
+                                leading: ([]),
+                                trailing: ([]),
+                            ),
+                            literal: Integer((
+                                span: (
+                                    start: 5,
+                                    end: 6,
+                                ),
+                                value: "1",
+                            )),
+                        )),
+                    )),
+                )),
+            ),
+        ),
+    ),
+)
+---

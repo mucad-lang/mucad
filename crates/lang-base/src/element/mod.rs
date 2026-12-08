@@ -91,6 +91,9 @@ pub enum BinaryOperator {
     /// Divides numbers and quantities, e.g. `10mm / 2`.
     #[strum(serialize = "/")]
     Divide,
+    /// Remainder of numbers and quantities, e.g. `10mm %% 2 == 0mm`.
+    #[strum(serialize = "%%")]
+    Remainder,
     /// The union of models, or the logical or of booleans, e.g. `a | b`.
     #[strum(serialize = "|")]
     Union,

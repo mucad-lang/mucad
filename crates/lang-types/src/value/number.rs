@@ -86,6 +86,17 @@ impl PartialOrd for Number {
     }
 }
 
+impl std::ops::Rem for Number {
+    type Output = ValueResult;
+
+    fn rem(self, rhs: Self) -> Self::Output {
+        match (self, rhs) {
+            (Number::Integer(lhs), Number::Integer(rhs)) => Ok((lhs % rhs).into()),
+            (lhs, rhs) => Err(ValueError::InvalidOperator(format!("{lhs} % {rhs}"))),
+        }
+    }
+}
+
 impl std::ops::Neg for Number {
     type Output = Number;
 

@@ -65,6 +65,17 @@ pub mod core {
         Ok((lhs / rhs)?)
     }
 
+    /// Remainder of two values.
+    ///
+    /// ```mu,rem
+    /// __mu::debug::assert_eq(__mu::core::rem(6, 2), 0);
+    /// ```
+    #[builtin_fn(core::rem(lhs: Number, rhs: Number) -> Any)]
+    pub fn rem(args: Arguments, _ctx: &mut BuiltinEvalContext) -> BuiltinResult {
+        let (lhs, rhs) = args.get_binary();
+        Ok((lhs % rhs)?)
+    }
+
     /// Union of two values.
     ///
     /// ```mu,union

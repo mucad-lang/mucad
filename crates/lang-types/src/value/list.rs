@@ -254,6 +254,29 @@ impl std::ops::Div<Value> for List {
     }
 }
 
+/// Applies remainder operator on every list value by a common divisor, e.g.: `[2,4] %% 2 == [0,0]`.
+impl std::ops::Rem<Value> for List {
+    type Output = ValueResult;
+
+    fn rem(self, rhs: Value) -> Self::Output {
+        // 1. Evaluate element-wise division by cloning `rhs` per element (or referencing)
+        let mut values = Vec::with_capacity(self.len());
+        for value in self.iter() {
+            // Evaluates `value / rhs`
+            values.push((value.clone() % rhs.clone())?);
+        }
+
+        let values = ValueList::new(values);
+
+        // 2. Determine resulting List Type based on element type division
+        // An List divided by a Scalar preserves an List structure with transformed element types
+        match (&self.ty, rhs.ty()) {
+            (Type::Integer, Type::Integer) => Ok(List::new(values, Type::Integer).into()),
+            _ => Err(ValueError::InvalidOperator("%%".into())),
+        }
+    }
+}
+
 impl std::ops::Neg for List {
     type Output = ValueResult;
 
