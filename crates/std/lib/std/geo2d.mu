@@ -107,7 +107,14 @@ pub sketch Line(p0: Vec2, p1: Vec2) {
 /// ```
 #[experimental]
 pub sketch Segment(x0: Length, y0: Length, x1: Length, y1: Length) {
-     /// Centered horizontal segment.
+    init(length: Length, angle = 0°) {
+        x0 = 0mm;
+        y0 = 0mm;
+        x1 = length * math::cos(angle);
+        y1 = length * math::sin(angle);
+    }
+
+    /// Centered horizontal segment.
     init(width: Length, y = 0.0mm) {
         x0 = -width / 2;
         y0 = y;

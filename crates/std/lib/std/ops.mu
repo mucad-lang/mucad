@@ -62,6 +62,7 @@ pub op contour(thickness: Length, distance = 0mm) {
 ///
 /// Circle(r = [1mm, 2mm, 3mm, 4mm]).distribute_grid(size = 20mm, rows = 2, columns = 2);
 /// ```
+#[experimental]
 pub op distribute_grid(
     x: Length,
     y: Length,
@@ -172,7 +173,7 @@ pub op revolve(angle = 360°) {
 ///
 /// Circle(r = 2mm).polar_array(n = 6, r = 10mm);
 /// ```
-pub op polar_array(n: Integer, r: Length) { @input.translate(x = r).rotate([1..n] / n * 360°) }
+pub op polar_array(n: Integer, radius: Length = 0mm) { @input.translate(x = radius).rotate([1..n] / n * 360°) }
 
 /// An operation that rotates a part.
 ///
