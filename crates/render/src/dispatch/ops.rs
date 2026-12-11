@@ -184,10 +184,8 @@ impl Render for mu::ops::Buffer {
         tree: &GeometryTree,
         context: &mut RenderContext,
     ) -> RenderResult<GeometryOutputs> {
-        use core::geo2d::Buffer;
-        let multi_polygon = context.collect_outputs(tree).primary().to_2d()?.union();
-
-        Ok(GeometryOutput::geo2d(multi_polygon.buffer(self.distance.as_mm())).into())
+        let geometries = context.collect_outputs(tree).primary().to_2d()?;
+        Ok(GeometryOutput::geo2d(geometries.buffer(self.distance.as_mm())).into())
     }
 }
 
