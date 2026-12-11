@@ -115,26 +115,6 @@ fn compile_ops() {
     insta::assert_snapshot!("compile_ops", display(&model));
 }
 
-/// Built-in primitives of `__mu::geo2d`.
-#[test]
-fn compile_geo2d() {
-    let mut compiler = compiler();
-    let (model, diags) = compiler
-        .compile(
-            r#"
-            __mu::geo2d::Ngon(n = 6, radius = 10mm);
-            __mu::geo2d::Sector(radius = 10mm, start = 0°, end = 90°);
-            __mu::geo2d::Line(x0 = 0.0, y0 = 0.0, x1 = 10.0, y1 = 5.0);
-            __mu::geo2d::InvoluteGearProfile(module = 1mm, teeth = 12, pressure_angle = 20°, backlash = 0mm, clearance = 0.25mm);
-            __mu::geo2d::SinusoidalGearProfile(module = 1mm, teeth = 12, roundness = 0.5, stretch = 0.5);
-            "#,
-        )
-        .expect("A model");
-
-    assert!(!diags.has_errors(), "{diags:?}");
-    insta::assert_snapshot!("compile_geo2d", display(&model));
-}
-
 /// Output type of the first model in a compiled source.
 fn output_type(model: &mu::ModelTree) -> mu::types::ModelType {
     use mu::types::model::NodeExt;

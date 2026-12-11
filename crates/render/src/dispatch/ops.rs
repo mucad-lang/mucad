@@ -275,10 +275,10 @@ impl Render for mu::ops::DistributeGrid {
 fn mirror_plane(
     (x, y, z): (core::Scalar, core::Scalar, core::Scalar),
     (nx, ny, nz): (core::Scalar, core::Scalar, core::Scalar),
-) -> (core::geo2d::Line, core::geo3d::Plane) {
+) -> (core::geo2d::Segment, core::geo3d::Plane) {
     use core::geo2d::Point;
     (
-        core::geo2d::Line(Point::new(x, y), Point::new(x - ny, y + nx)),
+        core::geo2d::Segment(Point::new(x, y), Point::new(x - ny, y + nx)),
         core::geo3d::Plane {
             p: core::DVec3::new(x, y, z),
             n: core::DVec3::new(nx, ny, nz),

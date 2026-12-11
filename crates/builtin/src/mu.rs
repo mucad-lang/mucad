@@ -1130,22 +1130,22 @@ pub mod geo2d {
         pub end: Angle,
     }
 
-    /// A line between two points.
+    /// A linear segment with two points.
     ///
-    /// ```mu,line?mode=todo
-    /// __mu::geo2d::Line(x0 = 0.0, y0 = 0.0, x1 = 10.0, y1 = 5.0);
+    /// ```mu,segment
+    /// __mu::geo2d::Segment(x0 = 0.0cm, y0 = 0.0cm, x1 = 10.0cm, y1 = 5.0cm);
     /// ```
     #[derive(Serialize, Deserialize, Debug)]
     #[builtin_primitive(Geometry2D)]
-    pub struct Line {
+    pub struct Segment {
         /// X coordinate of the start point (in mm).
-        pub x0: Scalar,
+        pub x0: Length,
         /// Y coordinate of the start point (in mm).
-        pub y0: Scalar,
+        pub y0: Length,
         /// X coordinate of the end point (in mm).
-        pub x1: Scalar,
+        pub x1: Length,
         /// Y coordinate of the end point (in mm).
-        pub y1: Scalar,
+        pub y1: Length,
     }
 
     /// The profile of an involute gear.

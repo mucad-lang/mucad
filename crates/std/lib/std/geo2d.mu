@@ -79,7 +79,7 @@ pub sketch InvoluteGearProfile(
 /// std::geo2d::Line(width  = 20mm); // A horizontal line.
 /// std::geo2d::Line(height = 10mm, x = 5mm); // A vertical line.
 /// ```
-#[experimental]
+#[deprecated(since = "0.7.1", note = "Use `std::geo2d::Segment` instead", removal_in = "0.8.0")]
 pub sketch Line(p0: Vec2, p1: Vec2) {
     init(width: Length, y = 0.0mm) {
         p0 = (x = -width / 2mm, y = y / 1mm);
@@ -96,7 +96,34 @@ pub sketch Line(p0: Vec2, p1: Vec2) {
         p1 = (x = (p.x + width) / 1mm, y = p.y / 1mm);
     }
 
-    __mu::geo2d::Line(x0 = p0.x, y0 = p0.y, x1 = p1.x, y1 = p1.y);
+    __mu::geo2d::Segment(x0 = p0.x * 1mm, y0 = p0.y * 1mm, x1 = p1.x * 1mm, y1 = p1.y * 1mm);
+}
+
+/// A linear segments defined by two points.
+///
+/// ```mu,line?mode=todo
+/// std::geo2d::Segment(width  = 20mm); // A horizontal segment.
+/// std::geo2d::Segment(height = 10mm, x = 5mm); // A vertical segment.
+/// ```
+#[experimental]
+pub sketch Segment(x0: Length, y0: Length, x1: Length, y1: Length) {
+     /// Centered horizontal segment.
+    init(width: Length, y = 0.0mm) {
+        x0 = -width / 2;
+        y0 = y;
+        x1 = width / 2;
+        y1 = y;
+    }
+
+    /// Centered vertical segment.
+    init(height: Length, x = 0.0mm) {
+        x0 = x;
+        y0 = -height / 2;
+        x1 = x;
+        y1 = height / 2;
+    }
+
+    __mu::geo2d::Segment(x0, y0, x1, y1);
 }
 
 /// A regular convex polygon with `n` corners.

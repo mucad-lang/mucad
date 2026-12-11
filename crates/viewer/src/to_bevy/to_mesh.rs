@@ -145,7 +145,7 @@ impl ToBevyMesh for mu::core::Geometry2D {
         match self {
             Geometry2D::LineString(line_string) => line_string.to_bevy_mesh(z),
             Geometry2D::MultiLineString(multi_line_string) => multi_line_string.to_bevy_mesh(z),
-            Geometry2D::Line(line) => {
+            Geometry2D::Segment(line) => {
                 mu::core::LineString::new(vec![line.0.into(), line.1.into()]).to_bevy_mesh(z)
             }
             Geometry2D::Polygon(polygon) => polygon.to_bevy_mesh(z),

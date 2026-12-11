@@ -13,7 +13,7 @@ use mucad_render::{
 
 use crate::svg::{attributes::SvgTagAttribute, *};
 
-impl WriteSvg for Line {
+impl WriteSvg for Segment {
     fn write_svg<W: Write>(&self, writer: &mut SvgWriter<W>) -> std::io::Result<()> {
         let ((x1, y1), (x2, y2)) = (self.0.x_y(), self.1.x_y());
         writer.tag(&format!(
@@ -117,7 +117,7 @@ impl WriteSvg for Geometry2D {
             Geometry2D::MultiLineString(multi_line_string) => multi_line_string.write_svg(writer),
             Geometry2D::Polygon(polygon) => polygon.write_svg(writer),
             Geometry2D::MultiPolygon(multi_polygon) => multi_polygon.write_svg(writer),
-            Geometry2D::Line(edge) => edge.write_svg(writer),
+            Geometry2D::Segment(edge) => edge.write_svg(writer),
             Geometry2D::Collection(collection) => collection.write_svg(writer),
         }
     }
@@ -234,7 +234,7 @@ impl WriteSvg for Grid {
         let mut left = rect.min().x;
         let right = rect.max().x;
         while left <= right {
-            Line(
+            Segment(
                 geo::Point::new(left, rect.min().y),
                 geo::Point::new(left, rect.max().y),
             )
@@ -247,7 +247,7 @@ impl WriteSvg for Grid {
         let mut bottom = rect.min().y;
         let top = rect.max().y;
         while bottom <= top {
-            Line(
+            Segment(
                 geo::Point::new(rect.min().x, bottom),
                 geo::Point::new(rect.max().x, bottom),
             )
@@ -286,7 +286,7 @@ pub struct EdgeLengthMeasure {
     // Original Length
     length: Scalar,
     // Edge.
-    edge: Line,
+    edge: Segment,
     // Offset (default = 10mm).
     offset: Scalar,
 }
@@ -294,7 +294,7 @@ pub struct EdgeLengthMeasure {
 impl EdgeLengthMeasure {
     /// Height measure of a rect.
     pub fn height(rect: &Rect, offset: Scalar, name: Option<&str>) -> Self {
-        let edge = Line(
+        let edge = Segment(
             geo::Point::new(rect.min().x, rect.min().y),
             geo::Point::new(rect.min().x, rect.max().y),
         );
@@ -308,7 +308,7 @@ impl EdgeLengthMeasure {
 
     /// Width measure of a rect.
     pub fn width(rect: &Rect, offset: Scalar, name: Option<&str>) -> Self {
-        let edge = Line(
+        let edge = Segment(
             geo::Point::new(rect.min().x, rect.min().y),
             geo::Point::new(rect.max().x, rect.min().y),
         );
@@ -344,14 +344,14 @@ impl WriteSvg for EdgeLengthMeasure {
         let top_right = Point::new(edge_length, center);
 
         writer.begin_group(SvgTagAttribute::class("measure"))?;
-        Line(bottom_left, Point::new(0.0, center * 1.5)).write_svg(writer)?;
-        Line(bottom_right, Point::new(edge_length, center * 1.5)).write_svg(writer)?;
+        Segment(bottom_left, Point::new(0.0, center * 1.5)).write_svg(writer)?;
+        Segment(bottom_right, Point::new(edge_length, center * 1.5)).write_svg(writer)?;
 
         writer.with_attr(
             SvgTagAttributes::new()
                 .insert(MarkerStart("arrow".into()))
                 .insert(MarkerEnd("arrow".into())),
-            |writer| Line(top_left, top_right).shorter(1.5).write_svg(writer),
+            |writer| Segment(top_left, top_right).shorter(1.5).write_svg(writer),
         )?;
         writer.end_group()?;
 
@@ -409,7 +409,7 @@ impl WriteSvg for RadiusMeasure {
     fn write_svg<W: Write>(&self, writer: &mut SvgWriter<W>) -> std::io::Result<()> {
         writer.begin_group(SvgTagAttributes::new())?;
 
-        let edge = Line::radius_edge(&self.circle, &self.angle);
+        let edge = Segment::radius_edge(&self.circle, &self.angle);
         writer.with_attr(
             SvgTagAttributes::new()
                 .insert(SvgTagAttribute::MarkerEnd("arrow".into()))

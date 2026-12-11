@@ -21,9 +21,11 @@ pub struct RenderHooks {
 impl RenderHooks {
     pub fn new() -> Self {
         let mut hooks = RenderHooks::default();
+
         // 2D Primitives
         hooks.insert::<mu::geo2d::Circle>();
         hooks.insert::<mu::geo2d::Rect>();
+        hooks.insert::<mu::geo2d::Segment>();
         hooks.insert::<mu::geo2d::Ngon>();
         hooks.insert::<mu::geo2d::InvoluteGearProfile>();
         hooks.insert::<mu::geo2d::SinusoidalGearProfile>();

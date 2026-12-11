@@ -21,8 +21,8 @@ pub enum Geometry2D {
     Polygon(Polygon),
     /// Multiple polygons.
     MultiPolygon(MultiPolygon),
-    /// Line.
-    Line(Line),
+    /// Linear segment.
+    Segment(Segment),
     /// Collection,
     Collection(Geometries2D),
 }
@@ -47,7 +47,7 @@ impl Geometry2D {
             self,
             Geometry2D::LineString(_)
                 | Geometry2D::MultiLineString(_)
-                | Geometry2D::Line(_)
+                | Geometry2D::Segment(_)
                 | Geometry2D::Collection(_)
         )
     }
@@ -86,7 +86,7 @@ impl CalcBounds2D for Geometry2D {
             }
             Geometry2D::Polygon(polygon) => polygon.bounding_rect().into(),
             Geometry2D::MultiPolygon(multi_polygon) => multi_polygon.calc_bounds_2d(),
-            Geometry2D::Line(line) => line.calc_bounds_2d(),
+            Geometry2D::Segment(line) => line.calc_bounds_2d(),
             Geometry2D::Collection(collection) => collection.calc_bounds_2d(),
         }
     }
@@ -99,7 +99,7 @@ impl Transformed2D for Geometry2D {
             Geometry2D::MultiLineString(mls) => mls.transformed_2d(mat).into(),
             Geometry2D::Polygon(polygon) => polygon.transformed_2d(mat).into(),
             Geometry2D::MultiPolygon(multi_polygon) => multi_polygon.transformed_2d(mat).into(),
-            Geometry2D::Line(line) => line.transformed_2d(mat).into(),
+            Geometry2D::Segment(line) => line.transformed_2d(mat).into(),
             Geometry2D::Collection(geometries) => geometries.transformed_2d(mat).into(),
         }
     }
@@ -136,7 +136,7 @@ impl geo::Buffer for Geometry2D {
             }
             Geometry2D::Polygon(polygon) => polygon.buffer_with_style(style),
             Geometry2D::MultiPolygon(multi_polygon) => multi_polygon.buffer_with_style(style),
-            Geometry2D::Line(line) => {
+            Geometry2D::Segment(line) => {
                 LineString::new(vec![line.0.into(), line.1.into()]).buffer_with_style(style)
             }
             Geometry2D::Collection(collection) => collection.buffer_with_style(style),
@@ -185,7 +185,7 @@ impl TotalMemory for MultiPolygon {
 }
 
 impl TotalMemory for Rect {}
-impl TotalMemory for Line {}
+impl TotalMemory for Segment {}
 
 impl TotalMemory for Geometry2D {
     fn heap_memory(&self) -> usize {
@@ -194,7 +194,7 @@ impl TotalMemory for Geometry2D {
             Geometry2D::MultiLineString(multi_line_string) => multi_line_string.heap_memory(),
             Geometry2D::Polygon(polygon) => polygon.heap_memory(),
             Geometry2D::MultiPolygon(multi_polygon) => multi_polygon.heap_memory(),
-            Geometry2D::Line(line) => line.heap_memory(),
+            Geometry2D::Segment(line) => line.heap_memory(),
             Geometry2D::Collection(collection) => collection.heap_memory(),
         }
     }
@@ -235,7 +235,7 @@ impl VertexCount for Rect {
     }
 }
 
-impl VertexCount for Line {
+impl VertexCount for Segment {
     fn vertex_count(&self) -> usize {
         2
     }
@@ -248,7 +248,7 @@ impl VertexCount for Geometry2D {
             Geometry2D::MultiLineString(multi_line_string) => multi_line_string.vertex_count(),
             Geometry2D::Polygon(polygon) => polygon.vertex_count(),
             Geometry2D::MultiPolygon(multi_polygon) => multi_polygon.vertex_count(),
-            Geometry2D::Line(line) => line.vertex_count(),
+            Geometry2D::Segment(line) => line.vertex_count(),
             Geometry2D::Collection(collection) => collection.vertex_count(),
         }
     }
