@@ -9,9 +9,9 @@ mod bounds;
 mod circle;
 mod collection;
 mod geometry;
-mod line;
 mod primitives;
 mod reflect;
+mod segment;
 mod size;
 
 use crate::*;
@@ -22,9 +22,9 @@ pub use circle::*;
 pub use collection::*;
 use geo::AffineTransform;
 pub use geometry::*;
-pub use line::*;
 pub use primitives::*;
 pub use reflect::*;
+pub use segment::*;
 pub use size::*;
 
 pub use geo::{BooleanOps, Buffer, ConvexHull};

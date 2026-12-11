@@ -71,6 +71,12 @@ impl CalcBounds2D for Segment {
     }
 }
 
+impl From<Segment> for crate::geo2d::LineString {
+    fn from(segment: Segment) -> Self {
+        Self::new(vec![segment.0.into(), segment.1.into()])
+    }
+}
+
 impl Transformed2D for Segment {
     fn transformed_2d(&self, mat: &DMat3) -> Self {
         let transform = &geo2d::mat3_to_affine_transform(mat);

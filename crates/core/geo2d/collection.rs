@@ -27,6 +27,26 @@ impl Geometries2D {
         self.0.append(&mut geometries.0)
     }
 
+    /// Buffer geometry.
+    pub fn buffer(&self, distance: Scalar) -> geo2d::MultiPolygon {
+        geo2d::MultiPolygon::new(
+            self.iter()
+                .flat_map(|geo| match geo {
+                    Geometry2D::LineString(line_string) => line_string.buffer(distance),
+                    Geometry2D::MultiLineString(multi_line_string) => {
+                        multi_line_string.buffer(distance)
+                    }
+                    Geometry2D::Polygon(polygon) => polygon.buffer(distance),
+                    Geometry2D::MultiPolygon(multi_polygon) => multi_polygon.buffer(distance),
+                    Geometry2D::Segment(segment) => {
+                        LineString::from(segment.clone()).buffer(distance)
+                    }
+                    Geometry2D::Collection(collection) => collection.buffer(distance),
+                })
+                .collect(),
+        )
+    }
+
     /// Apply contex hull operation to geometries.
     pub fn hull(&self) -> geo2d::Polygon {
         let mut coords: Vec<_> = self
