@@ -15,6 +15,7 @@ pub use __mu::math::int;
 pub use __mu::math::floor;
 pub use __mu::math::round;
 pub use __mu::math::fract;
+pub use __mu::math::rand;
 pub use __mu::math::rotate_around_axis;
 pub use __mu::math::rotate_xyz;
 pub use __mu::math::rotate_zyx;
