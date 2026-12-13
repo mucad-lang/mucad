@@ -31,7 +31,16 @@ creates `2*4` circles.
 We can easily construct a grid with circles via list expansion:
 
 ```mu,knobs_list_expansion
-Circle(d = 4.8mm, center = (x = [1..4] * 8mm, y = [1..2] * 8mm));
+// Declare a local variable `center`, generating a tuple of possible of positions.
+center = (x = [1..4], y = [1..2]) * 8mm;
+
+print(center); // Take a look into the tuple.
+
+Circle(
+    d = 4.8mm,
+    // Pass `center` and auto-expand it into a list
+    center,
+);
 ```
 
 However, you will notice the output geometry is not centered.
@@ -40,10 +49,31 @@ By default, if we do not pass any arguments to the operation, it will center the
 origin.
 
 ```mu,knobs_center
-Circle(d = 4.8mm, center = (x = [1..4] * 8mm, y = [1..2] * 8mm)).std::ops::center();
+// Include an operation with name `center`
+use std::ops::center;
+
+// Declare a local variable `center`
+center = (x = [1..4], y = [1..2]) * 8mm;
+
+Circle(
+    d = 4.8mm,
+    // Use `center` as local parameter from the local variable
+    center,
+)
+// Call operation `std::ops::center`
+    .center();
 ```
 
-The code looks much clearer now.
+The code looks much clearer without the comments:
+
+```mu,knobs_center_no_comment
+use std::ops::center;
+
+center = (x = [1..4], y = [1..2]) * 8mm;
+
+Circle(d = 4.8mm, center).center();
+```
+
 
 ### `sketch Knobs`
 
@@ -51,7 +81,9 @@ Let's create a sketch for the knobs:
 
 ```mu,knobs
 sketch Knobs(diameter = 4.8mm) {
-    Circle(d = 4.8mm, center = (x = [1..4] * 8mm, y = [1..2] * 8mm)).std::ops::center();
+    use std::ops::center;
+    center = (x = [1..4], y = [1..2]) * 8mm;
+    Circle(diameter, center).center();
 }
 
 Knobs();
