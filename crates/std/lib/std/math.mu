@@ -15,13 +15,15 @@ pub use __mu::math::int;
 pub use __mu::math::floor;
 pub use __mu::math::round;
 pub use __mu::math::fract;
-pub use __mu::math::rand;
 pub use __mu::math::rotate_around_axis;
 pub use __mu::math::rotate_xyz;
 pub use __mu::math::rotate_zyx;
 pub use __mu::math::min;
 pub use __mu::math::max;
 pub use __mu::math::clamp;
+
+#[experimental]
+pub use __mu::math::rand;
 
 /// Perform smooth Hermite interpolation between 0 and 1.
 ///
