@@ -29,22 +29,25 @@ impl Geometries2D {
 
     /// Buffer geometry.
     pub fn buffer(&self, distance: Scalar) -> geo2d::MultiPolygon {
-        geo2d::MultiPolygon::new(
+        Self::new(
             self.iter()
-                .flat_map(|geo| match geo {
-                    Geometry2D::LineString(line_string) => line_string.buffer(distance),
-                    Geometry2D::MultiLineString(multi_line_string) => {
-                        multi_line_string.buffer(distance)
-                    }
-                    Geometry2D::Polygon(polygon) => polygon.buffer(distance),
-                    Geometry2D::MultiPolygon(multi_polygon) => multi_polygon.buffer(distance),
-                    Geometry2D::Segment(segment) => {
-                        LineString::from(segment.clone()).buffer(distance)
-                    }
-                    Geometry2D::Collection(collection) => collection.buffer(distance),
+                .map(|geo| {
+                    Geometry2D::MultiPolygon(match geo {
+                        Geometry2D::LineString(line_string) => line_string.buffer(distance),
+                        Geometry2D::MultiLineString(multi_line_string) => {
+                            multi_line_string.buffer(distance)
+                        }
+                        Geometry2D::Polygon(polygon) => polygon.buffer(distance),
+                        Geometry2D::MultiPolygon(multi_polygon) => multi_polygon.buffer(distance),
+                        Geometry2D::Segment(segment) => {
+                            LineString::from(segment.clone()).buffer(distance)
+                        }
+                        Geometry2D::Collection(collection) => collection.buffer(distance),
+                    })
                 })
                 .collect(),
         )
+        .boolean_op(BooleanOp::Union)
     }
 
     /// Apply contex hull operation to geometries.
