@@ -1,21 +1,21 @@
 const ANGLE     = 60°;
 const THICKNESS = 0.5mm;
 
-sketch Branch(length: Length, n: Integer, i = 0, j = 1) {
+sketch Branch(length: Length, ratio: Scalar, n: Integer, i = 0, j = 1) {
     std::geo2d::Segment(length);
 
     if i < n {
         i = i + 1;
-        l = length / 2 / j / i;
+        l = length / 2 / j / i * ratio;
         Branch(l, n, i, j = [1..n])
-            .rotate([ANGLE, -ANGLE])
+            .rotate([ANGLE, -ANGLE]) // Mirror
             .translate(x = j * length / (n + 1));
     }
 }
 
-sketch Snowflake(radius = 30mm, n = 2) {
+sketch Snowflake(radius = 30mm, ratio = 100%, n = 2) {
     use std::ops::*;
-    branch = Branch(radius, n, j = [1..n]);
+    branch = Branch(radius, ratio, n, j = [1..n]);
     branch.polar_array(6).buffer(THICKNESS);
 }
 
