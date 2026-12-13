@@ -20,33 +20,49 @@ Cap(width = 31.8mm, height = 15.8mm);
 
 The knobs of the brick are simple circles with a diameter of `4.8mm`.
 
-But `Circle` has an additional parameter `center`, which
-is supposed to be a tuple of type `(x: Length, y: Length)`.
+While all circles have an equal diameter, their center position is not the same.  
+Fortunately, `Circle` has an additional parameter `center`, which
+is supposed to be a 2D coordinate in form a tuple `(x: Length, y: Length)`.
+A *tuple* is a collection of named values.
 
-A [tuple](mu://ref/tuple) is a collection of named values.
+```mu,circle_center
+d = 4.8mm;
 
-By passing a list of `Length`s to the tuple, we are generating a *list expansion*, which eventually
-creates `2*4` circles.
+#[color = "green"]
+Circle(d);
+
+// Declare a tuple `center` as position.
+center = (x = 8mm, y = 8mm);
+
+#[color = "red"]
+Circle(d, center);
+```
+
+By passing a list of `Length`s to the tuple, we are creating all combinations of possible positions
+we are generating a *repetition*, which eventually creates `2*4` circles.
 
 We can easily construct a grid with circles via list expansion:
 
 ```mu,knobs_list_expansion
-// Declare a local variable `center`, generating a tuple of possible of positions.
+d = 4.8mm;
+
+#[color = "green"]
+Circle(d);
+
+// Declare a local variable `center`
+// to generate a tuple of possible of positions.
 center = (x = [1..4], y = [1..2]) * 8mm;
 
 print(center); // Take a look into the tuple.
 
-Circle(
-    d = 4.8mm,
-    // Pass `center` and auto-expand it into a list
-    center,
-);
+// `center` is auto-expanded into a list
+#[color = "red"]
+Circle(d, center);
 ```
 
 However, you will notice the output geometry is not centered.
-To fix this, we can use the operation `center()`.
-By default, if we do not pass any arguments to the operation, it will center the object at the
-origin.
+To fix this, we can use the operation [`center`](`std::ops::center`).
+It will center the object at the origin.
 
 ```mu,knobs_center
 // Include an operation with name `center`
