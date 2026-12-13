@@ -6,7 +6,8 @@ Attributes add information to the symbols of definitions.
 
 ## API stability
 
-The `#[experimental]`, `#[deprecated]` and `#[introduced(...)]` attributes attach the status of its API stability to a symbol.
+The `#[experimental]`, `#[deprecated]` and `#[introduced(...)]` attributes attach the status of its
+API stability to a symbol.
 
 ```mu,metadata_attributes
 #[introduced("0.6.0")]

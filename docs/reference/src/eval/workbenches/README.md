@@ -7,16 +7,16 @@ model.
 
 ```mu
 part Pillar(diameter: Length) {
-  init(radius: Length) {
-    diameter = radius * 2;
-  }
-  prop radius = diameter / 2;
+    init(radius: Length) {
+        diameter = radius * 2;
+    }
 
+    prop radius = diameter / 2;
 
-  Circle(diameter).extrude(100mm);
+    Circle(diameter).extrude(100mm);
 }
 
-left = Pillar(d = 40mm);
+left  = Pillar(d = 40mm);
 right = Pillar(r = left.radius);
 
 #[color = "green"]

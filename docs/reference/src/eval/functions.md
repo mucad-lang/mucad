@@ -3,9 +3,7 @@
 Calling a function matches the arguments, runs the body and returns the result.
 
 ```mu,function
-fn dist(a: Length, b: Length) -> Length {
-    a - b
-}
+fn dist(a: Length, b: Length) -> Length { a - b }
 
 // Call the function with positional arguments.
 assert_eq(dist(3mm, 2mm), 1mm);

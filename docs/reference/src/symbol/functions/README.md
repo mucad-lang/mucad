@@ -42,7 +42,8 @@ d = math::double(2mm);
 
 ## Local variables
 
-The local variables of a function are *shadowed*, which means they can be assigned again, unlike properties in workbenches.
+The local variables of a function are *shadowed*, which means they can be assigned again, unlike
+properties in workbenches.
 
 ```mu,local_reassignment
 fn f() -> Integer {

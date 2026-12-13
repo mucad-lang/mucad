@@ -46,7 +46,8 @@ Hence, µcad comes with a set of useful features for the CAD domain, such as:
 
 µcad is not designed to replace a *general-purpose language*. If a certain geometry cannot be
 expressed in a readable manner, it might be worth integrating it as a *builtin* feature in Rust as
-`BuiltinFn` instead of in µcad directly. However, µcad contains a list of reserved keywords for possible future extensions.
+`BuiltinFn` instead of in µcad directly. However, µcad contains a list of reserved keywords for
+possible future extensions.
 
 ## What the µcad reference is
 
@@ -75,8 +76,8 @@ predefined set of symbols in the language.
 
 ## How to use this book
 
-This book contains a definition and explanation of the µcad language and its features. The
-structure of this reference roughly follows the way a µcad source file is processed by the µcad compiler:
+This book contains a definition and explanation of the µcad language and its features. The structure
+of this reference roughly follows the way a µcad source file is processed by the µcad compiler:
 
 * [Lexical Structure](./lex/README.md): The tokens, keywords and operators used in the µcad
   language.

@@ -1,6 +1,7 @@
 # Argument Matching
 
-*Argument Matching* describes the algorithm by which µcad matches the arguments of a call to its parameters.
+*Argument Matching* describes the algorithm by which µcad matches the arguments of a call to its
+parameters.
 
 ```mu,argument_matching
 use std::geo2d::*;
