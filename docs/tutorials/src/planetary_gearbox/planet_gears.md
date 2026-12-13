@@ -1,0 +1,63 @@
+# Planet gears
+
+```mu
+const PLANET = 26;
+const MODULE = 1mm;
+
+use std::geo2d::InvoluteGearProfile;
+
+part Gear(teeth: Integer) {
+    InvoluteGearProfile(module = MODULE, teeth).extrude(20mm);
+}
+
+part SunGear() {
+    #[color = "yellow"]
+    Gear(SUN);
+}
+
+part PlanetGear() {
+    #[color = "blue"]
+    Gear(PLANET);
+}
+
+SunGear();
+PlanetGear().translate(x = 100mm).rotate(90°);
+```
+
+The planet gear at a certain angle.
+
+```mu
+const PLANET = 26;
+const SUN    = 90;
+const MODULE = 1mm;
+
+use std::geo2d::InvoluteGearProfile;
+
+part Gear(teeth: Integer) {
+    InvoluteGearProfile(module = MODULE, teeth).extrude(20mm);
+}
+
+part SunGear() {
+    #[color = "yellow"]
+    Gear(SUN);
+}
+
+op planet_at(angle: Angle) {
+    x    = MODULE * (SUN + PLANET) / 2;   // Formula for translation
+    spin = (180° + angle * SUN) / PLANET; // Format to spin the gear
+    @input
+        .rotate(spin)
+        .translate(x)
+        .rotate(angle);
+}
+
+part PlanetGear(angle: Angle) {
+    #[color = "blue"]
+    Gear(PLANET).planet_at(angle);
+}
+
+const PLANETS = 8;
+
+SunGear();
+PlanetGear([1..PLANETS] / PLANETS * 360°);
+```
