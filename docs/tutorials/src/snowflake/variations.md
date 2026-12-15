@@ -1,6 +1,24 @@
 # Variations
 
-Now, lets introduce some variations by a `ratio: Scalar` parameter and call the `Snowflake` sketch
+In nature, no snowflake is equal to another.
+We can simulate the by introducing a new parameter to variate the shape of snowflake.
+
+```mu,
+const ANGLE     = 60°;
+const THICKNESS = 0.5mm;
+
+sketch Branch(length: Length, ratio: Scalar, n: Integer, i = 0, j = 1) {
+    std::geo2d::Segment(length);
+
+    if i < n {
+        i = i + 1;
+        l = ratio * length / (2 * i / j); // Multiply with ratio.
+        Branch(l, ratio, n, i, j).rotate([ANGLE, -ANGLE]).translate(x = j * length / (n + 1));
+    }
+}
+```
+
+The `ratio: Scalar` parameter and call the `Snowflake` sketch
 with a list of ratio to create variations. We need to align the variations accordingly.
 
 ```mu
@@ -12,10 +30,8 @@ sketch Branch(length: Length, ratio: Scalar, n: Integer, i = 0, j = 1) {
 
     if i < n {
         i = i + 1;
-        l = length / 2 / j / i * ratio; // Multiply with ratio.
-        Branch(l, ratio, n, i, j = [1..n])
-            .rotate([ANGLE, -ANGLE])
-            .translate(x = j * length / (n + 1));
+        l = ratio * length / (2 * i * j); // Multiply with ratio.
+        Branch(l, ratio, n, i, j).rotate([ANGLE, -ANGLE]).translate(x = j * length / (n + 1));
     }
 }
 

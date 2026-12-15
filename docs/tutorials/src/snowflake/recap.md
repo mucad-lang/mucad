@@ -1,5 +1,7 @@
 # Recap
 
+<mucad-viewer src="snowflake.mu" style="height: 300px"></mucad-viewer>
+
 What have we learned in the tutorial:
 
 - Constructing a `sketch Snowflake` using [`Segment`](`std::geo2d::Segment`).

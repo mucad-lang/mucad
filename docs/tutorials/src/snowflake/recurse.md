@@ -2,35 +2,62 @@
 
 Recursion is defined by recursion.
 In our case, this means we call the `sketch Branch` within itself.
+By using recursion, we can generate a fractal-like snowflake.
 
-```mu
+```mu,no_recursion
 const ANGLE = 60°;
 
-sketch Branch(length: Length, n: Integer, i = 0) {
+sketch Branch(length: Length) {
     std::geo2d::Segment(length);
 
+    // Construct two twigs, but using list expansion.
+    l = length / 2;
+    std::geo2d::Segment(l)
+        .rotate([-ANGLE, ANGLE]) // A twig on each side.
+        .translate(x = l);
+}
+```
+
+Therefore, we need:
+* a variable for number of recursions `n = 2`.
+* a recursion index `i` that is incremented for each recursion.
+* a break condition `i < n`.
+
+If we introduce these to our `sketch Branch`, the code will be structured like this:
+
+```mu,recursion
+const ANGLE = 60°;
+
+sketch Branch(
+    /// Length of the branch.
+    length: Length,
+    /// The number of recursions.
+    n: Integer,
+    /// Recursion index.
+    i = 0,
+) {
+    std::geo2d::Segment(length);
+
+    // The break condition
     if i < n {
-        i = i + 1;
-        l = length / 2 / i; // Decrease the length the higher `i`
+        i = i + 1; // Increment recursion index
+        l = length / 2 / i; // Decrease length with each step.
+
+        // Now call `Branch` recursively.
         Branch(l, n, i).rotate([ANGLE, -ANGLE]).translate(x = l);
     }
 }
-
-Branch(50mm, 2);
 ```
-
-We need a number of recursion `n` and a recursion index `i`.
-Moreover, the need a break condition `if i < n`, to define where to stop.
 
 > [!NOTE]
 > Without a break condition, the loop with run infinitely!
 
-We can construct a tree without for loops.
+We can construct a tree without `for` loops.
 
 Now, we want to construct several pairs of twigs.
 Therefore, we introduce another recursion variable `j`.
 
-```
+```mu,recursion_twigs
 const ANGLE = 60°;
 
 sketch Branch(length: Length, n: Integer, i = 0, j = 1) {
@@ -38,15 +65,10 @@ sketch Branch(length: Length, n: Integer, i = 0, j = 1) {
 
     if i < n {
         i = i + 1;
-        l = length / 2 / j / i;
-        Branch(l, n, i, j = [1..n])
-            .rotate([ANGLE, -ANGLE])
-            .translate(x = j * length / (n + 1));
+        l = length / (2 * i * j); // Decrease the length the higher `i` and `j`.
+        Branch(l, n, i, j).rotate([ANGLE, -ANGLE]).translate(x = j * length / (n + 1));
     }
 }
-
-n = 2;
-Branch(50mm, n, j = [1..n]);
 ```
 
 Now, lets put this into our snowflake sketch:
@@ -55,19 +77,19 @@ Now, lets put this into our snowflake sketch:
 const ANGLE     = 60°;
 const THICKNESS = 0.5mm;
 
-sketch Branch(length: Length, ratio: Scalar, n: Integer, i = 0, j = 1) {
+sketch Branch(length: Length, n: Integer, i = 0, j = 1) {
     std::geo2d::Segment(length);
 
     if i < n {
         i = i + 1;
-        l = length / 2 / j / i * ratio;
-        Branch(l, n, i, j = [1..n]).rotate([ANGLE, -ANGLE]).translate(x = j * length / (n + 1));
+        l = length / (2 * i * j);
+        Branch(l, n, i, j).rotate([ANGLE, -ANGLE]).translate(x = j * length / (n + 1));
     }
 }
 
 sketch Snowflake(radius = 30mm, n = 2) {
     use std::ops::*;
-    branch = Branch(radius, 100%, n, j = [1..n]);
+    branch = Branch(radius, n, j = [1..n]);
     branch.polar_array(6).buffer(THICKNESS);
 }
 

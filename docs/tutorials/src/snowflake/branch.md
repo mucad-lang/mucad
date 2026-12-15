@@ -1,14 +1,14 @@
 # A branch
 
-The snowflake is now only lines without a thickness.
-We can use the [`buffer`](`std::ops::buffer`)
+The snowflake is now just lines with no thickness.
+We can use the [`buffer`](`std::ops::buffer`) in order to turn it into a shape with a thickness.
 
-```mu
+```mu,thickness
 const THICKNESS = 0.5mm;
 
 sketch Snowflake(radius = 30mm) {
-    use std::ops::polar_array;
-    use std::ops::buffer;
+    // Let's use all operations inside this sketch via `*`.
+    use std::ops::*;
     branch = std::geo2d::Segment(length = radius);
     branch.polar_array(6).buffer(THICKNESS);
 }
@@ -17,9 +17,11 @@ sketch Snowflake(radius = 30mm) {
 Snowflake(); // We need to call the `Snowflake` sketch.
 ```
 
-We want to have sub-branches.
+To create a `branch`, we can have a separate `sketch Branch`, which will draw the segments. Our
+`sketch Snowflake` calls the `sketch Branch` and applies the [`polar_array`](std::ops::polar_array)
+and [`buffer`](std::ops::buffer).
 
-```mu
+```mu,branch_sketch
 const THICKNESS = 0.5mm;
 
 sketch Branch(length: Length) {
@@ -27,7 +29,7 @@ sketch Branch(length: Length) {
 }
 
 sketch Snowflake(radius = 30mm) {
-    use std::ops::*; // Let's use all operations inside this sketch.
+    use std::ops::*;
     branch = Branch(radius);
     branch.polar_array(6).buffer(THICKNESS);
 }
@@ -35,3 +37,5 @@ sketch Snowflake(radius = 30mm) {
 #[color = "white"]
 Snowflake();
 ```
+
+In the next step, we will create twigs for each branch.
