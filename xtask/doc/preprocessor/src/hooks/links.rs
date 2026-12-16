@@ -61,13 +61,14 @@ impl Hook for Links {
             | Options::ENABLE_STRIKETHROUGH
             | Options::ENABLE_TASKLISTS
             | Options::ENABLE_HEADING_ATTRIBUTES;
+
         for (event, range) in Parser::new_ext(content, options).into_offset_iter() {
             match event {
                 Event::Start(Tag::Link { dest_url, .. }) => {
                     link = Some(dest_url.to_string());
                     depth += 1
                 }
-                Event::End(TagEnd::Link | TagEnd::Image | TagEnd::Heading(_)) => {
+                Event::End(TagEnd::Link) => {
                     link = None;
                     depth -= 1
                 }
