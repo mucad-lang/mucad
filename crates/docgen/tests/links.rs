@@ -5,6 +5,7 @@
 
 use std::path::Path;
 
+use mucad_builtin::BuiltinLibrary;
 use mucad_docgen::links::{SymbolLinks, UnknownSymbol};
 use mucad_lang_resolve::ResolveContext;
 
@@ -18,7 +19,7 @@ fn links() -> SymbolLinks {
         .lib_cache()
         .with_read(|cache| cache.get(&id))
         .expect("The standard library");
-    SymbolLinks::new(&std)
+    SymbolLinks::new(&std, &BuiltinLibrary::new())
 }
 
 /// The link of `path` from the page `page`.
