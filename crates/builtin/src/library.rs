@@ -75,8 +75,14 @@ impl BuiltinLibrary {
         self.builtins.get(&id).copied()
     }
 
+    /// An iterator over all built-in modules.
     pub fn modules(&self) -> impl Iterator<Item = &&'static BuiltinModule> {
         self.modules.iter()
+    }
+
+    /// An iterator over all items.
+    pub fn items(&self) -> impl Iterator<Item = (&BuiltinId, &&'static BuiltinItem)> {
+        self.builtins.iter().map(|(id, item)| (id, item))
     }
 }
 
