@@ -11,7 +11,7 @@ sketch Branch(length: Length) {
 Branch(50mm);
 ```
 
-Now, let's make two twigs. Let's rotate a [`Segment`](`std::geo2d::Segment`) of length `l` in
+Now, let's make two twigs. Let's rotate a [`Segment`](std::geo2d::Segment) of length `l` in
 two directions (`[-ANGLE, ANGLE]`) and then translate it by `l`:
 
 ```mu

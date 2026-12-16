@@ -1,7 +1,7 @@
 # A branch
 
 The snowflake is now just lines with no thickness.
-We can use the [`buffer`](`std::ops::buffer`) operation in order to turn it into a shape with a thickness.
+We can use the [`buffer`](std::ops::buffer) operation in order to turn it into a shape with a thickness.
 
 ```mu,thickness
 const THICKNESS = 0.5mm;

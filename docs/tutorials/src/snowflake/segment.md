@@ -1,7 +1,7 @@
 # A Segment
 
 Our snowflake geometry is made out of segments.
-A [`Segment`](`std::geo2d::Segment`) is a 2D line segment defined by two points.
+A [`Segment`](std::geo2d::Segment) is a 2D line segment defined by two points.
 
 A snowflake is hexagonal in shape, so we need to create six branches at 60° angles.
 
@@ -10,7 +10,7 @@ angles = [1..6] * 60°;
 std::geo2d::Segment(length = 50mm).rotate(angles);
 ```
 
-We can use the [`polar_array`](`std::ops::polar_array`) operation to simplify this even more:
+We can use the [`polar_array`](std::ops::polar_array) operation to simplify this even more:
 
 ```mu
 use std::ops::polar_array;

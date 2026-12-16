@@ -7,7 +7,7 @@ The final step is to put the three different gears together:
 3) `part RingGear(angle: Angle)`.
 
 Therefore, we create a `part PlanetaryGearBox(angle = 0°)`.
-As an additional trick, we can prevent constructing invalid kinematics by using [`assert_eq`](`std::assert_eq`).
+As an additional trick, we can prevent constructing invalid kinematics by using [`assert_eq`](std::assert_eq).
 
 ```mu,gearbox
 const SUN    = 90;

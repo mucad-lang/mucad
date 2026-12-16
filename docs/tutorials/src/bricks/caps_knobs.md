@@ -61,7 +61,7 @@ Circle(d, center);
 ```
 
 However, you will notice the output geometry is not centered.
-To fix this, we can use the operation [`center`](`std::ops::center`).
+To fix this, we can use the operation [`center`](std::ops::center).
 It will center the object at the origin.
 
 ```mu,knobs_center
