@@ -10,7 +10,7 @@ const ANGLE = 60°;
 sketch Branch(length: Length) {
     std::geo2d::Segment(length);
 
-    // Construct two twigs, but using list expansion.
+    // Construct two twigs using list expansion.
     l = length / 2;
     std::geo2d::Segment(l)
         .rotate([-ANGLE, ANGLE]) // A twig on each side.
@@ -18,7 +18,7 @@ sketch Branch(length: Length) {
 }
 ```
 
-Therefor, we need:
+Therefore, we need:
 * a maximum number of recursions, e.g. `n = 2`.
 * a recursion level counter `i` that is incremented for each recursion.
 * a break condition `i < n`.
@@ -50,7 +50,7 @@ sketch Branch(
 ```
 
 > [!NOTE]
-> Without a break condition, the loop with run infinitely!
+> Without a break condition, the recursion will run infinitely!
 
 We can construct a tree without `for` loops.
 
@@ -71,7 +71,7 @@ sketch Branch(length: Length, n: Integer, i = 0, j = 1) {
 }
 ```
 
-Now, lets put this into our snowflake sketch:
+Now, let's put this into our snowflake sketch:
 
 ```mu
 const ANGLE     = 60°;

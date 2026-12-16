@@ -22,7 +22,7 @@ The knobs of the brick are simple circles with a diameter of `4.8mm`.
 
 While all circles have an equal diameter, their center position is not the same.  
 Fortunately, `Circle` has an additional parameter `center`, which
-is supposed to be a 2D coordinate in form a tuple `(x: Length, y: Length)`.
+is supposed to be a 2D coordinate in the form of a tuple `(x: Length, y: Length)`.
 A *tuple* is a collection of named values.
 
 ```mu,circle_center
@@ -38,8 +38,8 @@ center = (x = 8mm, y = 8mm);
 Circle(d, center);
 ```
 
-By passing a list of `Length`s to the tuple, we are creating all combinations of possible positions
-we are generating a *repetition*, which eventually creates `2*4` circles.
+By passing lists of `Length`s to the tuple, we create all combinations of possible positions and
+generate a *repetition*, which eventually creates `2*4` circles.
 
 We can easily construct a grid with circles via list expansion:
 
@@ -50,7 +50,7 @@ d = 4.8mm;
 Circle(d);
 
 // Declare a local variable `center`
-// to generate a tuple of possible of positions.
+// to generate a tuple of possible positions.
 center = (x = [1..4], y = [1..2]) * 8mm;
 
 print(center); // Take a look into the tuple.

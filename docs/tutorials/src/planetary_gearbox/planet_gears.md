@@ -28,9 +28,9 @@ SunGear();
 PlanetGear().translate(x = 100mm).rotate(90°);
 ```
 
-For the kinematic, we need make sure that planet gear and sun gear are attached correctly.
+For the kinematics, we need to make sure that the planet gears and the sun gear are attached correctly.
 
-The sun gear is static but the planet gear *revolve* the sun gear with a certain angle.
+The sun gear is static but the planet gears *revolve* around the sun gear at a certain angle.
 We implement an operation called `planet_at` that positions and spins the planet gears correctly.
 
 ```mu,planet_gears
@@ -72,5 +72,5 @@ SunGear();
 PlanetGear([1..PLANETS] / PLANETS * 360° + angle);
 ```
 
-You can click the `Edit` button on this example below and play with `angle` variable to see how the
-kinematic of the planet gears works.
+You can click the `Edit` button on the example above and play with the `angle` variable to see how
+the kinematics of the planet gears work.

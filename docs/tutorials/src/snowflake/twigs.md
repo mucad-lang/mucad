@@ -1,7 +1,7 @@
 # Twigs
 
 The snowflake branches have no twigs yet.
-Let's consider a single branch only first:
+Let's first consider only a single branch:
 
 ```mu
 sketch Branch(length: Length) {
@@ -11,7 +11,7 @@ sketch Branch(length: Length) {
 Branch(50mm);
 ```
 
-Now, let's make two twigs. Let's rotating a [`Segment`](`std::geo2d::Segment`) of a length `l` in
+Now, let's make two twigs. Let's rotate a [`Segment`](`std::geo2d::Segment`) of length `l` in
 two directions (`[-ANGLE, ANGLE]`) and then translate it by `l`:
 
 ```mu
@@ -20,7 +20,7 @@ const ANGLE = 60°;
 sketch Branch(length: Length) {
     std::geo2d::Segment(length);
 
-    // Construct two twigs, but using list expansion.
+    // Construct two twigs using list expansion.
     l = length / 2;
     std::geo2d::Segment(l)
         .rotate([-ANGLE, ANGLE]) // A twig on each side.

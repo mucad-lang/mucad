@@ -1,7 +1,7 @@
 # A Segment
 
 Our snowflake geometry is made out of segments.
-A [`Segment`](`std::geo2d::Segment`) is a 2D line segment defined with two points.
+A [`Segment`](`std::geo2d::Segment`) is a 2D line segment defined by two points.
 
 A snowflake is hexagonal in shape, so we need to create six branches at 60° angles.
 
@@ -26,5 +26,5 @@ sketch Snowflake(radius = 30mm) {
 }
 
 #[color = "white"]
-Snowflake(); // We need to call the `Snowflake` sketch in order have a viewer output.
+Snowflake(); // We need to call the `Snowflake` sketch in order to have a viewer output.
 ```

@@ -7,7 +7,7 @@ similar to the rectangles we have used in `Frame`, but now there are three times
 
 ## Creating circles
 
-We can now easily construct a single strut by using `Circle()` and apply the
+We can now easily construct a single strut by using `Circle()` and applying the
 lesson we learned before.
 
 ```mu,circle

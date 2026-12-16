@@ -51,4 +51,4 @@ If we draw an analogy to natural language, we can summarize:
 This analogy helps illustrate how the µcad syntax is designed to be both readable and logical,
 resembling the structure of natural language in a way that makes the code easier to understand.
 
-Now, we have seen all concepts to actually design our brick in 3D.
+Now we have seen all the concepts we need to design our brick in 3D.

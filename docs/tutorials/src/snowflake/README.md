@@ -6,12 +6,12 @@ In this tutorial, we will construct a parametric snowflake by using list expansi
 
 ## Objective
 
-The goal is to create learn the µcad language concepts:
+The goal is to learn these µcad language concepts:
 
 - writing `sketch` workbenches.
 - calling workbenches recursively.
 - using constants.
-- generate different variations of a `sketch`.
+- generating different variations of a `sketch`.
 
 ## Requirements
 

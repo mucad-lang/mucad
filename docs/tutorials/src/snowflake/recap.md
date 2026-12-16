@@ -2,13 +2,13 @@
 
 <mucad-viewer src="snowflake.mu" style="height: 300px"></mucad-viewer>
 
-What have we learned in the tutorial:
+What we have learned in this tutorial:
 
 - Constructing a `sketch Snowflake` using [`Segment`](`std::geo2d::Segment`).
 - Using the [`polar_array`](`std::ops::polar_array`) and [`buffer`](`std::ops::buffer`) operations.
 - Using global constants, e.g. `ANGLE` and `THICKNESS`.
 - How to implement recursion.
-- Create variations of snowflakes using parametrisation.
+- Creating variations of snowflakes using parametrisation.
 
 ## Exercise
 

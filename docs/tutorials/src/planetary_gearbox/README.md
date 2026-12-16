@@ -6,7 +6,7 @@ In this tutorial, we will construct a planetary gear box.
 
 ## Objective
 
-The goal is to create learn the µcad language concepts:
+The goal is to learn these µcad language concepts:
 
 - constructing involute gears.
 - writing operations.
