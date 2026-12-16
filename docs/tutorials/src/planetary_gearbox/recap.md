@@ -1,8 +1,12 @@
 # Recap
 
+<mucad-viewer src="planetary_gearbox.mu" style="height: 300px"></mucad-viewer>
+
 Let's sum up what we have learned in this tutorial:
 
-- Constructing an [`InvoluteGear`](`std::geo2d::InvoluteGearProfile`).
+- Constructing 3D gears using [`std::geo2d::InvoluteGearProfile`](std::geo2d::InvoluteGearProfile) and [`extrude`](std::ops::extrude).
+- How to use operations to position geometries correctly.
+- Using `assert` to prevent invalid configurations.
 
 ## Exercises
 

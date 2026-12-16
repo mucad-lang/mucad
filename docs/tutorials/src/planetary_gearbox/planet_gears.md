@@ -1,7 +1,11 @@
 # Planet gears
 
-```mu
+Now we want to construct the planet gears.
+Similar to the `part SunGear`, we implement a `part PlanetGear`.
+
+```mu,planet_gear
 const PLANET = 26;
+const SUN    = 90;
 const MODULE = 1mm;
 
 use std::geo2d::InvoluteGearProfile;
@@ -24,27 +28,20 @@ SunGear();
 PlanetGear().translate(x = 100mm).rotate(90°);
 ```
 
-The planet gear at a certain angle.
+For the kinematic, we need make sure that planet gear and sun gear are attached correctly.
 
-```mu
+The sun gear is static but the planet gear *revolve* the sun gear with a certain angle.
+We implement an operation called `planet_at` that positions and spins the planet gears correctly.
+
+```mu,planet_gears
 const PLANET = 26;
 const SUN    = 90;
 const MODULE = 1mm;
 
-use std::geo2d::InvoluteGearProfile;
-
-part Gear(teeth: Integer) {
-    InvoluteGearProfile(module = MODULE, teeth).extrude(20mm);
-}
-
-part SunGear() {
-    #[color = "yellow"]
-    Gear(SUN);
-}
-
+/// Operation to calculate the spin and position of a planet gear.
 op planet_at(angle: Angle) {
+    spin = (180° + angle * SUN) / PLANET; // Formula to spin the gear
     x    = MODULE * (SUN + PLANET) / 2;   // Formula for translation
-    spin = (180° + angle * SUN) / PLANET; // Format to spin the gear
     @input
         .rotate(spin)
         .translate(x)
@@ -58,6 +55,22 @@ part PlanetGear(angle: Angle) {
 
 const PLANETS = 8;
 
+use std::geo2d::InvoluteGearProfile;
+
+part Gear(teeth: Integer) {
+    InvoluteGearProfile(module = MODULE, teeth).extrude(20mm);
+}
+
+part SunGear() {
+    #[color = "yellow"]
+    Gear(SUN);
+}
+
+angle = 0°;
+
 SunGear();
-PlanetGear([1..PLANETS] / PLANETS * 360°);
+PlanetGear([1..PLANETS] / PLANETS * 360° + angle);
 ```
+
+You can click the `Edit` button on this example below and play with `angle` variable to see how the
+kinematic of the planet gears works.

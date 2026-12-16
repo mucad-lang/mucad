@@ -26,6 +26,7 @@
   - [Variations](./snowflake/variations.md)
   - [Recap](./snowflake/recap.md)
 - [Planetary Gearbox](./planetary_gearbox/README.md)
+  - [Construction](./planetary_gearbox/construction.md)
   - [Sun gear](./planetary_gearbox/sun_gear.md)
   - [Planet gears](./planetary_gearbox/planet_gears.md)
   - [Construct a fitting ring gear](./planetary_gearbox/ring_gear.md)

@@ -1,5 +1,14 @@
 # A parametric planetary gear box
 
+The final step is to put the three different gears together:
+
+1) `part SunGear()`.
+2) `part PlanetGear(angle: Angle)`.
+3) `part RingGear(angle: Angle)`.
+
+Therefore, we create a `part PlanetaryGearBox(angle = 0°)`.
+As an additional trick, we can prevent constructing an invalid kinematic by using [`assert_eq`](`std::assert_eq`).
+
 ```mu,gearbox
 const SUN    = 90;
 const PLANET = 26;
@@ -43,7 +52,7 @@ part PlanetaryGearBox(angle = 0°) {
     const PLANETS      = 8;
     prop planet_angles = [1..PLANETS] / PLANETS * 360° + angle;
 
-    // This assures we always have a working kinematic
+    // This assures we always have a working kinematic.
     ring_teeth_ratio = std::math::fract(2 * (SUN + PLANET) / PLANETS);
     assert_eq(ring_teeth_ratio, 0.0);
 
@@ -52,5 +61,8 @@ part PlanetaryGearBox(angle = 0°) {
     RingGear(angle);
 }
 
-PlanetaryGearBox();
+PlanetaryGearBox(0°);
 ```
+
+We now have constructed a planetary gear box with a working kinematic.
+Press the `Edit` button and change the `angle` parameter of the gear box.

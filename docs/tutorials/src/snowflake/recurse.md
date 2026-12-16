@@ -2,7 +2,7 @@
 
 Recursion is defined by recursion.
 In our case, this means we call the `sketch Branch` within itself.
-By using recursion, we can generate a fractal-like snowflake.
+By using recursion, we can generate a fractal-like, complex snowflake.
 
 ```mu,no_recursion
 const ANGLE = 60°;
@@ -18,9 +18,9 @@ sketch Branch(length: Length) {
 }
 ```
 
-Therefore, we need:
-* a variable for number of recursions `n = 2`.
-* a recursion index `i` that is incremented for each recursion.
+Therefor, we need:
+* a maximum number of recursions, e.g. `n = 2`.
+* a recursion level counter `i` that is incremented for each recursion.
 * a break condition `i < n`.
 
 If we introduce these to our `sketch Branch`, the code will be structured like this:
@@ -33,14 +33,14 @@ sketch Branch(
     length: Length,
     /// The number of recursions.
     n: Integer,
-    /// Recursion index.
+    /// Recursion level counter.
     i = 0,
 ) {
     std::geo2d::Segment(length);
 
     // The break condition
     if i < n {
-        i = i + 1; // Increment recursion index
+        i = i + 1; // Increment recursion level
         l = length / 2 / i; // Decrease length with each step.
 
         // Now call `Branch` recursively.
@@ -55,7 +55,7 @@ sketch Branch(
 We can construct a tree without `for` loops.
 
 Now, we want to construct several pairs of twigs.
-Therefore, we introduce another recursion variable `j`.
+For this purpose, we introduce another recursion variable `j`.
 
 ```mu,recursion_twigs
 const ANGLE = 60°;
