@@ -226,7 +226,6 @@ impl<'a> ToMd for SymbolNodeRef<'a> {
         }
 
         // Aliases
-        let page = LibraryDocGenerator::symbol_path(*self);
         let aliases = self
             .children()
             .filter_map(|symbol| match (symbol.name(), symbol.def()) {

@@ -55,9 +55,10 @@ impl SymbolLinks {
                 let path = item.info().name.to_string();
                 builtin_target(&path).map(|link| (path, link))
             })
+            // `__mu` links to builtin page
             .chain(std::iter::once((
                 "__mu".to_string(),
-                "reference/builtin/index.html".to_string(),
+                "reference/builtin".to_string(),
             )))
             .collect();
 
@@ -129,7 +130,6 @@ fn std_target(symbol: mucad_lang_resolve::SymbolNodeRef<'_>) -> String {
         SymbolDef::Function(_) => format!("{}#{}", module_page(), name.to_lowercase()),
         SymbolDef::Alias(alias) => match alias.path.symbol_id() {
             Some(mucad_lang_base::SymbolId::Builtin(id)) => {
-                eprintln!("{}", BuiltinLibrary::new().get(*id).unwrap().info().name);
                 return builtin_target(BuiltinLibrary::new().get(*id).unwrap().info().name)
                     .unwrap_or_else(|| format!("{}#aliases", module_page()));
             }

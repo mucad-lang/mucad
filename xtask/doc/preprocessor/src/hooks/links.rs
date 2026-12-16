@@ -38,7 +38,7 @@ impl Links {
                     .map_err(|err| format!("Cannot load the standard library: {err:?}"))?;
                 ctx.lib_cache()
                     .with_read(|cache| cache.get(&id))
-                    .map(|std| SymbolLinks::new(&std))
+                    .map(|std| SymbolLinks::new(&std, &mucad_builtin::BuiltinLibrary::new()))
                     .ok_or_else(|| "Cannot load the standard library".to_string())
             })
             .as_ref()
@@ -52,7 +52,9 @@ impl Hook for Links {
         // The end of the Markdown, which has been copied.
         let mut copied = 0;
         // The depth of links, images and headings, whose code spans stay as they are.
-        let mut depth = 0usize;
+        let mut depth = 0;
+
+        let mut link = None;
 
         let options = Options::ENABLE_TABLES
             | Options::ENABLE_FOOTNOTES
@@ -61,10 +63,26 @@ impl Hook for Links {
             | Options::ENABLE_HEADING_ATTRIBUTES;
         for (event, range) in Parser::new_ext(content, options).into_offset_iter() {
             match event {
-                Event::Start(Tag::Link { .. } | Tag::Image { .. } | Tag::Heading { .. }) => {
+                Event::Start(Tag::Link { dest_url, .. }) => {
+                    link = Some(dest_url.to_string());
                     depth += 1
                 }
-                Event::End(TagEnd::Link | TagEnd::Image | TagEnd::Heading(_)) => depth -= 1,
+                Event::End(TagEnd::Link | TagEnd::Image | TagEnd::Heading(_)) => {
+                    link = None;
+                    depth -= 1
+                }
+                Event::Code(code) if let Some(link) = &link => {
+                    let link = self
+                        .links()?
+                        .link(&link, page)
+                        .map_err(|err| Error::msg(format!("{err} in `{}`", page.display())))?;
+                    if let Some(href) = link {
+                        markdown.push_str(&content[copied..range.start]);
+                        // A path has no characters to escape.
+                        markdown.push_str(&format!(r#"<a href="{href}"><code>{code}</code></a>"#));
+                        copied = range.end;
+                    }
+                }
                 Event::Code(code) if depth == 0 => {
                     let link = self
                         .links()?

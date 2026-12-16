@@ -65,7 +65,7 @@ fn builtin_links() {
     );
     assert_eq!(
         link(&links, "__mu", "README.md").as_deref(),
-        Some("../reference/builtin/index.html")
+        Some("../reference/builtin")
     );
 }
 
