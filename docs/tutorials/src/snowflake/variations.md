@@ -3,7 +3,7 @@
 In nature, no two snowflakes are alike.
 We can simulate this by introducing a new parameter to vary the shape of the snowflake.
 
-```mu,
+```mu,variation
 const ANGLE     = 60°;
 const THICKNESS = 0.5mm;
 
@@ -13,7 +13,7 @@ sketch Branch(length: Length, n: Integer, i = 0, j = 1) {
     if i < n {
         i = i + 1;
         l = 100% * length / (2 * i * j); // Change the 100% in the playground.
-        Branch(l, ratio, n, i, j).rotate([ANGLE, -ANGLE]).translate(x = j * length / (n + 1));
+        Branch(l, n, i, j).rotate([ANGLE, -ANGLE]).translate(x = j * length / (n + 1));
     }
 }
 ```
@@ -26,7 +26,7 @@ Then, we call the `Snowflake` sketch with a list of ratios to create variations.
 By default, the snowflake will be constructed on top of eachother.
 Hence, we need to [`align`](std::ops::align) the variations accordingly.
 
-```mu
+```mu,variation_ratio
 const ANGLE     = 60°;
 const THICKNESS = 0.5mm;
 
