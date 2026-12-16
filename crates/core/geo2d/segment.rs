@@ -8,9 +8,9 @@ use crate::*;
 
 /// A 2D line type.
 #[derive(Debug, Clone)]
-pub struct Line(pub geo2d::Point, pub geo2d::Point);
+pub struct Segment(pub geo2d::Point, pub geo2d::Point);
 
-impl Line {
+impl Segment {
     /// Write a new line
     pub fn new<T: Into<geo2d::Point>>(p0: T, p1: T) -> Self {
         Self(p0.into(), p1.into())
@@ -65,13 +65,19 @@ impl Line {
     }
 }
 
-impl CalcBounds2D for Line {
+impl CalcBounds2D for Segment {
     fn calc_bounds_2d(&self) -> geo2d::Bounds2D {
         geo2d::Bounds2D::new(self.0.x_y(), self.1.x_y())
     }
 }
 
-impl Transformed2D for Line {
+impl From<Segment> for crate::geo2d::LineString {
+    fn from(segment: Segment) -> Self {
+        Self::new(vec![segment.0.into(), segment.1.into()])
+    }
+}
+
+impl Transformed2D for Segment {
     fn transformed_2d(&self, mat: &DMat3) -> Self {
         let transform = &geo2d::mat3_to_affine_transform(mat);
         Self(

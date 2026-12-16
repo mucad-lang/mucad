@@ -20,4 +20,5 @@ The function can return a result via:
 * The tail expression: `fn f(a: Integer) -> Integer { a }`.
   Using the tail expression is preferred.
 
-Functions must have a result type. Functions without a result type (e.g. `std::print`) are *built-in* and *impure*.
+Functions must have a result type. Functions without a result type (e.g. `std::print`) are
+*built-in* and *impure*.

@@ -7,7 +7,7 @@ similar to the rectangles we have used in `Frame`, but now there are three times
 
 ## Creating circles
 
-We can now easily construct a single strut by using `Circle()` and apply the
+We can now easily construct a single strut by using [`Circle`](std::geo2d::Circle) and applying the
 lesson we learned before.
 
 ```mu,circle
@@ -27,7 +27,7 @@ The shape of each strut remains the same - they’re simply offset horizontally 
 left and right.
 
 With the concepts we already know, a first solution could be to write the strut three times
-and translate them using `std::ops::translate`.
+and translate them using [`translate`](std::ops::translate).
 
 ```mu,multiple
 strut = Circle(d = 6.51mm) - Circle(d = 4.8mm);
@@ -70,10 +70,10 @@ especially if you later want to add more positions dynamically.
 
 ## Finish the struts
 
-Maybe you are already asking yourself whether there is something similar to `std::geo2d::Frame()`
+Maybe you are already asking yourself whether there is something similar to `std::geo2d::Frame`
 for our circles?
 
-Yes, there is, and it's called `std::geo2d::Ring`.
+Yes, there is, and it's called [`std::geo2d::Ring`](std::geo2d::Ring).
 So let's rewrite our strut code once more:
 
 ```mu,ring

@@ -46,7 +46,7 @@ impl WriteWkt for Geometry2D {
             Geometry2D::MultiPolygon(multi_polygon) => {
                 writeln!(writer, "{}", multi_polygon.wkt_string())
             }
-            Geometry2D::Line(line) => {
+            Geometry2D::Segment(line) => {
                 writeln!(
                     writer,
                     "{}",

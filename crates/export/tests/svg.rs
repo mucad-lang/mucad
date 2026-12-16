@@ -66,11 +66,11 @@ fn svg_writer() -> std::io::Result<()> {
             })?;
 
             writer.with_attr([("style", "stroke:black;")], |writer| {
-                Line::new((0.0, 0.0), (100.0, 100.0)).write_svg(writer)
+                Segment::new((0.0, 0.0), (100.0, 100.0)).write_svg(writer)
             })?;
 
             writer.with_attr([("style", "stroke:black;")], |writer| {
-                Line::new((100.0, 0.0), (0.0, 100.0))
+                Segment::new((100.0, 0.0), (0.0, 100.0))
                     .shorter(6.0)
                     .write_svg(writer)
             })

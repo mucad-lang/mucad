@@ -22,6 +22,9 @@ pub use __mu::math::min;
 pub use __mu::math::max;
 pub use __mu::math::clamp;
 
+#[experimental]
+pub use __mu::math::rand;
+
 /// Perform smooth Hermite interpolation between 0 and 1.
 ///
 /// Returns 0 when `x <= edge0`, 1 when `x >= edge1`, and smoothly

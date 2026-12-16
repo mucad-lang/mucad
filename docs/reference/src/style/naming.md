@@ -7,7 +7,8 @@ The general guideline is that a name should show the kind of a symbol.
 const WALL = 2mm; // `UPPER_CASE` tells that this is a constant.
 
 sketch HollowSquare(size: Length) {
-    Rect(size) - Rect(size - 2 * WALL); // You can distinguish variables and constants by their case!
+    Rect(size) - Rect(size - 2 * WALL); // You can distinguish variables and constants by their
+                                        // case!
 }
 
 HollowSquare(10mm);

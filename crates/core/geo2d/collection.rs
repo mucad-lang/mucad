@@ -27,6 +27,29 @@ impl Geometries2D {
         self.0.append(&mut geometries.0)
     }
 
+    /// Buffer geometry.
+    pub fn buffer(&self, distance: Scalar) -> geo2d::MultiPolygon {
+        Self::new(
+            self.iter()
+                .map(|geo| {
+                    Geometry2D::MultiPolygon(match geo {
+                        Geometry2D::LineString(line_string) => line_string.buffer(distance),
+                        Geometry2D::MultiLineString(multi_line_string) => {
+                            multi_line_string.buffer(distance)
+                        }
+                        Geometry2D::Polygon(polygon) => polygon.buffer(distance),
+                        Geometry2D::MultiPolygon(multi_polygon) => multi_polygon.buffer(distance),
+                        Geometry2D::Segment(segment) => {
+                            LineString::from(segment.clone()).buffer(distance)
+                        }
+                        Geometry2D::Collection(collection) => collection.buffer(distance),
+                    })
+                })
+                .collect(),
+        )
+        .boolean_op(BooleanOp::Union)
+    }
+
     /// Apply contex hull operation to geometries.
     pub fn hull(&self) -> geo2d::Polygon {
         let mut coords: Vec<_> = self
@@ -42,7 +65,7 @@ impl Geometries2D {
                 Geometry2D::MultiPolygon(multi_polygon) => {
                     multi_polygon.exterior_coords_iter().collect::<Vec<_>>()
                 }
-                Geometry2D::Line(line) => vec![line.0.into(), line.1.into()],
+                Geometry2D::Segment(line) => vec![line.0.into(), line.1.into()],
                 Geometry2D::Collection(collection) => {
                     collection.hull().exterior_coords_iter().collect::<Vec<_>>()
                 }

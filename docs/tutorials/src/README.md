@@ -5,9 +5,12 @@
 
 This book contains tutorials for learning the µcad language.
 
-As of now, there is only one tutorial, but hopefully, there will be more in the future:
+These tutorials are currently implemented:
 
-- [Brick](./bricks): Building a parametric toy brick from scratch.
+- (Beginner) [Brick](./bricks): Building a parametric toy brick from scratch.
+- (Beginner) [Snowflake](./snowflake): Constructing a snowflake using recursion.
+- (Advanced) [Planetary gearbox](./planetary_gearbox): Construct a planetary gearbox with working
+  kinematics.
 
 Most of the tutorials can be done in any web browser. However, if you prefer to install µcad locally
 or use it within a text editor of your choice, please refer to the

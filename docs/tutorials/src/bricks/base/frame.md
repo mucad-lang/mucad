@@ -52,10 +52,9 @@ Next, we want to give the rectangle a name `outer`, so we can identify it more e
 outer = Rect(width = 31.8mm, height = 15.8mm);
 ```
 
-By adding `outer =` to the call `Rect(..)`, we have created an
-[*assignment*](../structure/assignments.md). Now, the output rectangle will be stored in the value
-`outer`. However, when you try to export the code from the viewer, you will notice that nothing can
-be exported.
+By adding `outer =` to the call `Rect(..)`, we have an *assignment*. Now,
+the output rectangle will be stored in the value `outer`. H
+However, when you try to export the code from the viewer, you will notice that nothing is shown and nothing is exported either.
 
 Why? Because in µcad, assignments are not part of the output geometry.
 A second statement `outer;` is needed to output the geometry stored in the `outer` value.
@@ -68,7 +67,7 @@ outer;
 Naming the rectangles leads to better readability, but the code will get quite a bit longer,
 because for each rectangle we now need a second statement to render it.
 
-This makes more sense if you use an *Operator* (`-`) instead of an *Operation* (`subtract()`) to
+This makes more sense if you use an *Operator* (`-`) instead of an *Operation* ([`subtract`](std::ops::subtract)) to
 combine them.
 
 ```mu,operator
@@ -97,7 +96,7 @@ However, this example was intentionally designed to introduce you to the fundame
 understanding of how µcad works under the hood.
 
 Fortunately, µcad has a ready-to-go sketch in the `std` library to construct a frame geometry like
-the one we have constructed: the `std::geo2d::Frame` sketch.
+the one we have constructed: the [`std::geo2d::Frame`](std::geo2d::Frame) sketch.
 Using it, we can achieve the same result as before but with a much simpler expression:
 
 ```mu,frame

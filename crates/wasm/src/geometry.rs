@@ -289,7 +289,7 @@ impl Lines {
             MultiLineString(multi_line_string) => multi_line_string
                 .iter()
                 .for_each(|line_string| self.add_line_string(line_string)),
-            Line(line) => self.positions.extend([
+            Segment(line) => self.positions.extend([
                 line.0.x() as f32,
                 line.0.y() as f32,
                 line.1.x() as f32,

@@ -45,7 +45,7 @@ part PlanetaryGearBox(angle: Angle) {
     assert_eq(ring_teeth_ratio, 0.0);
 
     SunGear();
-    PlanetGear([1..PLANETS] / PLANETS * 360° + angle);
+    PlanetGear(planet_angles);
     RingGear(angle);
 }
 

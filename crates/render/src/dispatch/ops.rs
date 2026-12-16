@@ -184,10 +184,8 @@ impl Render for mu::ops::Buffer {
         tree: &GeometryTree,
         context: &mut RenderContext,
     ) -> RenderResult<GeometryOutputs> {
-        use core::geo2d::Buffer;
-        let multi_polygon = context.collect_outputs(tree).primary().to_2d()?.union();
-
-        Ok(GeometryOutput::geo2d(multi_polygon.buffer(self.distance.as_mm())).into())
+        let geometries = context.collect_outputs(tree).primary().to_2d()?;
+        Ok(GeometryOutput::geo2d(geometries.buffer(self.distance.as_mm())).into())
     }
 }
 
@@ -275,10 +273,10 @@ impl Render for mu::ops::DistributeGrid {
 fn mirror_plane(
     (x, y, z): (core::Scalar, core::Scalar, core::Scalar),
     (nx, ny, nz): (core::Scalar, core::Scalar, core::Scalar),
-) -> (core::geo2d::Line, core::geo3d::Plane) {
+) -> (core::geo2d::Segment, core::geo3d::Plane) {
     use core::geo2d::Point;
     (
-        core::geo2d::Line(Point::new(x, y), Point::new(x - ny, y + nx)),
+        core::geo2d::Segment(Point::new(x, y), Point::new(x - ny, y + nx)),
         core::geo3d::Plane {
             p: core::DVec3::new(x, y, z),
             n: core::DVec3::new(nx, ny, nz),

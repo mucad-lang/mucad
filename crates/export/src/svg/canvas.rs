@@ -5,8 +5,8 @@
 
 use geo::{Coord, MultiPolygon};
 use mucad_core::{
-    Bounds2D, Circle, DVec2, Geometries2D, Geometry, Geometry2D, Line, LineString, MultiLineString,
-    Point, Polygon, Rect, Scalar, Size2, geo2d,
+    Bounds2D, Circle, DVec2, Geometries2D, Geometry, Geometry2D, LineString, MultiLineString,
+    Point, Polygon, Rect, Scalar, Segment, Size2, geo2d,
 };
 use mucad_render::{GeometryNodeData, GeometryOutput, GeometryOutputs, GeometryTree};
 
@@ -147,7 +147,7 @@ impl MapToCanvas for DVec2 {
     }
 }
 
-impl MapToCanvas for Line {
+impl MapToCanvas for Segment {
     fn map_to_canvas(&mut self, canvas: &Canvas) {
         self.0.map_to_canvas(canvas);
         self.1.map_to_canvas(canvas);
@@ -246,7 +246,7 @@ impl MapToCanvas for Geometry2D {
             Geometry2D::MultiPolygon(multi_polygon) => {
                 multi_polygon.map_to_canvas(canvas);
             }
-            Geometry2D::Line(edge) => edge.map_to_canvas(canvas),
+            Geometry2D::Segment(edge) => edge.map_to_canvas(canvas),
             Geometry2D::Collection(collection) => {
                 collection.map_to_canvas(canvas);
             }

@@ -1,7 +1,7 @@
 # Creating Rectangles
 
 To construct a frame, we first have to construct a rectangle. In µcad, we use a sketch with
-the name `Rect`.
+the name [`Rect`](std::geo2d::Rect).
 
 Open the [playground](https://play.mucad.org) and enter the following code:
 
@@ -9,7 +9,7 @@ Open the [playground](https://play.mucad.org) and enter the following code:
 Rect(width = 31.8mm, height = 15.8mm);
 ```
 
-The above statement constructs a *sketch* `Rect`
+The above statement constructs a *sketch* [`Rect`](std::geo2d::Rect)
 with the parameters `width` and `height` and their values `31.8mm` and `15.8mm`, respectively.
 
 All values are attached to a unit (like `mm` in the above code).

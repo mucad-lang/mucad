@@ -13,8 +13,8 @@ mod my_module; // Loads `foo/my_module.mu` or `foo/my_module/mod.mu`.
 /// An inline module inside a file.
 mod my_inline_module {
     pub mod nested_inline_module {
-      // Modules can contain definitions
-      fn foo(a: Integer) -> Integer { a }
+        // Modules can contain definitions
+        fn foo(a: Integer) -> Integer { a }
     }
 }
 ```

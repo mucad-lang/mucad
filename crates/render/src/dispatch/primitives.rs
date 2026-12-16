@@ -53,6 +53,16 @@ impl RenderPolygon for __mu::geo2d::Rect {
     }
 }
 
+impl RenderPrimitive for __mu::geo2d::Segment {
+    fn render_primitive(&self, _: &RenderResolution) -> mucad_core::Geometry {
+        let x0 = self.x0.as_mm();
+        let x1 = self.x1.as_mm();
+        let y0 = self.y0.as_mm();
+        let y1 = self.y1.as_mm();
+        mucad_core::Geometry::geo2d(mucad_core::Segment::new((x0, y0), (x1, y1)))
+    }
+}
+
 impl RenderPrimitive for __mu::geo3d::Sphere {
     fn render_primitive(&self, resolution: &RenderResolution) -> mucad_core::Geometry {
         let radius = self.radius.as_mm();

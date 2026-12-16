@@ -752,38 +752,22 @@ pub mod math {
         Ok(mucad_lang_types::math::rotate_zyx(x, y, z).into())
     }
 
-    /// Deterministic hash of `seed` and the `(x, y, z)` coordinates as a scalar in `[0.0, 1.0)`.
-    ///
-    /// The same inputs always produce the same result.
-    ///
-    /// ## Parameters
-    /// - `seed`: Integer seed for the hash.
-    /// - `x`: Integer X coordinate.
-    /// - `y`: Integer Y coordinate.
-    /// - `z`: Integer Z coordinate.
-    ///
-    /// ```mu,rand
-    /// __mu::debug::assert_eq(__mu::math::rand(0, 0, 0, 0), 0.0);
-    /// __mu::debug::assert(__mu::math::rand(1, 2, 3, 4) == __mu::math::rand(1, 2, 3, 4));
-    /// ```
-    #[builtin_fn(math::rand(seed: Integer, x: Integer, y: Integer, z: Integer) -> Scalar)]
+    /// Deterministic pseudo-random scalar in `[0.0, 1.0)` from a single `seed`.
+    #[builtin_fn(math::rand(seed: Integer) -> Scalar)]
     pub fn rand(args: Arguments, _ctx: &mut BuiltinEvalContext) -> BuiltinResult {
         let seed: Integer = args.try_get("seed")?;
-        let x: Integer = args.try_get("x")?;
-        let y: Integer = args.try_get("y")?;
-        let z: Integer = args.try_get("z")?;
+
         #[inline]
         const fn mix64(mut x: u64) -> u64 {
             x = (x ^ (x >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
             x = (x ^ (x >> 27)).wrapping_mul(0x94d049bb133111eb);
             x ^ (x >> 31)
         }
-        let mut h = mix64(seed.to_num::<u64>());
-        h = mix64(h ^ x.to_num::<u64>());
-        h = mix64(h ^ y.to_num::<u64>());
-        h = mix64(h ^ z.to_num::<u64>());
+
+        let h = mix64(seed.to_num::<u64>());
         let bits = h >> 11;
-        Ok(Scalar::from_num((bits as f64) * (1.0 / ((1u64 << 53) as f64))).into())
+        let value = (bits as f64) * (1.0 / ((1u64 << 53) as f64));
+        Ok(Scalar::from_num(value).into())
     }
 
     /// Return the smaller of two values.
@@ -1141,22 +1125,22 @@ pub mod geo2d {
         pub end: Angle,
     }
 
-    /// A line between two points.
+    /// A linear segment with two points.
     ///
-    /// ```mu,line?mode=todo
-    /// __mu::geo2d::Line(x0 = 0.0, y0 = 0.0, x1 = 10.0, y1 = 5.0);
+    /// ```mu,segment
+    /// __mu::geo2d::Segment(x0 = 0.0cm, y0 = 0.0cm, x1 = 10.0cm, y1 = 5.0cm);
     /// ```
     #[derive(Serialize, Deserialize, Debug)]
     #[builtin_primitive(Geometry2D)]
-    pub struct Line {
+    pub struct Segment {
         /// X coordinate of the start point (in mm).
-        pub x0: Scalar,
+        pub x0: Length,
         /// Y coordinate of the start point (in mm).
-        pub y0: Scalar,
+        pub y0: Length,
         /// X coordinate of the end point (in mm).
-        pub x1: Scalar,
+        pub x1: Length,
         /// Y coordinate of the end point (in mm).
-        pub y1: Scalar,
+        pub y1: Length,
     }
 
     /// The profile of an involute gear.

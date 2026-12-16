@@ -226,14 +226,13 @@ impl<'a> ToMd for SymbolNodeRef<'a> {
         }
 
         // Aliases
-        let page = LibraryDocGenerator::symbol_path(*self);
         let aliases = self
             .children()
             .filter_map(|symbol| match (symbol.name(), symbol.def()) {
                 (Some(id), SymbolDef::Alias(alias)) => Some(md::ListItem::new(with_tag(
                     format!(
-                        "`{id}` => {}",
-                        alias_target(alias.path.symbol_id(), &alias.path, &page)
+                        "`{id}` => [`{alias}`]({alias})",
+                        alias = alias.path.symbol_id().unwrap().to_string()
                     ),
                     &symbol,
                 ))),
@@ -244,31 +243,6 @@ impl<'a> ToMd for SymbolNodeRef<'a> {
         }
 
         md
-    }
-}
-
-/// The target `path` of an alias with the symbol `id` in the book at `page`, e.g.
-/// `geo2d/README.md`: a builtin links to its section in the builtin library of the language
-/// reference, which is next to the book, e.g.
-/// ``[`__mu::geo2d::Circle`](../../reference/builtin/geo2d.html#circle)``.
-fn alias_target(
-    id: Option<&mucad_lang_base::SymbolId>,
-    path: impl std::fmt::Display,
-    page: &std::path::Path,
-) -> String {
-    let builtin = match id {
-        Some(mucad_lang_base::SymbolId::Builtin(id)) => {
-            mucad_builtin::BuiltinLibrary::new().get(*id)
-        }
-        _ => None,
-    };
-    let Some(builtin) = builtin else {
-        return format!("`{path}`");
-    };
-    let name = builtin.info().name;
-    match crate::links::builtin_target(name) {
-        Some(target) => format!("[`{name}`]({}{target})", crate::links::up(page)),
-        None => format!("`{name}`"),
     }
 }
 
@@ -357,29 +331,5 @@ impl<'lib> GenerateDoc<md::MdBook> for LibraryDocGenerator<'lib> {
         mdbook.add_md("SUMMARY.md", self.summary());
 
         Ok(mdbook)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::alias_target;
-    use mucad_lang_base::{BuiltinId, SymbolId};
-
-    /// An alias of a builtin links to its section in the language reference next to the book,
-    /// other aliases show their path.
-    #[test]
-    fn alias_targets() {
-        let circle = SymbolId::Builtin(BuiltinId::from_name("__mu::geo2d::Circle"));
-        let page = std::path::Path::new("geo2d/README.md");
-        assert_eq!(
-            alias_target(Some(&circle), "", page),
-            "[`__mu::geo2d::Circle`](../../reference/builtin/geo2d.html#circle)"
-        );
-        let page = std::path::Path::new("README.md");
-        assert_eq!(
-            alias_target(Some(&circle), "", page),
-            "[`__mu::geo2d::Circle`](../reference/builtin/geo2d.html#circle)"
-        );
-        assert_eq!(alias_target(None, "a::b", page), "`a::b`");
     }
 }

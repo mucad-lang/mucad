@@ -16,6 +16,7 @@
 
 use std::{collections::HashMap, path::Path};
 
+use mucad_builtin::BuiltinLibrary;
 use mucad_lang_resolve::{Library, SymbolDef, SymbolNodeExt};
 
 use crate::LibraryDocGenerator;
@@ -34,18 +35,34 @@ pub struct SymbolLinks {
     /// The documentation of each symbol of the standard library, e.g. `std::geo2d::Circle`,
     /// relative to the folder of the version, e.g. `std/geo2d/Circle.html`.
     std: HashMap<String, String>,
+
+    /// Links to the built-in library
+    builtin: HashMap<String, String>,
 }
 
 impl SymbolLinks {
     /// The links of the symbols of the standard library `std` and of the builtin library.
-    pub fn new(std: &Library) -> Self {
+    pub fn new(std: &Library, builtin: &BuiltinLibrary) -> Self {
         let std = std
             .root()
             .descendants()
             .filter(|symbol| symbol.is_public() || symbol.parent().is_none())
             .map(|symbol| (symbol.abs_path().to_string(), std_target(symbol)))
             .collect();
-        Self { std }
+        let builtin = builtin
+            .items()
+            .filter_map(|(_, item)| {
+                let path = item.info().name.to_string();
+                builtin_target(&path).map(|link| (path, link))
+            })
+            // `__mu` links to builtin page
+            .chain(std::iter::once((
+                "__mu".to_string(),
+                "reference/builtin".to_string(),
+            )))
+            .collect();
+
+        Self { std, builtin }
     }
 
     /// The link to the documentation of the symbol `path`, e.g. `std::geo2d::Circle`, relative to
@@ -64,7 +81,7 @@ impl SymbolLinks {
         }
         let target = match path.split("::").next() {
             Some("std") => self.std.get(path).cloned(),
-            Some("__mu") => builtin_target(path),
+            Some("__mu") => self.builtin.get(path).cloned(),
             _ => return Ok(None),
         };
         match target {
@@ -112,10 +129,10 @@ fn std_target(symbol: mucad_lang_resolve::SymbolNodeRef<'_>) -> String {
         // The heading of a function is its name, whose anchor mdBook makes lowercase.
         SymbolDef::Function(_) => format!("{}#{}", module_page(), name.to_lowercase()),
         SymbolDef::Alias(alias) => match alias.path.symbol_id() {
-            Some(mucad_lang_base::SymbolId::Builtin(id)) => mucad_builtin::BuiltinLibrary::new()
-                .get(*id)
-                .and_then(|builtin| builtin_target(builtin.info().name))
-                .unwrap_or_else(|| format!("{}#aliases", module_page())),
+            Some(mucad_lang_base::SymbolId::Builtin(id)) => {
+                return builtin_target(BuiltinLibrary::new().get(*id).unwrap().info().name)
+                    .unwrap_or_else(|| format!("{}#aliases", module_page()));
+            }
             _ => format!("{}#aliases", module_page()),
         },
         SymbolDef::Constant(_) => format!("{}#constants", module_page()),
@@ -127,26 +144,25 @@ fn std_target(symbol: mucad_lang_resolve::SymbolNodeRef<'_>) -> String {
 /// `__mu` is the page of the builtin library, a module has its own page, e.g.
 /// `reference/builtin/geo2d.html`, and an item is a section in the page of its module, e.g.
 /// `reference/builtin/geo2d.html#circle`.
-///
-/// `None`, if there is no such builtin.
 pub fn builtin_target(path: &str) -> Option<String> {
-    if path == "__mu" {
-        return Some("reference/builtin/index.html".into());
+    if !path.starts_with("__mu") {
+        return None;
     }
-    let builtin =
-        mucad_builtin::BuiltinLibrary::new().get(mucad_lang_base::BuiltinId::from_name(path))?;
-    let info = builtin.info();
-    // The module of a builtin, e.g. `geo2d` of `__mu::geo2d::Circle`.
-    let module = info.name.split("::").nth(1)?;
-    Some(match builtin {
-        mucad_builtin::BuiltinItem::Module(_) if info.name.split("::").count() == 2 => {
+
+    let module = path.split("::").nth(1);
+    let symbol = path.split("::").nth(2);
+
+    Some(match (module, symbol) {
+        (Some(module), Some(symbol)) => {
+            format!(
+                "reference/builtin/{module}.html#{symbol}",
+                symbol = symbol.to_lowercase()
+            )
+        }
+        (Some(module), None) => {
             format!("reference/builtin/{module}.html")
         }
-        // The anchor of the heading of the item, like mdBook makes it.
-        _ => format!(
-            "reference/builtin/{module}.html#{}",
-            info.item_name().to_lowercase()
-        ),
+        _ => "reference/builtin/index.html".into(),
     })
 }
 
@@ -179,7 +195,6 @@ mod tests {
             builtin_target("__mu").as_deref(),
             Some("reference/builtin/index.html")
         );
-        assert_eq!(builtin_target("__mu::geo2d::Unknown"), None);
     }
 
     /// The way up out of the folder of a page and out of its book.

@@ -2,7 +2,7 @@
 
 The knobs and struts are created using list expansion by `translate` and `align` operations.
 
-To make placing the elements more generic we will create an operation called `grid`
+To make placing the elements more generic, we will create an operation called `grid`
 which arranges elements in a grid centered at the origin:
 
 ```mu,grid
@@ -22,7 +22,7 @@ To access this input geometry, we need to use the keyword `@input`.
 With `@input` we insert the elements that are given by the caller.
 In our case, that will be a knob or a strut sketch.
 
-We now can rewrite the `Knobs` and `Frame` sketches by adding `rows` and `columns`
+Now we can rewrite the `Knobs` and `Frame` sketches by adding `rows` and `columns`
 as parameters and using the `grid` operation:
 
 ```mu,custom_op
